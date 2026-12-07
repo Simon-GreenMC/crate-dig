@@ -15,10 +15,12 @@ const pad = n => String(n).padStart(3, '0');
 const rand = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmt = n => n.toLocaleString('en-US');
+// Search ignores accents, case and typographic punctuation (’ ‐ … and so on).
+const fold = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/[‐‑–—]/g, '-').replace(/…/g, '...');
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const hm = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.round(s / 60)} min`;
 
-let CARDS = [], BY_ID = {}, ALBUMS = [], ALBUM = {}, SETS = {}, SET_LIST = [], POOL = {};
+let CARDS = [], BY_ID = {}, ALBUMS = [], ALBUM = {}, SETS = {}, SET_LIST = [], POOL = {}, ARTISTS = [], ARTIST = {};
 let S;
 
 // ---------- save ----------
@@ -307,21 +309,33 @@ const B = { page: 0, list: [], view: 'songs' };
 const OWN_OPTS = {
   songs: [['', 'Owned and missing'], ['own', 'Owned'], ['miss', 'Missing'], ['dupe', 'Duplicates']],
   albums: [['', 'All albums'], ['done', 'Complete'], ['part', 'In progress'], ['none', 'Not started']],
+  artists: [['', 'All artists'], ['part', 'Started'], ['none', 'Not started'], ['done', 'Every album complete']],
 };
 const SORT_OPTS = {
   songs: [['no', 'Set number'], ['rar', 'Rarity'], ['new', 'Recently pulled'], ['az', 'Title A to Z'], ['year', 'Oldest first']],
   albums: [['no', 'Set number'], ['rar', 'Rarity'], ['prog', 'Closest to complete'], ['az', 'Title A to Z'], ['year', 'Oldest first']],
+  artists: [['no', 'Genre'], ['az', 'Name A to Z'], ['prog', 'Most collected'], ['year', 'Earliest album first']],
 };
 function setView(view) {
   B.view = view;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
   $('#f-own').innerHTML = OWN_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   $('#f-sort').innerHTML = SORT_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  $('#q').placeholder = view === 'songs' ? 'Search songs you own' : 'Search albums';
+  $('#q').placeholder = { songs: 'Search songs you own', albums: 'Search albums', artists: 'Search artists' }[view];
+  $('#f-rar').style.display = view === 'artists' ? 'none' : '';
   renderBinder();
 }
 function setChips() {
   const cur = $('#f-set').value, albums = B.view === 'albums';
+  if (B.view === 'artists') {
+    const chip = (key, name, color) => {
+      const pool = ARTISTS.filter(r => !key || r.set === key);
+      const got = pool.filter(r => artistProgress(r).have).length;
+      return `<button class="set" style="--c:${esc(color)}" data-set="${esc(key)}" aria-pressed="${cur === key}"><b>${esc(name)}</b><small>${got} of ${pool.length} artists started</small><div class="bar"><i style="width:${(got / pool.length * 100).toFixed(1)}%"></i></div></button>`;
+    };
+    $('#sets').innerHTML = chip('', 'All sets', 'var(--hot)') + SET_LIST.map(s => chip(s.key, s.name, s.color)).join('');
+    return;
+  }
   const chip = (key, name, color) => {
     const pool = (albums ? ALBUMS : CARDS).filter(c => !key || c.set === key);
     const got = pool.filter(c => albums ? complete(c) : copies(owned(c.id))).length;
@@ -329,11 +343,48 @@ function setChips() {
   };
   $('#sets').innerHTML = chip('', 'All sets', 'var(--hot)') + SET_LIST.map(s => chip(s.key, s.name, s.color)).join('');
 }
+const artistSongs = r => r.albums.flatMap(a => a.songs);
+const artistProgress = r => { const ids = artistSongs(r); return { have: ids.filter(id => copies(owned(id))).length, total: ids.length }; };
+function artistTile(r) {
+  const p = artistProgress(r), done = r.albums.filter(complete).length;
+  return `<button class="artist-tile" data-artist="${esc(r.id)}" style="--c:${esc(SETS[r.set].color)}">
+    <div class="stack">${r.albums.slice(0, 3).map(a => coverImg(a.cover, ' loading="lazy" decoding="async"')).join('')}</div>
+    <b>${esc(r.name)}</b><small>${esc(SETS[r.set].name)} · ${r.albums.length} album${r.albums.length > 1 ? 's' : ''}</small>
+    <small>${p.have} of ${p.total} songs${done ? ` · ${done} complete` : ''}</small>
+    <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div></button>`;
+}
+function renderArtists(q, set, own, sort) {
+  const setIdx = Object.fromEntries(SET_LIST.map((s, i) => [s.key, i]));
+  const pct = r => { const p = artistProgress(r); return p.have / p.total; };
+  const list = ARTISTS.filter(r => {
+    if (set && r.set !== set) return false;
+    const p = artistProgress(r);
+    if (own === 'part' && !p.have) return false;
+    if (own === 'none' && p.have) return false;
+    if (own === 'done' && !r.albums.every(complete)) return false;
+    return !q || fold(r.name).includes(q);
+  });
+  const sorts = {
+    no: (a, b) => setIdx[a.set] - setIdx[b.set] || a.name.localeCompare(b.name),
+    az: (a, b) => a.name.localeCompare(b.name),
+    prog: (a, b) => pct(b) - pct(a) || a.name.localeCompare(b.name),
+    year: (a, b) => (a.albums[0].year || 9999) - (b.albums[0].year || 9999) || a.name.localeCompare(b.name),
+  };
+  list.sort(sorts[sort] || sorts.no);
+  B.list = list;
+  $('#b-count').textContent = list.length ? `${fmt(list.length)} artists. Open one to see every album and song in tracklist order.` : '';
+  $('#grid').innerHTML = list.length ? list.map(artistTile).join('') : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
+  $('#pager').innerHTML = '';
+}
 function renderBinder(keepPage) {
   if (!keepPage) B.page = 0;
   setChips();
+  if (B.view === 'artists') {
+    renderArtists(fold($('#q').value.trim()), $('#f-set').value, $('#f-own').value, $('#f-sort').value);
+    return renderSellButton();
+  }
   const albums = B.view === 'albums';
-  const q = $('#q').value.trim().toLowerCase(), set = $('#f-set').value, rar = $('#f-rar').value, own = $('#f-own').value, sort = $('#f-sort').value;
+  const q = fold($('#q').value.trim()), set = $('#f-set').value, rar = $('#f-rar').value, own = $('#f-own').value, sort = $('#f-sort').value;
   const setIdx = Object.fromEntries(SET_LIST.map((s, i) => [s.key, i]));
   const pct = a => { const p = progress(a); return p.have / p.total; };
   let list = (albums ? ALBUMS : CARDS).filter(c => {
@@ -344,13 +395,13 @@ function renderBinder(keepPage) {
       if (own === 'done' && p.have < p.total) return false;
       if (own === 'part' && (p.have === 0 || p.have === p.total)) return false;
       if (own === 'none' && p.have > 0) return false;
-      return !q || (c.title + ' ' + c.artist).toLowerCase().includes(q);
+      return !q || fold(c.title + ' ' + c.artist).includes(q);
     }
     const o = copies(owned(c.id));
     if (own === 'own' && !o) return false;
     if (own === 'miss' && o) return false;
     if (own === 'dupe' && o < 2) return false;
-    return !q || (o && (c.title + ' ' + c.artist + ' ' + c.albumTitle).toLowerCase().includes(q));
+    return !q || (o && fold(c.title + ' ' + c.artist + ' ' + c.albumTitle).includes(q));
   });
   const bySet = (a, b) => setIdx[a.set] - setIdx[b.set] || a.no - b.no;
   const sorts = {
@@ -381,6 +432,9 @@ function renderBinder(keepPage) {
   }).join('') : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
   $('#pager').innerHTML = pages > 1 ? `<button class="btn ghost small" data-page="-1" ${B.page ? '' : 'disabled'}>Previous</button>
     <span>Page ${B.page + 1} of ${pages}</span><button class="btn ghost small" data-page="1" ${B.page < pages - 1 ? '' : 'disabled'}>Next</button>` : '';
+  renderSellButton();
+}
+function renderSellButton() {
   const d = dupes();
   const btn = $('#sell-dupes');
   btn.dataset.armed = '';
@@ -410,7 +464,7 @@ function sellDupes() {
 }
 
 // ---------- detail ----------
-let detailId = null;
+let detailId = null, detailBack = null;
 function detailShell(c, cardOpts, body) {
   const ov = $('#detail');
   ov.hidden = false;
@@ -430,6 +484,7 @@ function detailShell(c, cardOpts, body) {
 const factsHTML = facts => `<dl class="facts">${facts.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 function openDetail(id) {
   if (nowPlaying && nowPlaying !== id) stopPreview();
+  if (ARTIST[id]) return openArtist(id);
   if (ALBUM[id]) return openAlbum(id);
   const c = BY_ID[id], o = owned(id);
   if (!c || !copies(o)) return;
@@ -439,8 +494,9 @@ function openDetail(id) {
   const breaks = last && complete(a);
   detailShell(c, { foil: o.f > 0 }, `<h2>${esc(c.title)}</h2><p class="sub">${RAR[c.rarity]} song · ${esc(SETS[c.set].name)} no. ${pad(c.no)}</p>
     ${factsHTML([
-      ['Artist', esc(c.artist)],
+      ['Artist', `<button class="link" data-artist="${esc('artist:' + c.artist)}">${esc(c.artist)}</button>`],
       ['Album', `<button class="link" data-open="${esc(a.id)}">${esc(a.title)}</button> <span class="dim">${p.have} of ${p.total} songs</span>`],
+      c.track ? ['Track', `${c.track} of ${a.tracks || a.songs.length}`] : null,
       ['Released', esc(c.year || 'Unknown')],
       ['Length', mmss(c.duration)],
       ['Deezer rank', fmt(c.pop)],
@@ -466,11 +522,9 @@ function openAlbum(id) {
   const songs = a.songs.map(sid => BY_ID[sid]).filter(Boolean);
   detailShell(a, { locked: !done }, `<h2>${esc(a.title)}</h2><p class="sub">${RAR[a.rarity]} album · ${esc(SETS[a.set].name)} album no. ${pad(a.no)}</p>
     <p class="${done ? 'got' : 'dim'}">${done ? `Complete. You collected all ${p.total} songs.` : `${p.have} of ${p.total} songs found. Completing it pays ${ALBUM_BONUS[a.rarity]} coins.`}</p>
-    <ol class="songlist">${songs.map(c => copies(owned(c.id))
-      ? `<li><button class="link" data-open="${esc(c.id)}">${esc(c.title)}</button><span class="r${c.rarity}">${RAR[c.rarity]}</span></li>`
-      : `<li><span class="dim">Not found yet</span><span class="r${c.rarity}">${RAR[c.rarity]}</span></li>`).join('')}</ol>
+    ${tracklistHTML(songs)}
     ${factsHTML([
-      ['Artist', esc(a.artist)],
+      ['Artist', `<button class="link" data-artist="${esc('artist:' + a.artist)}">${esc(a.artist)}</button>`],
       ['Released', esc(a.year || 'Unknown')],
       ['On the record', `${a.tracks} tracks, ${hm(a.duration)}`],
       ['Deezer fans', fmt(a.pop)],
@@ -479,9 +533,42 @@ function openAlbum(id) {
     <div class="row"><a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>
     <button class="btn ghost" data-close>Close</button></div>`);
 }
-function closeDetail() { if (nowPlaying === detailId || $('#pack').hidden) stopPreview(); $('#detail').hidden = true; $('#detail').innerHTML = ''; detailId = null; if (!$('#pack').hidden) return; route(true); }
+function tracklistHTML(songs) {
+  return `<ol class="tracklist">${songs.map(c => {
+    const o = owned(c.id), have = copies(o) > 0;
+    const title = have ? `<button class="link" data-open="${esc(c.id)}">${esc(c.title)}</button>` : `<span class="dim">${esc(c.title)}</span>`;
+    const tag = have ? (copies(o) > 1 ? `×${copies(o)}` : 'Owned') + (o.f ? ' · foil' : '') : 'Missing';
+    return `<li class="${have ? 'have' : 'miss'}"><span class="no">${c.track || ''}</span>${title}<span class="len">${mmss(c.duration)}</span><span class="own">${tag}</span><span class="rar r${c.rarity}">${RAR[c.rarity]}</span></li>`;
+  }).join('')}</ol>`;
+}
+function openArtist(id) {
+  const r = ARTIST[id];
+  if (!r) return;
+  detailBack = null;
+  if (nowPlaying) stopPreview();
+  detailId = id;
+  const p = artistProgress(r), set = SETS[r.set];
+  const ov = $('#detail');
+  ov.hidden = false;
+  ov.innerHTML = `<div class="artist-page" style="--c:${esc(set.color)}">
+    <div class="artist-head"><div><p class="eyebrow">${esc(set.name)}</p><h2>${esc(r.name)}</h2>
+      <p class="sub">${r.albums.length} album${r.albums.length > 1 ? 's' : ''} · ${p.have} of ${p.total} songs collected</p>
+      <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div></div>
+      <button class="btn ghost" data-close>Close</button></div>
+    ${r.albums.map(a => {
+      const ap = progress(a), songs = a.songs.map(sid => BY_ID[sid]).filter(Boolean);
+      return `<section class="artist-album">
+        <button class="cover" data-open="${esc(a.id)}" aria-label="Open ${esc(a.title)}">${coverImg(a.cover, ' loading="lazy" decoding="async"')}</button>
+        <div><h3><button class="link" data-open="${esc(a.id)}">${esc(a.title)}</button></h3>
+          <p class="sub">${esc(a.year || 'Unknown year')} · ${RAR[a.rarity]} album · ${ap.have} of ${ap.total} songs${complete(a) ? ' · complete' : ''}</p>
+          ${tracklistHTML(songs)}</div></section>`;
+    }).join('')}</div>`;
+  ov.querySelector('[data-close]').focus();
+}
+function closeDetail() {
+  if (detailBack) { const back = detailBack; detailBack = null; return openArtist(back); } if (nowPlaying === detailId || $('#pack').hidden) stopPreview(); $('#detail').hidden = true; $('#detail').innerHTML = ''; detailId = null; if (!$('#pack').hidden) return; route(true); }
 function stepDetail(d) {
-  const ids = B.list.filter(c => c.kind === 'album' || copies(owned(c.id))).map(c => c.id);
+  const ids = B.list.filter(c => c.kind !== 'track' || copies(owned(c.id))).map(c => c.id);
   const i = ids.indexOf(detailId);
   if (i >= 0 && ids[i + d]) openDetail(ids[i + d]);
 }
@@ -592,6 +679,14 @@ async function boot() {
   SET_LIST = data.sets;
   ATLAS = data.atlas || null;
   SET_LIST.forEach(s => { SETS[s.key] = s; });
+  // Artists, each with their albums oldest first and songs in tracklist order.
+  for (const a of ALBUMS) {
+    a.songs.sort((x, y) => (BY_ID[x]?.track || 0) - (BY_ID[y]?.track || 0));
+    const id = 'artist:' + a.artist;
+    if (!ARTIST[id]) ARTISTS.push(ARTIST[id] = { id, kind: 'artist', name: a.artist, set: a.set, albums: [] });
+    ARTIST[id].albums.push(a);
+  }
+  ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
   for (const key of ['all', ...SET_LIST.map(s => s.key)]) {
     POOL[key] = [[], [], [], [], []];
     CARDS.filter(c => key === 'all' || c.set === key).forEach(c => POOL[key][c.rarity].push(c));
@@ -626,7 +721,9 @@ document.addEventListener('click', e => {
   const play = t.closest('[data-play]'); if (play) return playCard(+play.dataset.play);
   if (t.closest('[data-close]')) { const ov = t.closest('.overlay'); if (ov?.id === 'detail') return closeDetail(); if (ov) ov.hidden = true; return; }
   const view = t.closest('[data-view]'); if (view) return setView(view.dataset.view);
-  const open = t.closest('[data-open]'); if (open) return openDetail(open.dataset.open);
+  const open = t.closest('[data-open]');
+  if (open) { if (detailId?.startsWith('artist:')) detailBack = detailId; return openDetail(open.dataset.open); }
+  const artist = t.closest('[data-artist]'); if (artist) return openArtist(artist.dataset.artist);
   const card = t.closest('#grid .card'); if (card) return openDetail(card.dataset.id);
   if (t.classList.contains('overlay') && t.id === 'detail') return closeDetail();
   if (t.classList.contains('overlay') && t.id === 'save') return (t.hidden = true);

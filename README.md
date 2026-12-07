@@ -1,6 +1,6 @@
 # Crate Dig
 
-A trading card gacha game made from real songs. Open genre crates, flip song cards and hear a 30-second preview, collect every song on an album to unlock its album card, sell duplicates, and play Chart Clash against a rival.
+A trading card gacha game made from real songs. Open genre crates, flip song cards and hear a 30-second preview, collect every song on an album to unlock its album card, browse artist pages with every album's tracklist, sell duplicates, and play Chart Clash against a rival.
 
 ## Play locally
 
@@ -32,7 +32,7 @@ If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm 
 
 - **MusicBrainz metadata**: Deezer often lists reissues, for example *A Night at the Opera* as a 2005 remaster. The build matches each album to its [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) release group and uses its official title and original release date, takes song titles from an official release's tracklist, and downloads the release group's front cover from the [Cover Art Archive](https://coverartarchive.org). Albums MusicBrainz can't match keep Deezer's data and cover. The first run takes a while, because MusicBrainz allows one request a second. Set `MB_CONTACT` to your email or website so MusicBrainz can identify your requests. The build needs network access to `musicbrainz.org`, `coverartarchive.org` and `*.archive.org`, where the art is stored.
 - **Sets**: 12 genre sets: Pop, Hip-Hop, Rock, R&B and Soul, Electronic, Indie and Alternative, Country and Folk, Metal and Punk, Latin, K-Pop, Jazz, and Reggae and Dancehall. Each has its own crate. Edit the `SETS` list at the top of the build script to change the artists.
-- **Songs and albums**: for each artist, the build takes their 3 most-followed studio albums (`ALBUMS_PER_ARTIST`) or EPs, skipping compilations and live albums. From each album it takes the 8 most-played songs (`SONGS_PER_ALBUM`). Only songs come out of crates. An album is complete when you own all of its songs that are in the game. Raise `SONGS_PER_ALBUM` and rebuild to add more songs, and albums grow to match.
+- **Songs and albums**: for each artist, the build takes their 3 most-followed studio albums or EPs (`ALBUMS_PER_ARTIST`), skipping compilations, live albums and reissue packs. Every playable song on each album is a card. When MusicBrainz knows the album, the songs follow its original tracklist, and bonus tracks from later editions are left out. A song that is on two of an artist's albums only counts for the earlier one. Only songs come out of crates. An album is complete when you own all of its songs.
 - **Rarity**: songs are ranked by Deezer's play rank, and albums by Deezer fan count. The bottom 45% are Demo, then 27% Hit, 17% Gold, 8% Platinum, and the top 3% Diamond.
 - **Stats** (1–99, a percentile within the card type):
   - **Hype** measures popularity.

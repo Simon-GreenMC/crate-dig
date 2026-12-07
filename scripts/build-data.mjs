@@ -10,9 +10,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public');
 const CACHE = path.join(ROOT, '.cache');
 // Songs are the only cards you pull. An album is completed by collecting every one of its
-// songs that is in the game, so raising SONGS_PER_ALBUM makes albums bigger to complete.
+// songs. Every playable song on the album is included, in the original tracklist order.
 const ALBUMS_PER_ARTIST = 3;
-const SONGS_PER_ALBUM = 8;
 
 export const SETS = [
   { key: 'pop', name: 'Pop', color: '#ff5fa2', artists: ['Taylor Swift', 'Michael Jackson', 'Madonna', 'Dua Lipa', 'Billie Eilish', 'Ariana Grande', 'Harry Styles', 'Olivia Rodrigo', 'Lady Gaga', 'Ed Sheeran', 'Sabrina Carpenter', 'Chappell Roan', 'ABBA', 'Whitney Houston', 'Rihanna', 'Britney Spears', 'Katy Perry', 'Bruno Mars', 'Charli xcx', 'Tate McRae'] },
@@ -86,6 +85,16 @@ const cleanTitle = s => s
   .replace(/:\s*the [^:]*edition$/i, '')
   .replace(/\s*[-–]\s*$/, '')
   .trim();
+const songKey = s => norm(s
+  .replace(/\s*[([](feat|ft|with|featuring)\.?\s[^)\]]*[)\]]/gi, '')
+  .replace(/\s*[([][^)\]]*(remaster|version|mono|stereo|edit|mix)[^)\]]*[)\]]/gi, '')
+  .replace(/\s+-\s+[^-]*(remaster|version|mono|stereo|edit|mix|live)[^-]*$/i, ''));
+// "Parts 1–5", "(Pts. 1-5)" and "Part 1-5" all become "pt15".
+const partKey = s => songKey(s.replace(/\b(parts?|pts?)\b\.?/gi, 'pt'));
+const strict = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'").replace(/[“”]/g, '"')
+  .replace(/[‐‑–—]/g, '-').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+const OTHER_SCRIPT = /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]/;
+const NOT_STUDIO = ['Compilation', 'Live', 'Remix', 'DJ-mix', 'Demo'];
 const COMPILATION = new RegExp([
   /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
   /\b(19|20)\d\d\s*[-–]\s*(19|20)\d\d\b|\bsingles\b|songs for|master tapes|studio albums|leyenda|special edition/,
@@ -103,30 +112,39 @@ async function artistCards(name, set, seen) {
   const catalogue = (await api(`/artist/${artist.id}/albums?limit=60`)).data
     .filter(a => a.record_type === 'album').sort((a, b) => (b.fans || 0) - (a.fans || 0)).map(a => a.id);
   for (const id of catalogue) if (!candidateIds.includes(id)) candidateIds.push(id);
-  const picked = [];
+  // Look at candidates 12 at a time, most-followed first, until there are enough studio albums.
   const titles = new Set();
-  for (const id of candidateIds.slice(0, 12)) {
-    const a = await api(`/album/${id}`);
-    if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
-    if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
-    if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
-    const t = norm(cleanTitle(a.title));
-    if (titles.has(t)) continue;
-    titles.add(t);
-    picked.push(a);
+  async function window(ids) {
+    const picked = [];
+    for (const id of ids) {
+      const a = await api(`/album/${id}`);
+      if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
+      if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
+      if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
+      const t = norm(cleanTitle(a.title));
+      if (titles.has(t)) continue;
+      titles.add(t);
+      picked.push(a);
+    }
+    return picked.sort((a, b) => b.fans - a.fans);
   }
-  picked.sort((a, b) => b.fans - a.fans);
 
   // A song belongs to one album only. Skip albums that mostly repeat songs from a bigger one
   // (soundtracks, reissue packs), then give each song to its earliest album.
-  const keyOf = t => norm((t.title_short || t.title).replace(/\s*[([].*$/, ''));
+  const keyOf = t => songKey(t.title_short || t.title);
   const playable = a => [...a.tracks.data].filter(t => t.readable !== false).sort((x, y) => (y.rank || 0) - (x.rank || 0));
   const kept = [], keptTitles = new Set();
-  for (const a of picked) {
-    if (kept.length >= ALBUMS_PER_ARTIST) break;
-    const top = playable(a).slice(0, SONGS_PER_ALBUM).map(keyOf);
-    if (top.filter(k => keptTitles.has(k)).length > top.length / 2) continue;
-    kept.push(a); top.forEach(k => keptTitles.add(k));
+  for (let from = 0; from < Math.min(candidateIds.length, 36) && kept.length < ALBUMS_PER_ARTIST; from += 12) {
+    for (const a of await window(candidateIds.slice(from, from + 12))) {
+      if (kept.length >= ALBUMS_PER_ARTIST) break;
+      const top = playable(a).slice(0, 8).map(keyOf);
+      if (top.filter(k => keptTitles.has(k)).length > top.length / 2) continue;
+      // MusicBrainz knows which releases are compilations, live albums or remix albums.
+      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: artist.name }); }
+      catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
+      if (a.rg && (a.rg['secondary-types'] || []).some(t => NOT_STUDIO.includes(t))) continue;
+      kept.push(a); top.forEach(k => keptTitles.add(k));
+    }
   }
   kept.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
 
@@ -135,26 +153,27 @@ async function artistCards(name, set, seen) {
   for (const a of kept) {
     if (seen.has('a' + a.id)) continue;
     seen.add('a' + a.id);
-    // The album's most-played songs, one version of each title across the artist.
+    // The album endpoint lists at most 25 tracks; fetch the rest for longer albums.
+    if (a.tracks.data.length < a.nb_tracks) a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
+    // Every playable song in album order, one version of each title across the artist.
     const chosen = [];
-    for (const t of playable(a)) {
+    a.tracks.data.forEach((t, i) => {
       const key = keyOf(t);
-      if (songTitles.has(key) || seen.has('t' + t.id)) continue;
+      if (t.readable === false || songTitles.has(key) || seen.has('t' + t.id)) return;
       songTitles.add(key); seen.add('t' + t.id);
-      chosen.push(t);
-      if (chosen.length >= SONGS_PER_ALBUM) break;
-    }
+      chosen.push(Object.assign(t, { position: i + 1 }));
+    });
     if (chosen.length < 2) continue;
     const album = {
       id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
-      year: year(a.release_date), duration: a.duration, tracks: a.nb_tracks, pop: a.fans,
+      year: year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
-      songs: chosen.map(t => 't' + t.id),
+      songs: chosen.map(t => 't' + t.id), rg: a.rg,
     };
     albums.push(album);
     for (const t of chosen) songs.push({
       id: 't' + t.id, kind: 'track', title: t.title_short || t.title, artist: name, set: set.key,
-      album: album.id, albumTitle: album.title, duration: t.duration, pop: t.rank || 0,
+      album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link, explicit: !!t.explicit_lyrics,
     });
   }
@@ -198,15 +217,29 @@ async function releaseGroup(a) {
     if (found.length) break;
   }
   if (!found.length) return null;
-  const rank = r => (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0);
+  const rank = r => (strict(r.title) === strict(a.title) ? 0 : 4) + (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0);
   found.sort((x, y) => rank(x) - rank(y) || (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'));
   return found[0];
 }
 async function releaseTracks(rg) {
-  const rel = (rg.releases || []).find(r => r.status === 'Official') || (rg.releases || [])[0];
+  // Among the earliest year's official releases, take the edition with the most common track
+  // count: that skips promos and singles pressed the same year, and later bonus-track reissues.
+  const res = await mb(`release?release-group=${rg.id}&status=official&inc=media&fmt=json&limit=100`);
+  const latin = r => (r['text-representation']?.script || 'Latn') === 'Latn';
+  const count = r => (r.media || []).reduce((n, m) => n + (m['track-count'] || 0), 0);
+  let rels = (res.releases || []).filter(r => r.date && count(r));
+  if (rels.some(latin)) rels = rels.filter(latin);
+  const first = rels.map(r => r.date.slice(0, 4)).sort()[0];
+  const pool = rels.filter(r => r.date.startsWith(first));
+  const freq = new Map();
+  pool.forEach(r => freq.set(count(r), (freq.get(count(r)) || 0) + 1));
+  const mode = [...freq].sort((x, y) => y[1] - x[1] || x[0] - y[0])[0]?.[0];
+  const plain = r => loose(r.title) === loose(rg.title) && !r.disambiguation ? 0 : 1;
+  pool.sort((x, y) => (count(x) !== mode) - (count(y) !== mode) || plain(x) - plain(y) || x.date.localeCompare(y.date));
+  const rel = pool[0] || (rg.releases || [])[0];
   if (!rel) return [];
-  const res = await mb(`release/${rel.id}?fmt=json&inc=recordings`);
-  return (res.media || []).flatMap(m => m.tracks || []).map(t => t.title);
+  const full = await mb(`release/${rel.id}?fmt=json&inc=recordings`);
+  return (full.media || []).flatMap(m => m.tracks || []).map(t => t.title);
 }
 
 // Map a value to 1..99 by its rank among the others.
@@ -251,28 +284,63 @@ async function main() {
   }
   console.log('Matching albums to MusicBrainz…');
   const byId = new Map(albums.map(a => [a.id, a]));
-  let matched = 0, done = 0, retitled = 0;
+  const songById = new Map(songs.map(s => [s.id, s]));
+  const dropped = new Set();
+  let matched = 0, done = 0, retitled = 0, ordered = 0;
   for (const a of albums) {
     try {
-      const rg = await releaseGroup(a);
+      const rg = a.rg;
       if (rg) {
         matched++;
         a.mbid = rg.id;
-        a.title = rg.title;
+        if (strict(rg.title).replace(/[^a-z0-9]/g, '') === strict(a.title).replace(/[^a-z0-9]/g, '')) a.title = rg.title;
         const y = year(rg['first-release-date']);
         if (y && y > 1900) a.year = y;
+        // Keep the songs that are on the original release, in its order and with its titles.
+        // Skip this when few titles match (for example a tracklist in another script).
         const tracks = await releaseTracks(rg);
-        const byTitle = new Map(tracks.map(t => [loose(t), t]));
-        for (const id of a.songs) {
-          const s = songs.find(x => x.id === id);
-          const t = byTitle.get(loose(s.title));
-          if (t && t !== s.title) { s.title = t; retitled++; }
+        // Match on the song key first, then on the looser title when that is unambiguous.
+        const byKey = new Map(), byPart = new Map(), byLoose = new Map();
+        tracks.forEach((t, i) => {
+          if (!byKey.has(songKey(t))) byKey.set(songKey(t), i);
+          if (!byPart.has(partKey(t))) byPart.set(partKey(t), i);
+          byLoose.set(loose(t), [...(byLoose.get(loose(t)) || []), i]);
+        });
+        const mine = a.songs.map(id => songById.get(id));
+        const used = new Set(), pos = new Map();
+        for (const s of mine) {
+          let i = byKey.get(songKey(s.title));
+          if (i === undefined || used.has(i)) i = byPart.get(partKey(s.title));
+          // Same loose title more than once (Part 1, Part 2): take them in tracklist order.
+          if (i === undefined || used.has(i)) i = (byLoose.get(loose(s.title)) || []).find(j => !used.has(j));
+          if (i !== undefined && !used.has(i)) { used.add(i); pos.set(s, i); }
+        }
+        const hits = mine.filter(s => pos.has(s));
+        if (tracks.length && hits.length >= Math.max(2, mine.length / 2)) {
+          a.tracks = tracks.length;
+          for (const s of hits) {
+            const t = tracks[pos.get(s)];
+            // Keep Deezer's title when MusicBrainz only has it in another script.
+            if (t !== s.title && !(OTHER_SCRIPT.test(t) && !OTHER_SCRIPT.test(s.title))) { s.title = t; retitled++; }
+            s.track = pos.get(s) + 1;
+          }
+          // Songs MusicBrainz could not place are bonus tracks when Deezer's edition is longer
+          // than the original; otherwise keep them at their Deezer position.
+          for (const s of mine) {
+            if (pos.has(s)) continue;
+            const j = s.track - 1;
+            if (a.dzTracks <= tracks.length && j >= 0 && !used.has(j)) { used.add(j); hits.push(s); }
+            else dropped.add(s.id);
+          }
+          a.songs = hits.sort((x, y) => x.track - y.track).map(s => s.id);
+          ordered++;
         }
       }
     } catch (e) { console.warn(`  ! ${a.artist} – ${a.title}: ${e.message}`); }
     if (++done % 50 === 0) console.log(`  ${done}/${albums.length}`);
   }
-  console.log(`  matched ${matched} of ${albums.length} albums, ${retitled} song titles updated`);
+  console.log(`  matched ${matched} of ${albums.length} albums; ${ordered} use the original tracklist, ${retitled} song titles updated, ${dropped.size} bonus or alternate tracks left out`);
+  if (dropped.size) songs.splice(0, songs.length, ...songs.filter(s => !dropped.has(s.id)));
   for (const s of songs) { const a = byId.get(s.album); Object.assign(s, { year: a.year, albumTitle: a.title }); }
 
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
@@ -307,7 +375,7 @@ async function main() {
       try { await download(u, path.join(OUT, 'covers', a.cover + '.jpg')); } catch (e) { console.warn(`  ! cover ${a.cover}: ${e.message}`); }
     }
     keep.add(a.cover + '.jpg');
-    delete a.coverUrl; delete a.dzArtist;
+    delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.dzTracks;
   }
   for (const s of outSongs) s.cover = byId.get(s.album).cover;
   console.log(`  ${original} original covers from the Cover Art Archive, ${outAlbums.length - original} from Deezer`);

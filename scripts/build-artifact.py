@@ -4,7 +4,7 @@ claude.ai artifact, 512 files). Album covers go into sprite sheets and cards.jso
 Run after the data build: python3 scripts/build-artifact.py
 """
 import json, os, shutil
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'public'), os.path.join(ROOT, 'dist-artifact')
@@ -22,7 +22,8 @@ amap = {}
 for s in range(0, len(md5s), GRID * GRID):
     sheet = Image.new('RGB', (GRID * TILE, GRID * TILE), (13, 7, 16))
     for i, m in enumerate(md5s[s:s + GRID * GRID]):
-        img = Image.open(os.path.join(SRC, 'covers', m + '.jpg')).convert('RGB').resize((TILE, TILE), Image.LANCZOS)
+        img = Image.open(os.path.join(SRC, 'covers', m + '.jpg')).convert('RGB')
+        img = ImageOps.fit(img, (TILE, TILE), Image.LANCZOS)
         sheet.paste(img, ((i % GRID) * TILE, (i // GRID) * TILE))
         amap[m] = [s // (GRID * GRID), i]
     sheet.save(os.path.join(OUT, 'covers', f'sheet-{s // (GRID * GRID)}.jpg'), quality=86, optimize=True, progressive=True)

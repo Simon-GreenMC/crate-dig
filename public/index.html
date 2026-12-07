@@ -48,7 +48,7 @@
   <section id="view-binder" class="view" hidden>
     <div class="band binder-head">
       <div class="binder-title"><h1>Your binder</h1>
-        <div class="seg" role="group" aria-label="Binder section"><button data-view="songs" aria-pressed="true">Songs</button><button data-view="albums" aria-pressed="false">Albums</button></div></div>
+        <div class="seg" role="group" aria-label="Binder section"><button data-view="songs" aria-pressed="true">Songs</button><button data-view="albums" aria-pressed="false">Albums</button><button data-view="artists" aria-pressed="false">Artists</button></div></div>
       <div class="sets" id="sets"></div>
       <div class="filters">
         <input id="q" type="search" placeholder="Search title or artist" aria-label="Search title or artist">
@@ -79,7 +79,7 @@
 </main>
 
 <footer class="foot">
-  <p>Album and song data and cover art come from the <a href="https://developers.deezer.com/api">Deezer API</a>, with original release years from <a href="https://musicbrainz.org">MusicBrainz</a>. This is a fan game, not affiliated with Deezer or any artist or label. <span id="built"></span></p>
+  <p>Album titles, release years and track names come from <a href="https://musicbrainz.org">MusicBrainz</a>, original cover art from the <a href="https://coverartarchive.org">Cover Art Archive</a>, and popularity, previews and the remaining covers from the <a href="https://developers.deezer.com/api">Deezer API</a>. This is a fan game, not affiliated with Deezer or any artist or label. <span id="built"></span></p>
   <button class="btn ghost small" id="open-save">Save and restore</button>
 </footer>
 
