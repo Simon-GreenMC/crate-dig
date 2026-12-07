@@ -81,8 +81,15 @@ const cleanTitle = s => s
   .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version)[^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+[^-]*(remaster|deluxe|edition|soundtrack album)[^-]*$/i, '')
   .replace(/\s+(\d+(st|nd|rd|th)\s+)?(anniversary|deluxe|expanded|super deluxe)(\s+edition)?$/i, '')
+  .replace(/\s+[-–]\s+the\s+\d+(st|nd|rd|th)\s+(mini\s+)?album(\s+repackage)?$/i, '')
+  .replace(/:\s*the [^:]*edition$/i, '')
+  .replace(/\s*[-–]\s*$/, '')
   .trim();
-const COMPILATION = /greatest hits|best of|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|\blive\b|unplugged|playlist|number ones|#1'?s/i;
+const COMPILATION = new RegExp([
+  /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
+  /\b(19|20)\d\d\s*[-–]\s*(19|20)\d\d\b|\bsingles\b|songs for|master tapes|studio albums|leyenda|special edition/,
+  /\blive\b|unplugged|\bcomplete\b|concert|at newport|by bus|last time out|christmas|remix|\bnjwmx\b/,
+].map(r => r.source).join('|'), 'i');
 
 async function artistCards(name, set, seen) {
   const found = (await api(`/search/artist?q=${encodeURIComponent(name)}&limit=5`)).data;
@@ -101,6 +108,7 @@ async function artistCards(name, set, seen) {
     const a = await api(`/album/${id}`);
     if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
     if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
+    if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
     const t = norm(cleanTitle(a.title));
     if (titles.has(t)) continue;
     titles.add(t);
@@ -108,20 +116,34 @@ async function artistCards(name, set, seen) {
   }
   picked.sort((a, b) => b.fans - a.fans);
 
+  // A song belongs to one album only. Skip albums that mostly repeat songs from a bigger one
+  // (soundtracks, reissue packs), then give each song to its earliest album.
+  const keyOf = t => norm((t.title_short || t.title).replace(/\s*[([].*$/, ''));
+  const playable = a => [...a.tracks.data].filter(t => t.readable !== false).sort((x, y) => (y.rank || 0) - (x.rank || 0));
+  const kept = [], keptTitles = new Set();
+  for (const a of picked) {
+    if (kept.length >= ALBUMS_PER_ARTIST) break;
+    const top = playable(a).slice(0, SONGS_PER_ALBUM).map(keyOf);
+    if (top.filter(k => keptTitles.has(k)).length > top.length / 2) continue;
+    kept.push(a); top.forEach(k => keptTitles.add(k));
+  }
+  kept.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
+
   const albums = [], songs = [];
-  for (const a of picked.slice(0, ALBUMS_PER_ARTIST)) {
+  const songTitles = new Set();
+  for (const a of kept) {
     if (seen.has('a' + a.id)) continue;
     seen.add('a' + a.id);
-    // The album's most-played songs, one version of each title.
-    const songTitles = new Set();
+    // The album's most-played songs, one version of each title across the artist.
     const chosen = [];
-    for (const t of [...a.tracks.data].filter(t => t.readable !== false).sort((x, y) => (y.rank || 0) - (x.rank || 0))) {
-      const key = norm(t.title_short || t.title);
+    for (const t of playable(a)) {
+      const key = keyOf(t);
       if (songTitles.has(key) || seen.has('t' + t.id)) continue;
       songTitles.add(key); seen.add('t' + t.id);
       chosen.push(t);
       if (chosen.length >= SONGS_PER_ALBUM) break;
     }
+    if (chosen.length < 2) continue;
     const album = {
       id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: artist.name, set: set.key,
       year: year(a.release_date), duration: a.duration, tracks: a.nb_tracks, pop: a.fans,
