@@ -60,6 +60,16 @@ function renderWallet() {
 }
 
 // ---------- card face ----------
+// Covers are single files, except in builds that pack them into sprite sheets
+// (data.atlas, made by scripts/build-artifact.py for hosts with a file limit).
+let ATLAS = null;
+function coverImg(md5, attrs = '') {
+  const at = ATLAS && ATLAS.map[md5];
+  if (!at) return `<img src="covers/${esc(md5)}.jpg" alt=""${attrs}>`;
+  const n = ATLAS.grid, x = at[1] % n, y = Math.floor(at[1] / n), pct = v => (v / (n - 1) * 100).toFixed(4) + '%';
+  return `<img src="covers/blank.png" alt=""${attrs} style="background:url(covers/sheet-${at[0]}.jpg) ${pct(x)} ${pct(y)}/${n * 100}% ${n * 100}%">`;
+}
+
 function cardHTML(c, { foil = false, badge = '', locked = false } = {}) {
   const set = SETS[c.set], album = c.kind === 'album';
   let lock = '';
@@ -70,7 +80,7 @@ function cardHTML(c, { foil = false, badge = '', locked = false } = {}) {
   return `<div class="card r${c.rarity} ${c.kind}${foil ? ' foil' : ''}${locked ? ' locked' : ''}" data-id="${esc(c.id)}">
   <div class="frame">
     <span class="kind">${c.kind === 'album' ? 'Album' : 'Song'}</span>${foil ? '<span class="foiltag">Foil</span>' : ''}
-    <div class="art"><img src="covers/${esc(c.cover)}.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="art">${coverImg(c.cover, ' loading="lazy" decoding="async"')}</div>
     <div class="info">
       <div class="ttl">${esc(c.title)}</div>
       <div class="who">${esc(c.artist)}${c.year ? ' · ' + esc(c.year) : ''}</div>
@@ -87,7 +97,7 @@ function sleeveHTML(key) {
     ? SET_LIST.slice(0, 4).map(s => topAlbums(s.key)[0])
     : topAlbums(key).slice(0, 4);
   return `<div class="sleeve" style="--c:${mixed ? 'var(--hot)' : esc(SETS[key].color)}"><div class="crimp"></div>
-    <div class="mosaic">${covers.filter(Boolean).map(c => `<img src="covers/${esc(c.cover)}.jpg" alt="">`).join('')}</div>
+    <div class="mosaic">${covers.filter(Boolean).map(c => coverImg(c.cover)).join('')}</div>
     <div class="name">${esc(name)}</div></div>`;
 }
 const topAlbums = key => ALBUMS.filter(a => a.set === key).sort((a, b) => b.pop - a.pop);
@@ -580,6 +590,7 @@ async function boot() {
   ALBUMS = data.albums;
   ALBUMS.forEach(a => { ALBUM[a.id] = a; });
   SET_LIST = data.sets;
+  ATLAS = data.atlas || null;
   SET_LIST.forEach(s => { SETS[s.key] = s; });
   for (const key of ['all', ...SET_LIST.map(s => s.key)]) {
     POOL[key] = [[], [], [], [], []];

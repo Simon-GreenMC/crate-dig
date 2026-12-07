@@ -1,0 +1,34 @@
+"""Packs public/ into dist-artifact/ for hosts that cap the number of files (such as a
+claude.ai artifact, 512 files). Album covers go into sprite sheets and cards.json gets an
+`atlas` map that game.js reads. GitHub Pages keeps using public/ with one file per cover.
+Run after the data build: python3 scripts/build-artifact.py
+"""
+import json, os, shutil
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC, OUT = os.path.join(ROOT, 'public'), os.path.join(ROOT, 'dist-artifact')
+GRID, TILE = 8, 250  # 64 covers a sheet
+
+shutil.rmtree(OUT, ignore_errors=True)
+os.makedirs(os.path.join(OUT, 'covers'))
+os.makedirs(os.path.join(OUT, 'data'))
+for f in ('index.html', 'style.css', 'game.js'):
+    shutil.copy(os.path.join(SRC, f), OUT)
+
+data = json.load(open(os.path.join(SRC, 'data', 'cards.json')))
+md5s = sorted({c['cover'] for c in data['cards'] + data['albums']})
+amap = {}
+for s in range(0, len(md5s), GRID * GRID):
+    sheet = Image.new('RGB', (GRID * TILE, GRID * TILE), (13, 7, 16))
+    for i, m in enumerate(md5s[s:s + GRID * GRID]):
+        img = Image.open(os.path.join(SRC, 'covers', m + '.jpg')).convert('RGB').resize((TILE, TILE), Image.LANCZOS)
+        sheet.paste(img, ((i % GRID) * TILE, (i // GRID) * TILE))
+        amap[m] = [s // (GRID * GRID), i]
+    sheet.save(os.path.join(OUT, 'covers', f'sheet-{s // (GRID * GRID)}.jpg'), quality=86, optimize=True, progressive=True)
+Image.new('RGBA', (1, 1), (0, 0, 0, 0)).save(os.path.join(OUT, 'covers', 'blank.png'))
+
+data['atlas'] = {'grid': GRID, 'map': amap}
+json.dump(data, open(os.path.join(OUT, 'data', 'cards.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+files = sum(len(fs) for _, _, fs in os.walk(OUT))
+print(f'{len(md5s)} covers in {len(amap) and max(v[0] for v in amap.values()) + 1} sheets, {files} files in dist-artifact/')

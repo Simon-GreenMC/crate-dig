@@ -18,6 +18,8 @@ Then open http://localhost:5173.
 
 The `public/` folder is a plain static site. Previews only play when it is served from a real web address (localhost, GitHub Pages and so on). They don't play inside sandboxed embeds that block outside scripts and media, such as a claude.ai artifact. You can host it anywhere, for example GitHub Pages, Netlify or Cloudflare Pages. Player saves live in the browser's localStorage. The Save and restore dialog lets players copy a save code to another device.
 
+Some hosts cap how many files a site may have; a claude.ai artifact allows 512. `python3 scripts/build-artifact.py` (needs Pillow) writes `dist-artifact/`, which packs the album covers into a few sprite sheets so the whole game fits in about 15 files.
+
 ## How cards are made
 
 `scripts/build-data.mjs` pulls data from the [Deezer API](https://developers.deezer.com/api), which is free and needs no key. It writes `public/data/cards.json` and downloads cover art into `public/covers/`. The game makes no API calls at runtime.
