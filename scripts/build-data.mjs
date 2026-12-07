@@ -60,16 +60,17 @@ async function api(url) {
   }
 }
 
-async function download(url, file) {
+async function download(url, file, tries = 4) {
   if (await exists(file)) return;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < tries; attempt++) {
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: { 'User-Agent': MB_UA } });
+      if (res.status === 404) { const e = new Error(`404 ${url}`); e.missing = true; throw e; }
       if (!res.ok) throw new Error(`${res.status} ${url}`);
       await writeFile(file, Buffer.from(await res.arrayBuffer()));
       return;
     } catch (e) {
-      if (attempt === 3) throw e;
+      if (e.missing || attempt === tries - 1) throw e;
       await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
     }
   }
@@ -145,14 +146,14 @@ async function artistCards(name, set, seen) {
     }
     if (chosen.length < 2) continue;
     const album = {
-      id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: artist.name, set: set.key,
+      id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
       year: year(a.release_date), duration: a.duration, tracks: a.nb_tracks, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => 't' + t.id),
     };
     albums.push(album);
     for (const t of chosen) songs.push({
-      id: 't' + t.id, kind: 'track', title: t.title_short || t.title, artist: artist.name, set: set.key,
+      id: 't' + t.id, kind: 'track', title: t.title_short || t.title, artist: name, set: set.key,
       album: album.id, albumTitle: album.title, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link, explicit: !!t.explicit_lyrics,
     });
@@ -184,22 +185,28 @@ async function mb(pathAndQuery) {
 }
 const quote = s => '"' + s.replace(/["\\]/g, ' ') + '"';
 const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, ''));
-async function originalYear(c) {
-  const artistOk = credit => (credit || []).some(x => norm(x.name) === norm(c.artist));
-  const years = [];
-  if (c.kind === 'album') {
-    const q = `releasegroup:${quote(c.title)} AND artist:${quote(c.artist)}`;
+// MusicBrainz: the album's release group gives its canonical title, original release
+// date and cover art; one of its official releases gives the original track titles.
+async function releaseGroup(a) {
+  const names = [a.artist, a.dzArtist].filter(Boolean).map(norm);
+  const artistOk = credit => (credit || []).some(x => names.includes(norm(x.name)) || names.includes(norm(x.artist?.name || '')));
+  const found = [];
+  for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean))]) {
+    const q = `releasegroup:${quote(a.title)} AND artist:${quote(artist)}`;
     const res = await mb(`release-group/?fmt=json&limit=10&query=${encodeURIComponent(q)}`);
-    for (const r of res['release-groups'] || [])
-      if (r.score >= 90 && loose(r.title) === loose(c.title) && artistOk(r['artist-credit'])) years.push(year(r['first-release-date']));
-  } else {
-    const q = `recording:${quote(c.title)} AND artist:${quote(c.artist)}`;
-    const res = await mb(`recording/?fmt=json&limit=100&query=${encodeURIComponent(q)}`);
-    for (const r of res.recordings || [])
-      if (r.score >= 90 && loose(r.title) === loose(c.title) && artistOk(r['artist-credit'])) years.push(year(r['first-release-date']));
+    found.push(...(res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit'])));
+    if (found.length) break;
   }
-  const found = years.filter(y => y && y > 1900);
-  return found.length ? Math.min(...found) : null;
+  if (!found.length) return null;
+  const rank = r => (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0);
+  found.sort((x, y) => rank(x) - rank(y) || (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'));
+  return found[0];
+}
+async function releaseTracks(rg) {
+  const rel = (rg.releases || []).find(r => r.status === 'Official') || (rg.releases || [])[0];
+  if (!rel) return [];
+  const res = await mb(`release/${rel.id}?fmt=json&inc=recordings`);
+  return (res.media || []).flatMap(m => m.tracks || []).map(t => t.title);
 }
 
 // Map a value to 1..99 by its rank among the others.
@@ -242,18 +249,31 @@ async function main() {
       } catch (e) { console.warn(`  ! ${name}: ${e.message}`); }
     }
   }
-  console.log('Looking up original release years on MusicBrainz…');
-  let fixed = 0, done = 0;
+  console.log('Matching albums to MusicBrainz…');
+  const byId = new Map(albums.map(a => [a.id, a]));
+  let matched = 0, done = 0, retitled = 0;
   for (const a of albums) {
     try {
-      const y = await originalYear(a);
-      if (y && (!a.year || y < a.year)) { a.year = y; fixed++; }
-    } catch (e) { console.warn(`  ! year for ${a.title}: ${e.message}`); }
+      const rg = await releaseGroup(a);
+      if (rg) {
+        matched++;
+        a.mbid = rg.id;
+        a.title = rg.title;
+        const y = year(rg['first-release-date']);
+        if (y && y > 1900) a.year = y;
+        const tracks = await releaseTracks(rg);
+        const byTitle = new Map(tracks.map(t => [loose(t), t]));
+        for (const id of a.songs) {
+          const s = songs.find(x => x.id === id);
+          const t = byTitle.get(loose(s.title));
+          if (t && t !== s.title) { s.title = t; retitled++; }
+        }
+      }
+    } catch (e) { console.warn(`  ! ${a.artist} – ${a.title}: ${e.message}`); }
     if (++done % 50 === 0) console.log(`  ${done}/${albums.length}`);
   }
-  console.log(`  corrected ${fixed} years`);
-  const byId = new Map(albums.map(a => [a.id, a]));
-  for (const s of songs) s.year = byId.get(s.album).year;
+  console.log(`  matched ${matched} of ${albums.length} albums, ${retitled} song titles updated`);
+  for (const s of songs) { const a = byId.get(s.album); Object.assign(s, { year: a.year, albumTitle: a.title }); }
 
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
   score(songs, c => c.pop);
@@ -268,16 +288,33 @@ async function main() {
 
   console.log(`Downloading ${albums.length} covers…`);
   const keep = new Set();
+  let original = 0, artFails = 0;
   for (const a of outAlbums) {
-    const u = a.coverUrl && a.coverUrl.includes(a.cover) ? a.coverUrl : `https://cdn-images.dzcdn.net/images/cover/${a.cover}/250x250-000000-80-0-0.jpg`;
+    let got = false;
+    const miss = path.join(CACHE, `caa-miss-${a.mbid}`);
+    if (a.mbid && artFails < 8 && !(await exists(miss))) {
+      const file = 'mb-' + a.mbid;
+      try {
+        await download(`https://coverartarchive.org/release-group/${a.mbid}/front-250`, path.join(OUT, 'covers', file + '.jpg'), 2);
+        a.cover = file; got = true; original++; artFails = 0;
+      } catch (e) {
+        if (e.missing) await writeFile(miss, '');
+        else if (++artFails === 8) console.warn(`  ! Cover Art Archive unreachable (${e.message}); using Deezer covers for the rest`);
+      }
+    } else if (a.mbid && await exists(path.join(OUT, 'covers', `mb-${a.mbid}.jpg`))) { a.cover = 'mb-' + a.mbid; got = true; original++; }
+    if (!got) {
+      const u = a.coverUrl && a.coverUrl.includes(a.cover) ? a.coverUrl : `https://cdn-images.dzcdn.net/images/cover/${a.cover}/250x250-000000-80-0-0.jpg`;
+      try { await download(u, path.join(OUT, 'covers', a.cover + '.jpg')); } catch (e) { console.warn(`  ! cover ${a.cover}: ${e.message}`); }
+    }
     keep.add(a.cover + '.jpg');
-    try { await download(u, path.join(OUT, 'covers', a.cover + '.jpg')); } catch (e) { console.warn(`  ! cover ${a.cover}: ${e.message}`); }
-    delete a.coverUrl;
+    delete a.coverUrl; delete a.dzArtist;
   }
+  for (const s of outSongs) s.cover = byId.get(s.album).cover;
+  console.log(`  ${original} original covers from the Cover Art Archive, ${outAlbums.length - original} from Deezer`);
   for (const f of await readdir(path.join(OUT, 'covers'))) if (!keep.has(f)) await unlink(path.join(OUT, 'covers', f));
 
   const data = {
-    source: 'Deezer API', built: new Date().toISOString().slice(0, 10),
+    source: 'Deezer API, MusicBrainz and the Cover Art Archive', built: new Date().toISOString().slice(0, 10),
     sets: SETS.map(({ key, name, color }) => ({ key, name, color, size: outSongs.filter(c => c.set === key).length, albums: outAlbums.filter(c => c.set === key).length })),
     cards: outSongs,
     albums: outAlbums,
