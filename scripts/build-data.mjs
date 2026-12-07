@@ -374,6 +374,8 @@ async function main() {
           a.songs = hits.sort((x, y) => x.track - y.track).map(s => s.id);
           ordered++;
           a.report.ordered = true;
+          a.report.mbMissing = tracks.filter((t, i) => !used.has(i));
+          a.report.dropped = mine.filter(s => dropped.has(s.id)).map(s => s.title);
         }
       }
     } catch (e) { console.warn(`  ! ${a.artist} – ${a.title}: ${e.message}`); }
