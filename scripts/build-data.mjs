@@ -201,6 +201,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // artist's studio albums also have.
     const own = a.listed && (various || a.record_type === 'compile' || COMPILATION.test(a.title)
       || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
+    // A live album keeps its live recordings, and its songs say Live in their titles later on.
+    const live = (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
+    const liveOk = t => live && !extra({ ...t, title_version: (t.title_version || t.title.slice((t.title_short || '').length)).replace(/\b(live|acoustic|unplugged)\b/gi, '') });
     const listedHere = new Set((listed?.songs || []).filter(x => x.album === a.id).map(x => norm(x.title)));
     const chosen = [];
     a.tracks.data.forEach((t, i) => {
@@ -208,7 +211,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       const key = keyOf(t), isListed = listedHere.has(norm(t.title)) || listedHere.has(norm(t.title_short || t.title));
       // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
       const sid = t.mbOnly ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
-      if (t.readable === false || (extra(t) && !isListed) || (!own && songTitles.has(key)) || seen.has(sid)) return;
+      if (t.readable === false || (extra(t) && !isListed && !liveOk(t)) || (!own && songTitles.has(key)) || seen.has(sid)) return;
       if (!own) songTitles.add(key);
       seen.add(sid);
       chosen.push(Object.assign(t, { position: i + 1, sid }));
@@ -220,7 +223,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
-      songs: chosen.map(t => t.sid), rg: a.rg,
+      songs: chosen.map(t => t.sid), rg: a.rg, live,
     };
     albums.push(album);
     for (const t of chosen) songs.push({
@@ -729,6 +732,8 @@ async function main() {
   score(songs, c => c.pop);
   score(albums, c => c.pop);
   for (const s of songs) if (s.star) Object.assign(s, { rarity: 4, foil: true });
+  // Songs from live albums are marked live.
+  for (const s of songs) if (byId.get(s.album)?.live && !/\blive\b/i.test(s.title)) s.title += ' (Live)';
   // Best-selling albums: Diamond or at least Platinum.
   const floors = [];
   for (const [, r] of lists.byArtist) for (const [id, i] of r.albums) {
@@ -768,7 +773,7 @@ async function main() {
     }
     if (!got && !a.cover) a.cover = null;
     if (a.cover) keep.add(a.cover + '.jpg');
-    delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.dzTracks;
+    delete a.coverUrl; delete a.dzArtist; delete a.rg; if (!a.live) delete a.live; delete a.dzTracks;
   }
   // A side file for checking the matches by hand; the game does not use it.
   await writeFile(path.join(CACHE, 'albums-report.json'), JSON.stringify(outAlbums.map(a => ({
