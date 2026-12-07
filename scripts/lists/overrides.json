@@ -1,6 +1,9 @@
 {
-  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer.",
+  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer. artists: names the list uses that Deezer has under another name.",
   "albums": {
+    "29": {
+      "deezer": 12047934
+    },
     "51": {
       "musicbrainz": true
     },
@@ -22,14 +25,23 @@
     "199": {
       "deezer": 106827
     },
+    "205": {
+      "deezer": 189259342
+    },
     "211": {
       "deezer": 109048922
+    },
+    "224": {
+      "deezer": 292408
     },
     "229": {
       "musicbrainz": true
     },
     "240": {
       "deezer": 1451392
+    },
+    "246": {
+      "musicbrainz": true
     },
     "262": {
       "deezer": 11253936
@@ -46,6 +58,9 @@
     "325": {
       "musicbrainz": true
     },
+    "340": {
+      "deezer": 415485177
+    },
     "360": {
       "musicbrainz": true
     },
@@ -55,6 +70,9 @@
     "392": {
       "musicbrainz": true
     },
+    "405": {
+      "deezer": 925392121
+    },
     "415": {
       "deezer": 87941
     },
@@ -63,6 +81,9 @@
     },
     "448": {
       "deezer": 101996
+    },
+    "450": {
+      "deezer": 2380331
     },
     "463": {
       "deezer": 1408424
@@ -95,9 +116,17 @@
       "deezer": 90276,
       "title": "What'd I Say"
     },
+    "97": {
+      "deezer": 11184584,
+      "title": "Gloria"
+    },
     "120": {
       "deezer": 620977791,
       "title": "Oh Bondage Up Yours!"
+    },
+    "167": {
+      "deezer": 162035,
+      "title": "Lose Yourself"
     },
     "182": {
       "deezer": 1408423,
@@ -135,6 +164,10 @@
       "deezer": 215745,
       "title": "Acknowledgement"
     },
+    "337": {
+      "deezer": 398841,
+      "title": "She's Gone"
+    },
     "408": {
       "deezer": 189259342,
       "title": "Father and Son"
@@ -159,5 +192,15 @@
       "deezer": 215604342,
       "title": "House Of Balloons"
     }
+  },
+  "artists": {
+    "Cat Stevens": "Yusuf / Cat Stevens",
+    "Dixie Chicks": "The Chicks",
+    "Snoop Doggy Dogg": "Snoop Dogg",
+    "Martha and the Vandellas": "Martha Reeves & The Vandellas",
+    "Hall and Oates": "Daryl Hall & John Oates",
+    "Jorge Ben": "Jorge Ben Jor",
+    "Missy Elliot": "Missy Elliott",
+    "Paul and Linda McCartney": "Paul McCartney"
   }
 }

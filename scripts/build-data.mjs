@@ -505,6 +505,8 @@ async function resolveLists() {
   const albumsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-albums.json'), 'utf8'));
   const songsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-songs.json'), 'utf8'));
   const fix = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  // Names the lists use that Deezer has under another name ("Cat Stevens", "Dixie Chicks").
+  for (const e of [...albumsList, ...songsList]) { const to = fix.artists[mainArtist(e.artist)]; if (to) e.artist = e.artist.replace(mainArtist(e.artist), to); }
   const byArtist = new Map(); // deezer artist id -> { dzName, albums: Map(albumId -> info), songs: [] }
   const missing = [];
   // One album per record and artist: a second edition of the same title points at the first.
