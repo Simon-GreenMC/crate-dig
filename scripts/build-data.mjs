@@ -17,6 +17,7 @@ export const SETS = [
   { key: 'pop', name: 'Pop', color: '#ff5fa2', artists: ['Taylor Swift', 'Michael Jackson', 'Madonna', 'Dua Lipa', 'Billie Eilish', 'Ariana Grande', 'Harry Styles', 'Olivia Rodrigo', 'Lady Gaga', 'Ed Sheeran', 'Sabrina Carpenter', 'Chappell Roan', 'ABBA', 'Whitney Houston', 'Rihanna', 'Britney Spears', 'Katy Perry', 'Bruno Mars', 'Charli xcx', 'Tate McRae', 'Elton John', 'Mariah Carey', 'Justin Bieber', 'Doja Cat', 'Miley Cyrus', 'Gracie Abrams', 'Lizzo', 'Adele', 'Cher', 'Kylie Minogue'] },
   { key: 'hiphop', name: 'Hip-Hop', color: '#ffb020', artists: ['Kendrick Lamar', 'Drake', 'Kanye West', 'Eminem', 'Nas', 'Outkast', 'Missy Elliott', 'Tyler, The Creator', 'Travis Scott', 'Nicki Minaj', 'JAY-Z', 'A Tribe Called Quest', 'Doechii', 'J. Cole', 'The Notorious B.I.G.', '2Pac', 'Lauryn Hill', 'Kid Cudi', 'Lil Wayne', 'Megan Thee Stallion', 'Snoop Dogg', 'Dr. Dre', 'Run-DMC', 'Wu-Tang Clan', 'Public Enemy', 'Mac Miller', 'Childish Gambino', 'Cardi B', 'Future', '21 Savage'] },
   { key: 'rock', name: 'Rock', color: '#ff4b2b', artists: ['The Beatles', 'Queen', 'Led Zeppelin', 'Pink Floyd', 'Nirvana', 'Fleetwood Mac', 'The Rolling Stones', 'David Bowie', 'AC/DC', 'Foo Fighters', 'Red Hot Chili Peppers', 'Arctic Monkeys', 'The Who', "Guns N' Roses", 'The Doors', 'Oasis', 'U2', 'Bruce Springsteen', 'The Killers', 'The Black Keys', 'The Beach Boys', 'The Jimi Hendrix Experience', 'Jimi Hendrix', 'Eagles', 'Aerosmith', 'Bon Jovi', 'Muse', 'Coldplay', 'Creedence Clearwater Revival', 'Dire Straits', 'The Police'] },
+  { key: 'blues', name: "Blues and Rock 'n' Roll", color: '#4a6cf7', artists: ['Chuck Berry', 'Little Richard', 'Elvis Presley', 'Buddy Holly', 'Muddy Waters', 'B.B. King', "Howlin' Wolf", 'Bo Diddley', 'Fats Domino', 'Robert Johnson', 'Etta James', 'John Lee Hooker', 'Jerry Lee Lewis', 'The Everly Brothers', 'Stevie Ray Vaughan', 'Eric Clapton', 'Bill Haley & His Comets', 'Albert King', 'Buddy Guy', 'Gary Clark Jr.'] },
   { key: 'rnb', name: 'R&B and Soul', color: '#c77dff', artists: ['Beyoncé', 'Frank Ocean', 'SZA', 'Stevie Wonder', 'Marvin Gaye', 'Aretha Franklin', 'Prince', 'Usher', 'Alicia Keys', 'The Weeknd', 'Erykah Badu', "D'Angelo", 'Janet Jackson', 'Daniel Caesar', 'Otis Redding', 'Al Green', 'Sade', 'Brent Faiyaz', 'H.E.R.', 'Victoria Monét', 'Sam Cooke', 'Ray Charles', 'Luther Vandross', 'Mary J. Blige', 'TLC', "Destiny's Child", 'Anderson .Paak', 'Solange', 'Bill Withers', 'Curtis Mayfield'] },
   { key: 'electronic', name: 'Electronic', color: '#2ee6d6', artists: ['Daft Punk', 'Fred again..', 'Calvin Harris', 'The Chemical Brothers', 'Aphex Twin', 'Disclosure', 'Kraftwerk', 'Avicii', 'Justice', 'Skrillex', 'Massive Attack', 'Fatboy Slim', 'Caribou', 'KAYTRANADA', 'deadmau5', 'The Prodigy', 'Moby', 'Four Tet', 'Swedish House Mafia', 'Jamie xx', 'Depeche Mode', 'Eric Prydz', 'Bonobo', 'Flume', 'Peggy Gou', 'Underworld', 'Röyksopp', 'Air', 'Burial', 'Overmono'] },
   { key: 'indie', name: 'Indie and Alternative', color: '#7cc4ff', artists: ['Radiohead', 'Arcade Fire', 'Phoebe Bridgers', 'Tame Impala', 'The Strokes', 'Lana Del Rey', 'Vampire Weekend', 'The Smiths', 'Mitski', 'Bon Iver', 'Florence + The Machine', 'Gorillaz', 'Lorde', 'The National', 'Pixies', 'The Cure', 'Beach House', 'The 1975', 'boygenius', 'Clairo', 'R.E.M.', 'Talking Heads', 'Joy Division', 'Sonic Youth', 'Weezer', 'Modest Mouse', 'LCD Soundsystem', 'Yeah Yeah Yeahs', 'Wet Leg', 'Big Thief'] },
@@ -103,7 +104,7 @@ const extra = t => { const v = t.title_version || t.title.slice((t.title_short |
 // Hidden tracks MusicBrainz leaves off the original tracklist, added after its last track.
 // (Abbey Road's Her Majesty is already on it.) Keyed by set artist and album title.
 const HIDDEN = { 'Nirvana|Nevermind': ['Endless, Nameless'] };
-const DELUXE = /deluxe|expanded|anniversary|super|legacy|collector|edition|remaster|bonus|special|reissue|complete/i;
+const DELUXE = /deluxe|expanded|anniversary|super|legacy|collector|edition|bonus|special/i;
 // Artists Deezer files under one page (set name -> Deezer name). Both get albums from that page,
 // and each keeps only the albums MusicBrainz credits to it by name.
 const SHARED = { 'The Jimi Hendrix Experience': 'Jimi Hendrix' };
@@ -114,16 +115,23 @@ const COMPILATION = new RegExp([
   /\blive\b|unplugged|\bcomplete\b|concert|at newport|by bus|last time out|christmas|remix|\bnjwmx\b/,
 ].map(r => r.source).join('|'), 'i');
 
-async function artistCards(name, set, seen) {
+async function dzArtist(name) {
   const dzName = SHARED[name] || name;
   const found = (await api(`/search/artist?q=${encodeURIComponent(dzName)}&limit=5`)).data;
-  const artist = found.find(a => norm(a.name) === norm(dzName)) || found[0];
+  return found.find(a => norm(a.name) === norm(dzName)) || found[0];
+}
+// listed: albums from the Rolling Stone lists (Map of Deezer album id -> info) and the listed
+// songs; fill: how many more albums to pick from the artist's most popular.
+async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_ARTIST, dzId = null } = {}) {
+  const artist = dzId ? await api(`/artist/${dzId}`) : await dzArtist(name);
   if (!artist) { console.warn(`  ! no artist for ${name}`); return { albums: [], songs: [] }; }
-  const top = (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id);
+  const various = artist.id === VARIOUS;
+  if (various) fill = 0;
+  const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
   // Albums: distinct studio albums/EPs behind the artist's top tracks, plus their catalogue as fallback.
   const candidateIds = [...new Set(top.map(t => t.album.id))];
-  const catalogue = (await api(`/artist/${artist.id}/albums?limit=60`)).data
+  const catalogue = !fill ? [] : (await api(`/artist/${artist.id}/albums?limit=60`)).data
     .filter(a => a.record_type === 'album').sort((a, b) => (b.fans || 0) - (a.fans || 0)).map(a => a.id);
   for (const id of catalogue) if (!candidateIds.includes(id)) candidateIds.push(id);
   // Look at candidates 12 at a time, most-followed first, until there are enough studio albums.
@@ -148,9 +156,22 @@ async function artistCards(name, set, seen) {
   const keyOf = t => songKey(t.title_short || t.title);
   const playable = a => [...a.tracks.data].filter(t => t.readable !== false).sort((x, y) => (y.rank || 0) - (x.rank || 0));
   const kept = [], keptTitles = new Set();
-  for (let from = 0; from < Math.min(candidateIds.length, 48) && kept.length < ALBUMS_PER_ARTIST; from += 12) {
+  // Listed albums go in whatever they are: live albums, compilations and soundtracks included.
+  for (const [id, info] of listed?.albums || []) {
+    const a = await api(`/album/${id}`);
+    a.listed = info;
+    titles.add(norm(cleanTitle(a.title)));
+    if (!info.onlyTrack) {
+      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : artist.name, year: info.year }); }
+      catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
+    }
+    kept.push(a); playable(a).slice(0, 8).map(keyOf).forEach(k => keptTitles.add(k));
+  }
+  let picked = 0;
+  for (let from = 0; from < Math.min(candidateIds.length, 48) && picked < fill; from += 12) {
     for (const a of await window(candidateIds.slice(from, from + 12))) {
-      if (kept.length >= ALBUMS_PER_ARTIST) break;
+      if (picked >= fill) break;
+      if (kept.some(k => k.id === a.id)) continue;
       const top = playable(a).slice(0, 8).map(keyOf);
       if (top.filter(k => keptTitles.has(k)).length > top.length / 2) continue;
       // MusicBrainz knows which releases are compilations, live albums or remix albums.
@@ -158,7 +179,7 @@ async function artistCards(name, set, seen) {
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
       if (shared(name) && !a.rg) continue;
       if (a.rg && (a.rg['secondary-types'] || []).some(t => NOT_STUDIO.includes(t))) continue;
-      kept.push(a); top.forEach(k => keptTitles.add(k));
+      kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
     }
   }
   kept.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
@@ -170,25 +191,35 @@ async function artistCards(name, set, seen) {
     seen.add('a' + a.id);
     // The tracks endpoint has every track (the album endpoint lists at most 25) and disc numbers.
     a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
-    if (DELUXE.test(a.title) && a.tracks.data.some(t => t.disk_number > 1)) a.tracks.data = a.tracks.data.filter(t => t.disk_number === 1);
-    // Every playable song in album order, one version of each title across the artist.
+    // Without MusicBrainz's tracklist to go by, a deluxe edition keeps its first disc only.
+    if (!a.rg && DELUXE.test(a.title) && a.tracks.data.some(t => t.disk_number > 1)) a.tracks.data = a.tracks.data.filter(t => t.disk_number === 1);
+    // Every playable song in album order, one version of each title across the artist. A listed
+    // compilation, live album or various-artists album keeps all its songs, even ones the
+    // artist's studio albums also have.
+    const own = a.listed && (various || a.record_type === 'compile' || COMPILATION.test(a.title)
+      || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
+    const listedHere = new Set((listed?.songs || []).filter(x => x.album === a.id).map(x => norm(x.title)));
     const chosen = [];
     a.tracks.data.forEach((t, i) => {
-      const key = keyOf(t);
-      if (t.readable === false || extra(t) || songTitles.has(key) || seen.has('t' + t.id)) return;
-      songTitles.add(key); seen.add('t' + t.id);
+      if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
+      const key = keyOf(t), isListed = listedHere.has(norm(t.title)) || listedHere.has(norm(t.title_short || t.title));
+      if (t.readable === false || (extra(t) && !isListed) || (!own && songTitles.has(key)) || seen.has('t' + t.id)) return;
+      if (!own) songTitles.add(key);
+      seen.add('t' + t.id);
       chosen.push(Object.assign(t, { position: i + 1 }));
     });
-    if (chosen.length < 2) continue;
+    if (chosen.length < (a.listed ? 1 : 2)) continue;
+    // A song kept from a compilation becomes its own single.
+    if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
       id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
-      year: year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
+      year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => 't' + t.id), rg: a.rg,
     };
     albums.push(album);
     for (const t of chosen) songs.push({
-      id: 't' + t.id, kind: 'track', title: t.title_short || t.title, artist: name, set: set.key,
+      id: 't' + t.id, kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link, explicit: !!t.explicit_lyrics,
     });
@@ -226,7 +257,9 @@ const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, 
 async function releaseGroup(a) {
   const names = [a.artist, a.dzArtist].filter(Boolean).map(norm);
   const artistOk = credit => (credit || []).some(x => names.includes(norm(x.name)) || names.includes(norm(x.artist?.name || '')));
-  const rank = r => (strict(r.title) === strict(a.title) ? 0 : 4) + (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0);
+  // A year from the lists (a.year) steers the match to the original release.
+  const rank = r => (strict(r.title) === strict(a.title) ? 0 : 4) + (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0)
+    + (a.year && Math.abs((year(r['first-release-date']) || 0) - a.year) > 1 ? 3 : 0);
   const best = list => list.sort((x, y) => rank(x) - rank(y) || (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'))[0];
   const search = async (artist, limit) => {
     const q = `releasegroup:${quote(a.title)} AND artist:${quote(artist)}`;
@@ -282,8 +315,9 @@ function percentiles(list, get, invert = false) {
   });
 }
 
-// Rarity by popularity rank: bottom 45% Demo, then Hit 27%, Gold 17%, Platinum 8%, Diamond 3%.
-const CUTS = [0.45, 0.72, 0.89, 0.97];
+// Rarity by popularity rank: bottom 50% Demo, then Hit 27%, Gold 15%, Platinum 6.5%, Diamond 1.5%.
+// Songs from the 500 greatest songs list are Diamond on top of that.
+const CUTS = [0.50, 0.77, 0.92, 0.985];
 
 function score(group, popOf) {
   const hype = percentiles(group, popOf);
@@ -294,21 +328,185 @@ function score(group, popOf) {
   group.forEach((c, i) => Object.assign(c, { hype: hype[i], length: len[i], legacy: legacy[i], rarity: rar.get(c) }));
 }
 
+
+// ---- Rolling Stone's 500 Greatest Albums and 500 Greatest Songs (scripts/lists) ----
+// Every listed album is in the game with all its songs, and every listed song is in with the
+// album it first came out on (or its single). Listed songs are Diamond and always foil.
+const LISTS = path.join(ROOT, 'scripts', 'lists');
+// Deezer genre -> set, for artists who come in from the lists. Anything else goes to Pop.
+const GENRE_SET = {
+  132: 'pop', 116: 'hiphop', 152: 'rock', 113: 'electronic', 106: 'electronic', 165: 'rnb', 169: 'rnb', 2: 'rnb',
+  85: 'indie', 466: 'country', 84: 'country', 144: 'reggae', 129: 'jazz', 464: 'heavy', 197: 'latin', 75: 'latin',
+  16: 'kpop', 153: 'blues',
+};
+const VARIOUS = 5080; // Deezer's "Various Artists"
+const mainArtist = s => s.split(/\s+(?:feat\.|featuring|with)\s+/i)[0].trim();
+const akey = s => norm(s.replace(/&/g, ' and ').replace(/^the\s+/i, '').replace(/\band\b/gi, ''));
+const artistLike = (want, got) => {
+  const w = akey(mainArtist(want)), g = akey(got);
+  if (!w || !g) return false;
+  if (w === g || w.includes(g) || g.includes(w)) return true;
+  // "Rufus, Chaka Khan", "Crosby, Stills, Nash and Young": any named part.
+  return mainArtist(want).split(/,\s*|\s+and\s+|\s*&\s*/i).some(p => akey(p).length > 3 && (akey(p) === g || g.includes(akey(p))));
+};
+// Album titles compare without edition notes, and "Title: Subtitle" also matches "Title".
+// A leading article is optional ("Hard Day's Night"), and a title that is all parentheses keeps them.
+const tkey = s => { const c = cleanTitle(s).replace(/^(the|a|an)\s+/i, ''); return loose(c) || norm(c); };
+const titleLike = (want, got) => {
+  const w = tkey(want), g = tkey(got);
+  if (!w || !g) return false;
+  if (w === g) return true;
+  const head = s => tkey(s.replace(/\s*[:–—]\s.*$|\s+-\s.*$/, ''));
+  if (head(want) === head(got) && head(want).length > 3) return true;
+  // Rolling Stone shortens some titles ("For Emma" for For Emma, Forever Ago).
+  return Math.min(w.length, g.length) >= 6 && (g.startsWith(w) || w.startsWith(g));
+};
+
+async function searchAlbums(q, limit = 25) {
+  try { return (await api(`/search/album?q=${encodeURIComponent(q)}&limit=${limit}`)).data || []; }
+  catch (e) { console.warn(`  ! search ${q}: ${e.message}`); return []; }
+}
+// The Deezer album for a title and artist, preferring the plain edition.
+async function findDeezerAlbum({ artist, title }, types = ['album', 'ep', 'single', 'compile']) {
+  const various = /^various/i.test(artist) || /various artists/i.test(artist);
+  const ok = r => titleLike(title, r.title) && (various ? r.artist?.id === VARIOUS || artistLike(artist, r.artist?.name || '') : artistLike(artist, r.artist?.name || ''))
+    && types.includes(r.record_type);
+  const rank = r => (tkey(r.title) === tkey(title) ? 0 : 4) + types.indexOf(r.record_type) * 3 + (DELUXE.test(r.title) ? 2 : 0)
+    + (COMPILATION.test(r.title) && !COMPILATION.test(title) ? 1 : 0);
+  const name = mainArtist(artist).replace(/\s*,.*$/, '');
+  for (const q of [`artist:"${various ? '' : name}" album:"${title}"`, `${various ? '' : name} ${title}`, title]) {
+    const found = (await searchAlbums(q.replace('artist:"" ', ''), 50)).filter(ok);
+    if (found.length) return found.sort((x, y) => rank(x) - rank(y))[0];
+  }
+  return null;
+}
+
+// The release a song first came out on: its first studio album (or soundtrack) when that came
+// out within a year of the song, otherwise its first single.
+async function originalRelease({ artist, title, year: y }) {
+  const q = `recording:${quote(title.replace(/\s*\((remix|.*version)\)\s*$/i, ''))} AND artist:${quote(mainArtist(artist))}`;
+  let res;
+  try { res = await mb(`recording/?fmt=json&limit=100&query=${encodeURIComponent(q)}`); }
+  catch (e) { console.warn(`  ! MusicBrainz ${title}: ${e.message}`); return null; }
+  const want = loose(title.replace(/\s*\(remix\)\s*$/i, ''));
+  const albums = new Map(), singles = new Map();
+  let first = y || 9999;
+  for (const rec of res.recordings || []) {
+    if (rec.score < 80 || loose(rec.title) !== want) continue;
+    if (!(rec['artist-credit'] || []).some(c => artistLike(artist, c.name) || artistLike(artist, c.artist?.name || ''))) continue;
+    if (/\b(live|demo|remix|acoustic|instrumental)\b/i.test(rec.disambiguation || '') && !/remix/i.test(title)) continue;
+    for (const r of rec.releases || []) {
+      const rg = r['release-group'] || {}, d = r.date || '';
+      if (!d || (r.status && r.status !== 'Official')) continue;
+      const types = rg['secondary-types'] || [];
+      const into = rg['primary-type'] === 'Album' && types.every(t => t === 'Soundtrack') ? albums
+        : ['Single', 'EP'].includes(rg['primary-type']) && !types.length ? singles : null;
+      if (!into) continue;
+      first = Math.min(first, year(d));
+      const prev = into.get(rg.id);
+      if (!prev || d < prev.date) into.set(rg.id, { id: rg.id, title: rg.title.replace(/^\[(.+)\]$/, '$1'), date: d, single: into === singles });
+    }
+  }
+  const earliest = m => [...m.values()].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const album = earliest(albums), single = earliest(singles);
+  const pick = album && year(album.date) <= first + 1 ? album : single || album;
+  // Releases MusicBrainz only knows from years later (a 78 from 1939) are reissues: let Deezer decide.
+  return pick && (!y || year(pick.date) <= y + 3) ? pick : null;
+}
+
+// A Deezer track for a song, when MusicBrainz could not point to its release.
+async function findDeezerTrack({ artist, title }) {
+  const name = mainArtist(artist);
+  for (const q of [`artist:"${name}" track:"${title}"`, `${name} ${title}`]) {
+    let found = [];
+    try { found = (await api(`/search/track?q=${encodeURIComponent(q)}&limit=50`)).data || []; } catch { }
+    found = found.filter(t => artistLike(artist, t.artist?.name || '') && (songKey(t.title_short || t.title) === songKey(title) || loose(t.title_short || t.title) === loose(title)));
+    if (/remix/i.test(title)) found = found.filter(t => /remix/i.test(t.title));
+    else found = found.filter(t => !extra(t));
+    if (found.length) return found.sort((a, b) => (COMPILATION.test(a.album.title) - COMPILATION.test(b.album.title)) || (b.rank || 0) - (a.rank || 0))[0];
+  }
+  return null;
+}
+
+// Looks up both lists on Deezer. Returns, per Deezer artist id, the albums to include and the
+// listed songs to mark, plus a report of anything not found.
+async function resolveLists() {
+  const albumsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-albums.json'), 'utf8'));
+  const songsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-songs.json'), 'utf8'));
+  const byArtist = new Map(); // deezer artist id -> { name, albums: Map(albumId -> {year, list}), songs: [] }
+  const missing = [];
+  const add = (dzAlbum, entry) => {
+    const id = dzAlbum.artist?.id;
+    if (!byArtist.has(id)) byArtist.set(id, { dzName: dzAlbum.artist.name, listName: mainArtist(entry.artist), albums: new Map(), songs: [] });
+    const r = byArtist.get(id);
+    if (!r.albums.has(dzAlbum.id)) r.albums.set(dzAlbum.id, { year: entry.year, title: entry.title, artist: entry.artist, single: entry.single });
+    return r;
+  };
+  console.log('Finding the 500 greatest albums on Deezer…');
+  for (const e of albumsList) {
+    const a = await findDeezerAlbum(e);
+    if (a) add(a, e); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
+  }
+  console.log('Finding the 500 greatest songs and their albums…');
+  for (const e of songsList) {
+    const rel = await originalRelease(e);
+    let a = rel && await findDeezerAlbum({ artist: e.artist, title: rel.title }, rel.single ? ['single', 'ep', 'album'] : ['album', 'ep']);
+    let track = null;
+    if (!a) {
+      // Fall back to the album Deezer has the song on, unless that is a compilation.
+      track = await findDeezerTrack(e);
+      if (track) {
+        const full = await api(`/album/${track.album.id}`);
+        if (!COMPILATION.test(full.title) && full.record_type !== 'compile') a = full;
+        else a = { ...full, single: true, onlyTrack: track.id };
+      }
+    }
+    if (!a) { missing.push(`song ${e.rank}: ${e.artist} – ${e.title}`); continue; }
+    const r = add(a, { ...e, year: rel ? year(rel.date) : e.year, title: rel?.title || a.title, single: !!a.onlyTrack });
+    if (a.onlyTrack) r.albums.get(a.id).onlyTrack = a.onlyTrack;
+    r.songs.push({ album: a.id, title: e.title });
+  }
+  console.log(`  ${missing.length} not found on Deezer`);
+  return { byArtist, missing };
+}
+
 async function main() {
   await mkdir(CACHE, { recursive: true });
   await mkdir(path.join(OUT, 'data'), { recursive: true });
   await mkdir(path.join(OUT, 'covers'), { recursive: true });
   const seen = new Set();
   const albums = [], songs = [];
+  const lists = await resolveLists();
+  // Hand each set artist the listed albums Deezer files under them. Two set artists can share a
+  // Deezer page (Jimi Hendrix): the list's artist name decides.
+  const claimed = new Set(), listedFor = new Map();
+  for (const set of SETS) for (const name of set.artists) {
+    const id = (await dzArtist(name))?.id, r = lists.byArtist.get(id);
+    if (!r) continue;
+    claimed.add(id);
+    const credited = i => akey(mainArtist(i.artist)) === akey(name)
+      || (!(name in SHARED) && !Object.keys(SHARED).some(k => akey(mainArtist(i.artist)) === akey(k)));
+    const mine = shared(name) ? { albums: new Map([...r.albums].filter(([, i]) => credited(i))), songs: r.songs } : r;
+    listedFor.set(name, mine);
+  }
+  const run = async (name, set, opts) => {
+    try {
+      const got = await artistCards(name, set, seen, opts);
+      console.log(`  ${name}: ${got.albums.length} albums, ${got.songs.length} songs`);
+      albums.push(...got.albums); songs.push(...got.songs);
+    } catch (e) { console.warn(`  ! ${name}: ${e.message}`); }
+  };
   for (const set of SETS) {
     console.log(`${set.name}`);
-    for (const name of set.artists) {
-      try {
-        const got = await artistCards(name, set, seen);
-        console.log(`  ${name}: ${got.albums.length} albums, ${got.songs.length} songs`);
-        albums.push(...got.albums); songs.push(...got.songs);
-      } catch (e) { console.warn(`  ! ${name}: ${e.message}`); }
-    }
+    for (const name of set.artists) await run(name, set, { listed: listedFor.get(name) });
+  }
+  // Artists the lists bring in: their listed albums, topped up to three with their most popular.
+  console.log('Artists from the lists');
+  for (const [id, r] of lists.byArtist) {
+    if (claimed.has(id)) continue;
+    const first = await api(`/album/${[...r.albums.keys()][0]}`);
+    const set = SETS.find(x => x.key === (GENRE_SET[first.genre_id] || 'pop'));
+    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: Math.max(0, 3 - r.albums.size) });
   }
   console.log('Matching albums to MusicBrainz…');
   const byId = new Map(albums.map(a => [a.id, a]));
@@ -385,9 +583,24 @@ async function main() {
   if (dropped.size) songs.splice(0, songs.length, ...songs.filter(s => !dropped.has(s.id)));
   for (const s of songs) { const a = byId.get(s.album); Object.assign(s, { year: a.year, albumTitle: a.title }); }
 
+  // Songs from the 500 greatest songs list: Diamond and always foil.
+  const unmarked = [];
+  for (const [, r] of lists.byArtist) for (const x of r.songs) {
+    const home = byId.get('a' + x.album), k = norm(x.title);
+    const same = s => norm(s.title) === k || songKey(s.title) === songKey(x.title) || loose(s.title) === loose(x.title);
+    const pool = songs.filter(s => s.album === 'a' + x.album);
+    let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || (pool.length === 1 ? pool[0] : null);
+    // The song can sit on an earlier album of the same artist.
+    if (!hit && home) hit = songs.find(s => byId.get(s.album)?.artist === home.artist && same(s));
+    if (hit) hit.star = true; else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
+  }
+  console.log(`  ${songs.filter(s => s.star).length} listed songs marked; not found: ${unmarked.length}`);
+  await writeFile(path.join(CACHE, 'lists-report.json'), JSON.stringify({ notOnDeezer: lists.missing, unmarked }, null, 1));
+
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
   score(songs, c => c.pop);
   score(albums, c => c.pop);
+  for (const s of songs) if (s.star) Object.assign(s, { rarity: 4, foil: true });
   // Number within each set, rarest first.
   const outSongs = [], outAlbums = [];
   for (const set of SETS) {
@@ -435,8 +648,9 @@ async function main() {
     // Songs leave out what their album already says; game.js fills it back in at load.
     cards: outSongs.map(c => {
       const a = byId.get(c.album), o = { ...c };
-      delete o.kind; delete o.link;
+      delete o.kind; delete o.link; delete o.star;
       if (!o.explicit) delete o.explicit;
+      if (!o.foil) delete o.foil;
       for (const [k, ak] of [['artist', 'artist'], ['set', 'set'], ['albumTitle', 'title'], ['cover', 'cover'], ['year', 'year']]) if (o[k] === a[ak]) delete o[k];
       return o;
     }),

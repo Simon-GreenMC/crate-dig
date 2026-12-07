@@ -1,10 +1,10 @@
 {
 const RAR = ['Demo', 'Hit', 'Gold', 'Platinum', 'Diamond'];
-const WEIGHTS = [55, 27, 12, 4.5, 1.5];
+const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
-const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 16, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae' };
+const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae' };
 const STATS = { hype: 'Hype', length: 'Length', legacy: 'Legacy' };
 const KEY = 'crate-dig-save-v1';
 const PAGE = 48;
@@ -207,10 +207,11 @@ function pickFrom(pool, r, used) {
 function rollPack(key) {
   const pool = POOL[key], used = new Set(), out = [];
   for (let i = 0; i < 5; i++) {
-    const min = i === 4 ? (S.pity >= 9 ? 3 : 1) : 0;
+    const min = i === 4 ? (S.pity >= PITY - 1 ? 3 : 1) : 0;
     const card = pickFrom(pool, rollRarity(min), used);
     used.add(card.id);
-    out.push({ card, foil: Math.random() < FOIL });
+    // Some songs always come out foil.
+    out.push({ card, foil: !!card.foil || Math.random() < FOIL });
   }
   S.pity = out.some(p => p.card.rarity >= 3) ? 0 : S.pity + 1;
   return out.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
@@ -609,7 +610,7 @@ function renderClash() {
 function dealClash() {
   const hand = shuffle(distinct()).slice(0, 5).map(id => ({ card: BY_ID[id], foil: S.owned[id].f > 0 }));
   const used = new Set(hand.map(p => p.card.id));
-  const rival = hand.map(p => { const c = pickFrom(POOL.all, p.card.rarity, used); used.add(c.id); return { card: c, foil: Math.random() < FOIL }; });
+  const rival = hand.map(p => { const c = pickFrom(POOL.all, p.card.rarity, used); used.add(c.id); return { card: c, foil: !!c.foil || Math.random() < FOIL }; });
   C = { hand, rival, round: 0, results: [], play: null, rplay: null, stats: Array.from({ length: 5 }, () => rand(Object.keys(STATS))), paid: false };
   renderClash();
 }

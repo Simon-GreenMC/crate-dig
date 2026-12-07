@@ -31,9 +31,10 @@ npm run build:data
 If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm run build:data`. Responses are cached in `.cache/`. Delete that folder to fetch fresh numbers.
 
 - **MusicBrainz metadata**: Deezer often lists reissues, for example *A Night at the Opera* as a 2005 remaster. The build matches each album to its [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API) release group and uses its official title and original release date, takes song titles from an official release's tracklist, and downloads the release group's front cover from the [Cover Art Archive](https://coverartarchive.org). Albums MusicBrainz can't match keep Deezer's data and cover. The first run takes a while, because MusicBrainz allows one request a second. Set `MB_CONTACT` to your email or website so MusicBrainz can identify your requests. The build needs network access to `musicbrainz.org`, `coverartarchive.org` and `*.archive.org`, where the art is stored.
-- **Sets**: 12 genre sets: Pop, Hip-Hop, Rock, R&B and Soul, Electronic, Indie and Alternative, Country and Folk, Metal and Punk, Latin, K-Pop, Jazz, and Reggae and Dancehall, with about 30 artists each. Each has its own crate. Edit the `SETS` list at the top of the build script to change the artists.
+- **Sets**: 13 genre sets: Pop, Hip-Hop, Rock, Blues and Rock 'n' Roll, R&B and Soul, Electronic, Indie and Alternative, Country and Folk, Metal and Punk, Latin, K-Pop, Jazz, and Reggae and Dancehall, with about 30 artists each. Each has its own crate. Edit the `SETS` list at the top of the build script to change the artists.
+- **Rolling Stone lists**: `scripts/lists/` holds Rolling Stone's 500 Greatest Albums of All Time and 500 Greatest Songs of All Time, as published on rollingstone.com. Every listed album is in the game with all its songs, live albums and compilations included, and the list's year steers the MusicBrainz match to the original release. Every listed song comes with the album it first came out on, or its single when it was not on a studio album within a year. Artists the lists bring in get their listed albums, topped up to three with their most popular studio albums, and a set from Deezer's genre tag. The build writes what it could not find to `.cache/lists-report.json`.
 - **Songs and albums**: for each artist, the build takes up to 5 of their most-followed studio albums or EPs (`ALBUMS_PER_ARTIST`), skipping compilations, live albums and reissue packs. Every playable song on each album is a card. When MusicBrainz knows the album, the songs follow its original tracklist, and bonus tracks from later editions are left out. A song that is on two of an artist's albums only counts for the earlier one. To keep the file small, a song leaves out the artist, set, album title, cover and year it shares with its album, and the game fills them back in when it loads. Only songs come out of crates. An album is complete when you own all of its songs.
-- **Rarity**: songs are ranked by Deezer's play rank, and albums by Deezer fan count. The bottom 45% are Demo, then 27% Hit, 17% Gold, 8% Platinum, and the top 3% Diamond.
+- **Rarity**: songs are ranked by Deezer's play rank, and albums by Deezer fan count. The bottom 50% are Demo, then 27% Hit, 15% Gold, 6.5% Platinum, and the top 1.5% Diamond. Every song on Rolling Stone's 500 Greatest Songs of All Time is Diamond and always comes out foil.
 - **Stats** (1–99, a percentile within the card type):
   - **Hype** measures popularity.
   - **Length** measures running time.
@@ -46,9 +47,9 @@ If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm 
 | Starting coins | 150 |
 | Crate price | 100 coins |
 | Free crates | Up to 10, one refills every minute |
-| Pull odds per card | Demo 55%, Hit 27%, Gold 12%, Platinum 4.5%, Diamond 1.5% |
-| Guarantees | Fifth card is Hit or better. After 10 crates without a Platinum or Diamond, the next one has one. |
-| Foil chance | 1 in 16. Foils sell for 3× |
+| Pull odds per card | Demo 60%, Hit 27.5%, Gold 9.5%, Platinum 2.4%, Diamond 0.6% |
+| Guarantees | Fifth card is Hit or better. After 14 crates in a row without a Platinum or Diamond, the 15th has one. |
+| Foil chance | 1 in 24. Foils sell for 3× |
 | Sell values | Demo 5, Hit 12, Gold 30, Platinum 90, Diamond 300 |
 | Album completion bonus | Paid once per album: Demo 50, Hit 80, Gold 120, Platinum 200, Diamond 400 |
 | Chart Clash | 5 rounds, each on a random stat. A win pays 60 coins and a draw 20 |
