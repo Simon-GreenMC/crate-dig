@@ -100,6 +100,9 @@ const NOT_STUDIO = ['Compilation', 'Live', 'Remix', 'DJ-mix', 'Demo'];
 const EXTRA = /\b(demos?|live|b-sides?|remix(es)?|mix|instrumental|acoustic|alternate|alt|rough|sessions?|rehearsals?|outtakes?|takes?|version|edit|mono|radio|bbc|karaoke|a ?cappella|commentary|interview|single|early|unreleased|bonus|work ?tape|home recording)\b/i;
 const KEEP_VERSION = /\b(album|lp|original|main) (version|mix)\b|\w['’]s version|remaster/i;
 const extra = t => { const v = t.title_version || t.title.slice((t.title_short || '').length); return EXTRA.test(v) && !KEEP_VERSION.test(v); };
+// Hidden tracks MusicBrainz leaves off the original tracklist, added after its last track.
+// (Abbey Road's Her Majesty is already on it.) Keyed by set artist and album title.
+const HIDDEN = { 'Nirvana|Nevermind': ['Endless, Nameless'] };
 const DELUXE = /deluxe|expanded|anniversary|super|legacy|collector|edition|remaster|bonus|special|reissue|complete/i;
 // Artists Deezer files under one page (set name -> Deezer name). Both get albums from that page,
 // and each keeps only the albums MusicBrainz credits to it by name.
@@ -313,6 +316,7 @@ async function main() {
   const dropped = new Set();
   let matched = 0, done = 0, retitled = 0, ordered = 0;
   for (const a of albums) {
+    a.report = { dzTitle: a.title, dzYear: a.year, dzTracks: a.dzTracks, songs: a.songs.length };
     try {
       const rg = a.rg;
       if (rg) {
@@ -323,7 +327,9 @@ async function main() {
         if (y && y > 1900) a.year = y;
         // Keep the songs that are on the original release, in its order and with its titles.
         // Skip this when few titles match (for example a tracklist in another script).
-        const tracks = await releaseTracks(rg);
+        const tracks = [...await releaseTracks(rg)];
+        for (const t of HIDDEN[`${a.artist}|${a.title}`] || []) if (tracks.length && !tracks.some(x => loose(x) === loose(t))) tracks.push(t);
+        Object.assign(a.report, { mbTitle: rg.title, mbYear: rg['first-release-date'], mbTypes: [rg['primary-type'], ...(rg['secondary-types'] || [])], mbTracks: tracks.length, mbReleases: rg.count });
         // Match on the song key first, then on the looser title when that is unambiguous.
         const byKey = new Map(), byPart = new Map(), byLoose = new Map();
         tracks.forEach((t, i) => {
@@ -360,6 +366,7 @@ async function main() {
           }
           a.songs = hits.sort((x, y) => x.track - y.track).map(s => s.id);
           ordered++;
+          a.report.ordered = true;
         }
       }
     } catch (e) { console.warn(`  ! ${a.artist} – ${a.title}: ${e.message}`); }
@@ -403,6 +410,12 @@ async function main() {
     keep.add(a.cover + '.jpg');
     delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.dzTracks;
   }
+  // A side file for checking the matches by hand; the game does not use it.
+  await writeFile(path.join(CACHE, 'albums-report.json'), JSON.stringify(outAlbums.map(a => ({
+    id: a.id, artist: a.artist, title: a.title, year: a.year, mbid: a.mbid, cover: a.cover.startsWith('mb-') ? 'caa' : 'deezer', ...a.report,
+    final: a.songs.length, titles: a.songs.map(id => songById.get(id)?.title),
+  }))));
+  for (const a of outAlbums) delete a.report;
   for (const s of outSongs) s.cover = byId.get(s.album).cover;
   console.log(`  ${original} original covers from the Cover Art Archive, ${outAlbums.length - original} from Deezer`);
   for (const f of await readdir(path.join(OUT, 'covers'))) if (!keep.has(f)) await unlink(path.join(OUT, 'covers', f));
