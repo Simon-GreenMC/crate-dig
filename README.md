@@ -28,9 +28,9 @@ npm run build:data
 
 If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm run build:data`. Responses are cached in `.cache/`. Delete that folder to fetch fresh numbers.
 
-- **Release years**: Deezer often lists a reissue date. For example, *A Night at the Opera* shows as 2005. The build looks up each card's original year on [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API). That takes about 10 minutes the first time, because MusicBrainz allows one request a second. Set `MB_CONTACT` to your email or website so MusicBrainz can identify your requests.
-- **Sets**: 8 genre sets of 14 artists each. Edit the `SETS` list at the top of the build script to change the artists.
-- **Songs and albums**: for each artist, the build takes their 2 most-followed studio albums or EPs, skipping compilations and live albums. From each album it takes the 4 most-played songs (`SONGS_PER_ALBUM`). Only songs come out of crates. An album is complete when you own all of its songs that are in the game. Raise `SONGS_PER_ALBUM` and rebuild to add more songs, and albums grow to match.
+- **Release years**: Deezer often lists a reissue date. For example, *A Night at the Opera* shows as 2005. The build looks up each card's original year on [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API). That takes a while the first time, because MusicBrainz allows one request a second. Set `MB_CONTACT` to your email or website so MusicBrainz can identify your requests.
+- **Sets**: 12 genre sets: Pop, Hip-Hop, Rock, R&B and Soul, Electronic, Indie and Alternative, Country and Folk, Metal and Punk, Latin, K-Pop, Jazz, and Reggae and Dancehall. Each has its own crate. Edit the `SETS` list at the top of the build script to change the artists.
+- **Songs and albums**: for each artist, the build takes their 3 most-followed studio albums (`ALBUMS_PER_ARTIST`) or EPs, skipping compilations and live albums. From each album it takes the 8 most-played songs (`SONGS_PER_ALBUM`). Only songs come out of crates. An album is complete when you own all of its songs that are in the game. Raise `SONGS_PER_ALBUM` and rebuild to add more songs, and albums grow to match.
 - **Rarity**: songs are ranked by Deezer's play rank, and albums by Deezer fan count. The bottom 45% are Demo, then 27% Hit, 17% Gold, 8% Platinum, and the top 3% Diamond.
 - **Stats** (1–99, a percentile within the card type):
   - **Hype** measures popularity.

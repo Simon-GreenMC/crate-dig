@@ -4,7 +4,7 @@ const WEIGHTS = [55, 27, 12, 4.5, 1.5];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 16, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae' };
 const STATS = { hype: 'Hype', length: 'Length', legacy: 'Legacy' };
 const KEY = 'crate-dig-save-v1';
 const PAGE = 48;
