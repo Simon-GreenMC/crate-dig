@@ -524,6 +524,9 @@ async function resolveLists() {
   const albumsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-albums.json'), 'utf8'));
   const songsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-songs.json'), 'utf8'));
   const fix = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  // Best-selling albums: the album card is at least Diamond (30 million or more) or Platinum.
+  const sales = JSON.parse(await readFile(path.join(LISTS, 'best-selling.json'), 'utf8'));
+  const salesList = [...sales.diamond.map(e => ({ ...e, floor: 4 })), ...sales.platinum.map(e => ({ ...e, floor: 3 }))];
   // Names the lists use that Deezer has under another name ("Cat Stevens", "Dixie Chicks").
   for (const e of [...albumsList, ...songsList]) { const to = fix.artists[mainArtist(e.artist)]; if (to) e.artist = e.artist.replace(mainArtist(e.artist), to); }
   const byArtist = new Map(); // deezer artist id -> { dzName, albums: Map(albumId -> info), songs: [] }
@@ -534,8 +537,9 @@ async function resolveLists() {
     if (!byArtist.has(aid)) byArtist.set(aid, { dzName: dz.artist.name, albums: new Map(), songs: [] });
     const r = byArtist.get(aid);
     const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
-    if (same) return { r, id: same[0] };
-    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined });
+    if (entry.soundtrack) r.soundtrack = true;
+    if (same) { same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0); return { r, id: same[0] }; }
+    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -543,6 +547,11 @@ async function resolveLists() {
     const f = fix.albums[e.rank];
     const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e) || await mbAlbum(e);
     if (a) add(a, e); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
+  }
+  console.log('Finding the best-selling albums…');
+  for (const e of salesList) {
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
+    if (a) add(a, e); else missing.push(`best-selling: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e of songsList) {
@@ -625,7 +634,7 @@ async function main() {
     if (!info0.built) genre = (await api(`/album/${firstId}`)).genre_id;
     else if (!String(id).startsWith('mb:')) genre = ((await api(`/artist/${id}/albums?limit=5`)).data || [])[0]?.genre_id;
     const set = SETS.find(x => x.key === (GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
-    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: Math.max(0, 3 - r.albums.size) });
+    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack ? 0 : Math.max(0, 3 - r.albums.size) });
   }
   console.log('Matching albums to MusicBrainz…');
   const byId = new Map(albums.map(a => [a.id, a]));
@@ -720,6 +729,14 @@ async function main() {
   score(songs, c => c.pop);
   score(albums, c => c.pop);
   for (const s of songs) if (s.star) Object.assign(s, { rarity: 4, foil: true });
+  // Best-selling albums: Diamond or at least Platinum.
+  const floors = [];
+  for (const [, r] of lists.byArtist) for (const [id, i] of r.albums) {
+    const a = i.floor && byId.get('a' + id);
+    if (a) { a.rarity = Math.max(a.rarity, i.floor); floors.push(a.title); } else if (i.floor) unmarked.push(`best-selling album ${i.artist} – ${i.title} not in the game`);
+  }
+  console.log(`  ${floors.length} best-selling albums raised to Platinum or Diamond`);
+  await writeFile(path.join(CACHE, 'lists-report.json'), JSON.stringify({ notOnDeezer: lists.missing, unmarked }, null, 1));
   // Number within each set, rarest first.
   const outSongs = [], outAlbums = [];
   for (const set of SETS) {
