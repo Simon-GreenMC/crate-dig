@@ -329,6 +329,13 @@ async function main() {
         // Skip this when few titles match (for example a tracklist in another script).
         const tracks = [...await releaseTracks(rg)];
         for (const t of HIDDEN[`${a.artist}|${a.title}`] || []) if (tracks.length && !tracks.some(x => loose(x) === loose(t))) tracks.push(t);
+        // A hidden track can share an entry with the one before it ("F.O.D. / All by Myself" on
+        // Dookie). When Deezer lists the parts as separate songs, so does the tracklist.
+        const dzKeys = new Set(a.songs.map(id => songKey(songById.get(id).title)));
+        for (let i = tracks.length - 1; i >= 0; i--) {
+          const parts = tracks[i].split(' / ');
+          if (parts.length > 1 && !dzKeys.has(songKey(tracks[i])) && parts.every(p => dzKeys.has(songKey(p)))) tracks.splice(i, 1, ...parts);
+        }
         Object.assign(a.report, { mbTitle: rg.title, mbYear: rg['first-release-date'], mbTypes: [rg['primary-type'], ...(rg['secondary-types'] || [])], mbTracks: tracks.length, mbReleases: rg.count });
         // Match on the song key first, then on the looser title when that is unambiguous.
         const byKey = new Map(), byPart = new Map(), byLoose = new Map();
