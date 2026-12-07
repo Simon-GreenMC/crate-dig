@@ -1,0 +1,12 @@
+{
+  "name": "crate-dig",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A trading card gacha game built from real albums and songs.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build:data": "node scripts/build-data.mjs",
+    "start": "node scripts/serve.mjs"
+  }
+}

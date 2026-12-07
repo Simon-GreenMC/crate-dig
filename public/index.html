@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crate Dig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#dig" aria-label="Crate Dig home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0b0610"/><circle cx="20" cy="20" r="14" fill="none" stroke="#3a2a48" stroke-width="1"/><circle cx="20" cy="20" r="10" fill="none" stroke="#3a2a48" stroke-width="1"/><circle cx="20" cy="20" r="6.5" fill="var(--hot)"/><circle cx="20" cy="20" r="1.6" fill="#0b0610"/></svg>
+    <span>Crate Dig</span>
+  </a>
+  <nav class="tabs" aria-label="Game sections">
+    <a href="#dig" data-tab="dig">Dig</a>
+    <a href="#binder" data-tab="binder">Binder</a>
+    <a href="#clash" data-tab="clash">Clash</a>
+  </nav>
+  <div class="wallet">
+    <span class="coins" title="Coins"><i class="coin" aria-hidden="true"></i><b id="coins">0</b></span>
+    <span class="free" id="free" title="Free crates">3 free</span>
+  </div>
+</header>
+
+<main>
+  <p class="loading" id="loading">Loading the record store…</p>
+
+  <section id="view-dig" class="view" hidden>
+    <div class="band intro">
+      <div>
+        <h1>Dig a crate, pull a classic</h1>
+        <p>Each crate holds five song cards. How rare a song is depends on how much people stream it on Deezer, so the biggest hits are the hardest to find. Collect every song from an album to complete it and unlock its album card.</p>
+      </div>
+      <dl class="tally" id="tally"></dl>
+    </div>
+    <div class="band crates" id="crates"></div>
+    <div class="band odds">
+      <h2>What's in a crate</h2>
+      <div class="odds-row" id="odds"></div>
+      <p class="fine">The fifth card is always Hit or better. Ten crates in a row without a Platinum guarantees one in the next. About one card in sixteen comes out foil. Completing an album pays a coin bonus the first time, from 50 coins for a Demo album up to 400 for a Diamond. Free crates refill one every minute, and you can hold up to ten. Cards play a 30-second preview from Deezer when they flip; use the sound button to mute it.</p>
+    </div>
+  </section>
+
+  <section id="view-binder" class="view" hidden>
+    <div class="band binder-head">
+      <div class="binder-title"><h1>Your binder</h1>
+        <div class="seg" role="group" aria-label="Binder section"><button data-view="songs" aria-pressed="true">Songs</button><button data-view="albums" aria-pressed="false">Albums</button></div></div>
+      <div class="sets" id="sets"></div>
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search title or artist" aria-label="Search title or artist">
+        <select id="f-set" aria-label="Set"></select>
+        <select id="f-rar" aria-label="Rarity"><option value="">All rarities</option></select>
+        <select id="f-own" aria-label="Show"></select>
+        <select id="f-sort" aria-label="Sort"></select>
+        <button id="sell-dupes" class="btn ghost">Sell duplicates</button>
+      </div>
+    </div>
+    <div class="band grid-wrap">
+      <p class="count" id="b-count"></p>
+      <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </section>
+
+  <section id="view-clash" class="view" hidden>
+    <div class="band clash-head">
+      <div>
+        <h1>Chart Clash</h1>
+        <p>Five rounds against a rival digger. Each round names a stat: <b>Hype</b> (how much it's streamed), <b>Length</b> (running time) or <b>Legacy</b> (how long ago it came out). Play a card from your hand, and the higher number takes the round. Win for 60 coins, draw for 20.</p>
+      </div>
+      <p class="record" id="record"></p>
+    </div>
+    <div class="band" id="clash"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Album and song data and cover art come from the <a href="https://developers.deezer.com/api">Deezer API</a>, with original release years from <a href="https://musicbrainz.org">MusicBrainz</a>. This is a fan game, not affiliated with Deezer or any artist or label. <span id="built"></span></p>
+  <button class="btn ghost small" id="open-save">Save and restore</button>
+</footer>
+
+<div class="overlay" id="pack" hidden aria-modal="true" role="dialog" aria-label="Opening a crate"></div>
+<div class="overlay" id="detail" hidden aria-modal="true" role="dialog" aria-label="Card details"></div>
+<div class="overlay" id="save" hidden aria-modal="true" role="dialog" aria-label="Save and restore">
+  <div class="sheet">
+    <h2>Save and restore</h2>
+    <p>Your collection lives in this browser. Copy the save code to move it to another device, or paste one here to load it.</p>
+    <textarea id="save-code" rows="5" aria-label="Save code" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" id="copy-save">Copy save code</button>
+      <button class="btn ghost" id="load-save">Load pasted code</button>
+      <button class="btn ghost danger" id="reset-save">Start over</button>
+      <button class="btn ghost" data-close>Close</button>
+    </div>
+    <p class="fine" id="save-msg" aria-live="polite"></p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

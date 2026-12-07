@@ -1,0 +1,66 @@
+# Crate Dig
+
+A trading card gacha game made from real songs. Open genre crates, flip song cards and hear a 30-second preview, collect every song on an album to unlock its album card, sell duplicates, and play Chart Clash against a rival.
+
+## Play locally
+
+Requires Node 18 or newer. There are no dependencies to install.
+
+```bash
+npm start
+```
+
+Then open http://localhost:5173.
+
+### Hosting on GitHub Pages
+
+`.github/workflows/pages.yml` publishes `public/` to GitHub Pages on every push to `main`. Turn it on once under **Settings > Pages > Build and deployment > Source: GitHub Actions**. The game will then be at `https://<your-username>.github.io/crate-dig/`.
+
+The `public/` folder is a plain static site. Previews only play when it is served from a real web address (localhost, GitHub Pages and so on). They don't play inside sandboxed embeds that block outside scripts and media, such as a claude.ai artifact. You can host it anywhere, for example GitHub Pages, Netlify or Cloudflare Pages. Player saves live in the browser's localStorage. The Save and restore dialog lets players copy a save code to another device.
+
+## How cards are made
+
+`scripts/build-data.mjs` pulls data from the [Deezer API](https://developers.deezer.com/api), which is free and needs no key. It writes `public/data/cards.json` and downloads cover art into `public/covers/`. The game makes no API calls at runtime.
+
+```bash
+npm run build:data
+```
+
+If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm run build:data`. Responses are cached in `.cache/`. Delete that folder to fetch fresh numbers.
+
+- **Release years**: Deezer often lists a reissue date. For example, *A Night at the Opera* shows as 2005. The build looks up each card's original year on [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API). That takes about 10 minutes the first time, because MusicBrainz allows one request a second. Set `MB_CONTACT` to your email or website so MusicBrainz can identify your requests.
+- **Sets**: 8 genre sets of 14 artists each. Edit the `SETS` list at the top of the build script to change the artists.
+- **Songs and albums**: for each artist, the build takes their 2 most-followed studio albums or EPs, skipping compilations and live albums. From each album it takes the 4 most-played songs (`SONGS_PER_ALBUM`). Only songs come out of crates. An album is complete when you own all of its songs that are in the game. Raise `SONGS_PER_ALBUM` and rebuild to add more songs, and albums grow to match.
+- **Rarity**: songs are ranked by Deezer's play rank, and albums by Deezer fan count. The bottom 45% are Demo, then 27% Hit, 17% Gold, 8% Platinum, and the top 3% Diamond.
+- **Stats** (1–99, a percentile within the card type):
+  - **Hype** measures popularity.
+  - **Length** measures running time.
+  - **Legacy** is higher the older the release.
+
+## Game rules
+
+| Thing | Value |
+| --- | --- |
+| Starting coins | 150 |
+| Crate price | 100 coins |
+| Free crates | Up to 10, one refills every minute |
+| Pull odds per card | Demo 55%, Hit 27%, Gold 12%, Platinum 4.5%, Diamond 1.5% |
+| Guarantees | Fifth card is Hit or better. After 10 crates without a Platinum or Diamond, the next one has one. |
+| Foil chance | 1 in 16. Foils sell for 3× |
+| Sell values | Demo 5, Hit 12, Gold 30, Platinum 90, Diamond 300 |
+| Album completion bonus | Paid once per album: Demo 50, Hit 80, Gold 120, Platinum 200, Diamond 400 |
+| Chart Clash | 5 rounds, each on a random stat. A win pays 60 coins and a draw 20 |
+
+All of these are constants at the top of `public/game.js`.
+
+## Previews
+
+When a card flips, the game asks Deezer's API for the song's current 30-second clip and plays it. The flip screen has a Sound on/off toggle, and the game remembers it. Card details have a Play button. Deezer's API sends no CORS headers, so the lookup uses its JSONP option (`output=jsonp`), which loads a script from `api.deezer.com`. Clip links expire after a while, so the game looks them up fresh each visit instead of storing them.
+
+## Why Deezer and not Spotify
+
+Spotify's Web API needs a registered developer app with a client ID and secret. New apps in development mode are limited to a small allowlist of users and have lost access to several endpoints and fields since late 2024. The data is also only reachable through a server that holds the secret. Deezer's public catalogue API gives the same kind of album and track data, plus popularity numbers, with no key. The build script keeps all provider-specific code in `artistCards()`, so a Spotify version of that function can replace it.
+
+## Credits
+
+Album and track data and cover art come from Deezer. Original release years come from MusicBrainz (CC0). This is a fan project and is not affiliated with Deezer, Spotify, or any artist or label. Cover art belongs to its rights holders. Before you publish the game, check Deezer's API terms for your use.

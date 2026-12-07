@@ -1,0 +1,658 @@
+{
+const RAR = ['Demo', 'Hit', 'Gold', 'Platinum', 'Diamond'];
+const WEIGHTS = [55, 27, 12, 4.5, 1.5];
+const SELL = [5, 12, 30, 90, 300];
+const ALBUM_BONUS = [50, 80, 120, 200, 400];
+const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 16, START_COINS = 150;
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy' };
+const STATS = { hype: 'Hype', length: 'Length', legacy: 'Legacy' };
+const KEY = 'crate-dig-save-v1';
+const PAGE = 48;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(3, '0');
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = n => n.toLocaleString('en-US');
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const hm = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.round(s / 60)} min`;
+
+let CARDS = [], BY_ID = {}, ALBUMS = [], ALBUM = {}, SETS = {}, SET_LIST = [], POOL = {};
+let S;
+
+// ---------- save ----------
+const fresh = () => ({ v: 1, coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 } });
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch {} return fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+const owned = id => S.owned[id];
+const copies = o => o ? o.n + o.f : 0;
+const distinct = () => Object.keys(S.owned).filter(id => BY_ID[id] && copies(S.owned[id]) > 0);
+const progress = a => ({ have: a.songs.filter(id => copies(owned(id))).length, total: a.songs.length });
+const complete = a => { const p = progress(a); return p.have === p.total; };
+const albumsDone = () => ALBUMS.filter(complete);
+
+function tickFree() {
+  if (S.free >= FREE_MAX) { S.freeAt = Date.now(); return; }
+  const gained = Math.floor((Date.now() - S.freeAt) / FREE_EVERY);
+  if (gained > 0) {
+    S.free = Math.min(FREE_MAX, S.free + gained);
+    S.freeAt = S.free >= FREE_MAX ? Date.now() : S.freeAt + gained * FREE_EVERY;
+    save();
+    if ($('#view-dig').hidden === false) renderCrates();
+  }
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function renderWallet() {
+  tickFree();
+  $('#coins').textContent = fmt(S.coins);
+  const f = $('#free');
+  const left = FREE_EVERY - (Date.now() - S.freeAt);
+  const clock = mmss(Math.max(0, Math.ceil(left / 1000)));
+  f.classList.toggle('ready', S.free > 0);
+  f.textContent = S.free > 0 ? `${S.free} free crate${S.free > 1 ? 's' : ''}${S.free < FREE_MAX ? ' · +1 in ' + clock : ''}` : `Next free crate ${clock}`;
+}
+
+// ---------- card face ----------
+function cardHTML(c, { foil = false, badge = '', locked = false } = {}) {
+  const set = SETS[c.set], album = c.kind === 'album';
+  let lock = '';
+  if (locked) {
+    const p = progress(c);
+    lock = `<div class="lock"><b>${p.have} of ${p.total}</b>songs found<div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(0)}%"></i></div></div>`;
+  }
+  return `<div class="card r${c.rarity} ${c.kind}${foil ? ' foil' : ''}${locked ? ' locked' : ''}" data-id="${esc(c.id)}">
+  <div class="frame">
+    <span class="kind">${c.kind === 'album' ? 'Album' : 'Song'}</span>${foil ? '<span class="foiltag">Foil</span>' : ''}
+    <div class="art"><img src="covers/${esc(c.cover)}.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="info">
+      <div class="ttl">${esc(c.title)}</div>
+      <div class="who">${esc(c.artist)}${c.year ? ' · ' + esc(c.year) : ''}</div>
+      <div class="stats"><span><b>${esc(c.hype)}</b>Hype</span><span><b>${esc(c.length)}</b>Length</span><span><b>${esc(c.legacy)}</b>Legacy</span></div>
+      <div class="meta"><span>${esc(SHORT[c.set] || set.name)}${album ? ' album' : ''} ${pad(c.no)}/${pad(album ? set.albums : set.size)}</span><span class="cert"><i></i>${RAR[c.rarity]}</span></div>
+    </div>
+  </div><div class="shine"></div>${lock}${badge}</div>`;
+}
+
+function sleeveHTML(key) {
+  const mixed = key === 'all';
+  const name = mixed ? 'Mixed crate' : `${SETS[key].name} crate`;
+  const covers = mixed
+    ? SET_LIST.slice(0, 4).map(s => topAlbums(s.key)[0])
+    : topAlbums(key).slice(0, 4);
+  return `<div class="sleeve" style="--c:${mixed ? 'var(--hot)' : esc(SETS[key].color)}"><div class="crimp"></div>
+    <div class="mosaic">${covers.filter(Boolean).map(c => `<img src="covers/${esc(c.cover)}.jpg" alt="">`).join('')}</div>
+    <div class="name">${esc(name)}</div></div>`;
+}
+const topAlbums = key => ALBUMS.filter(a => a.set === key).sort((a, b) => b.pop - a.pop);
+
+// ---------- previews ----------
+// Previews stream from Deezer: the track lookup goes through JSONP (Deezer's API sends no CORS
+// headers) and the returned clip URL plays in an <audio> element. Clip URLs expire, so they
+// are only kept for this visit.
+const player = new Audio();
+player.preload = 'auto';
+const clipUrls = {};
+let jsonpN = 0, previewsBlocked = false, nowPlaying = null;
+// An album plays its most-played song, which the build lists first.
+const previewTrack = c => c.kind === 'track' ? c.id.slice(1) : (c.songs?.[0] || '').slice(1);
+function clipFor(c) {
+  const id = previewTrack(c);
+  if (!id) return Promise.reject(new Error('No preview for this card'));
+  if (previewsBlocked) return Promise.reject(new Error('blocked'));
+  return clipUrls[id] || (clipUrls[id] = new Promise((resolve, reject) => {
+    const cb = `dzPreview${++jsonpN}`, s = document.createElement('script');
+    const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
+    const timer = setTimeout(() => { done(); delete clipUrls[id]; reject(new Error('timeout')); }, 8000);
+    window[cb] = d => { done(); d && d.preview ? resolve(d.preview) : reject(new Error('No preview for this card')); };
+    s.onerror = () => { done(); delete clipUrls[id]; previewsBlocked = true; reject(new Error('blocked')); };
+    s.src = `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${cb}`;
+    document.head.append(s);
+  }));
+}
+function previewError(e) {
+  if (e.message === 'blocked') {
+    if (!previewError.told) toast('Previews need the game hosted as a website, so they are off here.');
+    previewError.told = true;
+  } else if (e.name !== 'AbortError') {
+    toast(e.message === 'timeout' ? "Deezer didn't answer. Try again." : e.message === 'No preview for this card' ? e.message : "Couldn't play this preview.");
+  }
+}
+async function playPreview(c) {
+  stopPreview();
+  nowPlaying = c.id;
+  syncPlayers();
+  try {
+    const url = await clipFor(c);
+    if (nowPlaying !== c.id) return;
+    player.src = url;
+    await player.play();
+  } catch (e) {
+    if (nowPlaying === c.id) { nowPlaying = null; syncPlayers(); }
+    previewError(e);
+  }
+}
+function stopPreview() { player.pause(); player.removeAttribute('src'); player.load(); nowPlaying = null; syncPlayers(); }
+function syncPlayers() {
+  document.querySelectorAll('[data-preview]').forEach(b => {
+    const on = b.dataset.preview === nowPlaying;
+    b.setAttribute('aria-pressed', on);
+    b.disabled = previewsBlocked;
+    b.querySelector('span').textContent = previewsBlocked ? 'Previews need the hosted game' : on ? 'Stop preview' : 'Play 30-second preview';
+  });
+  document.querySelectorAll('.tilt .card').forEach(c => c.classList.toggle('playing', c.dataset.id === nowPlaying));
+}
+player.addEventListener('timeupdate', () => {
+  const pct = player.duration ? player.currentTime / player.duration * 100 : 0;
+  document.querySelectorAll('.pbar i').forEach(i => { i.style.width = pct + '%'; });
+});
+player.addEventListener('ended', () => { nowPlaying = null; syncPlayers(); });
+const SPEAKER = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on
+  ? '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  : '<path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+function soundButton() {
+  const on = !S.muted;
+  return `<button class="btn ghost small sound" id="sound" aria-pressed="${on}">${SPEAKER(on)}<span>${on ? 'Sound on' : 'Sound off'}</span></button>`;
+}
+
+// ---------- dig ----------
+function renderDig() {
+  $('#tally').innerHTML = [['Songs', `${fmt(distinct().length)} / ${fmt(CARDS.length)}`], ['Albums complete', `${fmt(albumsDone().length)} / ${fmt(ALBUMS.length)}`], ['Crates opened', fmt(S.opened)]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  renderCrates();
+  const total = WEIGHTS.reduce((a, b) => a + b);
+  $('#odds').innerHTML = RAR.map((r, i) => `<div style="--rc:var(--r${i})"><b>${r}</b><span>${(WEIGHTS[i] / total * 100).toFixed(1)}% a card · sells for ${SELL[i]}</span></div>`).join('');
+}
+function renderCrates() {
+  const price = S.free > 0 ? 'Free' : `${PACK_PRICE} coins`;
+  const crate = key => {
+    const pool = key === 'all' ? CARDS : CARDS.filter(c => c.set === key);
+    const got = pool.filter(c => copies(owned(c.id))).length;
+    return `<button class="crate${key === 'all' ? ' mixed' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}
+      <div class="price"><span>${price}</span><span>${got}/${pool.length} found</span></div></button>`;
+  };
+  $('#crates').innerHTML = crate('all') + SET_LIST.map(s => crate(s.key)).join('');
+}
+
+function rollRarity(min) {
+  const w = WEIGHTS.map((x, i) => i < min ? 0 : x);
+  let t = Math.random() * w.reduce((a, b) => a + b);
+  for (let i = 0; i < w.length; i++) if ((t -= w[i]) < 0) return i;
+  return w.length - 1;
+}
+function pickFrom(pool, r, used) {
+  for (const d of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+    const list = (pool[r + d] || []).filter(c => !used.has(c.id));
+    if (list.length) return rand(list);
+  }
+}
+function rollPack(key) {
+  const pool = POOL[key], used = new Set(), out = [];
+  for (let i = 0; i < 5; i++) {
+    const min = i === 4 ? (S.pity >= 9 ? 3 : 1) : 0;
+    const card = pickFrom(pool, rollRarity(min), used);
+    used.add(card.id);
+    out.push({ card, foil: Math.random() < FOIL });
+  }
+  S.pity = out.some(p => p.card.rarity >= 3) ? 0 : S.pity + 1;
+  return out.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
+}
+
+function openCrate(key) {
+  tickFree();
+  if (S.free > 0) { if (S.free >= FREE_MAX) S.freeAt = Date.now(); S.free--; }
+  else if (S.coins >= PACK_PRICE) S.coins -= PACK_PRICE;
+  else { toast('Not enough coins. Sell duplicates or win a Clash.'); return; }
+  const pulls = rollPack(key);
+  for (const p of pulls) {
+    const o = S.owned[p.card.id] || (S.owned[p.card.id] = { n: 0, f: 0, at: 0 });
+    p.isNew = copies(o) === 0;
+    p.foil ? o.f++ : o.n++;
+    o.at = ++S.seq;
+    p.count = copies(o);
+  }
+  // Pay the bonus the first time each album is completed, and tag the pull that finished it.
+  for (const aid of new Set(pulls.map(p => p.card.album))) {
+    const a = ALBUM[aid];
+    if (!a || S.claimed[aid] || !complete(a)) continue;
+    S.claimed[aid] = 1;
+    S.coins += ALBUM_BONUS[a.rarity];
+    const last = pulls.filter(p => p.card.album === aid && p.isNew).pop();
+    if (last) last.completes = a;
+  }
+  S.opened++;
+  save(); renderWallet();
+  showPack(key, pulls);
+}
+
+function showPack(key, pulls) {
+  const ov = $('#pack');
+  let opened = 0;
+  ov.hidden = false;
+  ov.innerHTML = `<div class="pack-top">${soundButton()}</div><div class="pack-stage"><p class="pack-hint" aria-live="polite">Tap the crate to tear it open</p>
+    <button class="bigpack" style="--c:${key === 'all' ? 'var(--hot)' : esc(SETS[key].color)}" aria-label="Tear the crate open">${sleeveHTML(key)}</button></div>`;
+  const hint = ov.querySelector('.pack-hint');
+  const pack = ov.querySelector('.bigpack');
+  pack.focus();
+  pack.addEventListener('click', () => {
+    if (pack.classList.contains('torn')) return;
+    pack.classList.add('torn');
+    // Look up the clips now so each one can start the moment its card flips.
+    if (!S.muted) pulls.forEach(p => clipFor(p.card).catch(() => {}));
+    setTimeout(deal, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850);
+  });
+  function deal() {
+    hint.textContent = 'Tap each card to flip it';
+    pack.remove();
+    const stage = ov.querySelector('.pack-stage');
+    stage.insertAdjacentHTML('beforeend', `<div class="hand">${pulls.map((p, i) => `<button class="flip g${p.card.rarity}" style="--i:${i}" aria-label="Flip card ${i + 1}">
+      <div class="in"><div class="back">Crate Dig</div><div class="face">${cardHTML(p.card, { foil: p.foil, badge: p.isNew ? '<span class="badge">New</span>' : `<span class="badge dup">×${p.count}</span>` })}</div></div></button>`).join('')}</div>
+      <div class="summary"><button class="btn ghost" id="reveal-all">Reveal all</button></div>`);
+    stage.querySelectorAll('.flip').forEach((b, i) => b.addEventListener('click', () => flip(b, pulls[i])));
+    $('#reveal-all').addEventListener('click', () => {
+      const flips = [...stage.querySelectorAll('.flip')];
+      flips.filter(b => !b.classList.contains('open')).forEach((b, n) => setTimeout(() => flip(b, pulls[flips.indexOf(b)]), n * 160));
+    });
+  }
+  function flip(b, p) {
+    if (b.classList.contains('open')) { if (opened === pulls.length) openDetail(p.card.id); return; }
+    b.classList.add('open');
+    if (!S.muted) playPreview(p.card);
+    b.setAttribute('aria-label', `${p.card.title} by ${p.card.artist}, ${RAR[p.card.rarity]}${p.foil ? ' foil' : ''}`);
+    if (p.card.rarity === 4 || (p.foil && p.card.rarity >= 2)) {
+      const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 950);
+    }
+    if (p.card.rarity >= 3) hint.textContent = `${RAR[p.card.rarity]} pull: ${p.card.title}`;
+    if (p.completes) {
+      hint.textContent = `That completes ${p.completes.title}! +${ALBUM_BONUS[p.completes.rarity]} coins`;
+      if (p.card.rarity < 4) { const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 950); }
+    }
+    if (++opened === pulls.length) finish();
+  }
+  function finish() {
+    const fresh = pulls.filter(p => p.isNew).length;
+    const done = pulls.filter(p => p.completes).map(p => p.completes);
+    hint.textContent = done.length ? `Album${done.length > 1 ? 's' : ''} complete: ${done.map(a => a.title).join(', ')}`
+      : fresh ? `${fresh} new song${fresh > 1 ? 's' : ''} for your binder` : 'All repeats this time. Sell the spares in your binder.';
+    if (done.length) ov.querySelector('.pack-stage').insertAdjacentHTML('beforeend', `<div class="unlocks"><h2>Album unlocked</h2>
+      <div class="unlock-row">${done.map(a => `<button class="unlock" data-open="${esc(a.id)}" aria-label="${esc(a.title)} album, +${ALBUM_BONUS[a.rarity]} coins">${cardHTML(a)}<span>+${ALBUM_BONUS[a.rarity]} coins</span></button>`).join('')}</div></div>`);
+    const canAgain = S.free > 0 || S.coins >= PACK_PRICE;
+    ov.querySelector('.summary').innerHTML = `<button class="btn" id="again" ${canAgain ? '' : 'disabled'}>Dig another (${S.free > 0 ? 'free' : PACK_PRICE + ' coins'})</button>
+      <button class="btn ghost" id="done">Done</button>`;
+    $('#again').addEventListener('click', () => openCrate(key));
+    $('#done').addEventListener('click', closePack);
+    $('#again').focus();
+  }
+}
+function closePack() { stopPreview(); $('#pack').hidden = true; $('#pack').innerHTML = ''; route(); }
+
+// ---------- binder ----------
+const B = { page: 0, list: [], view: 'songs' };
+const OWN_OPTS = {
+  songs: [['', 'Owned and missing'], ['own', 'Owned'], ['miss', 'Missing'], ['dupe', 'Duplicates']],
+  albums: [['', 'All albums'], ['done', 'Complete'], ['part', 'In progress'], ['none', 'Not started']],
+};
+const SORT_OPTS = {
+  songs: [['no', 'Set number'], ['rar', 'Rarity'], ['new', 'Recently pulled'], ['az', 'Title A to Z'], ['year', 'Oldest first']],
+  albums: [['no', 'Set number'], ['rar', 'Rarity'], ['prog', 'Closest to complete'], ['az', 'Title A to Z'], ['year', 'Oldest first']],
+};
+function setView(view) {
+  B.view = view;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  $('#f-own').innerHTML = OWN_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  $('#f-sort').innerHTML = SORT_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  $('#q').placeholder = view === 'songs' ? 'Search songs you own' : 'Search albums';
+  renderBinder();
+}
+function setChips() {
+  const cur = $('#f-set').value, albums = B.view === 'albums';
+  const chip = (key, name, color) => {
+    const pool = (albums ? ALBUMS : CARDS).filter(c => !key || c.set === key);
+    const got = pool.filter(c => albums ? complete(c) : copies(owned(c.id))).length;
+    return `<button class="set" style="--c:${esc(color)}" data-set="${esc(key)}" aria-pressed="${cur === key}"><b>${esc(name)}</b><small>${got} of ${pool.length}${albums ? ' complete' : ''}</small><div class="bar"><i style="width:${(got / pool.length * 100).toFixed(1)}%"></i></div></button>`;
+  };
+  $('#sets').innerHTML = chip('', 'All sets', 'var(--hot)') + SET_LIST.map(s => chip(s.key, s.name, s.color)).join('');
+}
+function renderBinder(keepPage) {
+  if (!keepPage) B.page = 0;
+  setChips();
+  const albums = B.view === 'albums';
+  const q = $('#q').value.trim().toLowerCase(), set = $('#f-set').value, rar = $('#f-rar').value, own = $('#f-own').value, sort = $('#f-sort').value;
+  const setIdx = Object.fromEntries(SET_LIST.map((s, i) => [s.key, i]));
+  const pct = a => { const p = progress(a); return p.have / p.total; };
+  let list = (albums ? ALBUMS : CARDS).filter(c => {
+    if (set && c.set !== set) return false;
+    if (rar !== '' && c.rarity !== +rar) return false;
+    if (albums) {
+      const p = progress(c);
+      if (own === 'done' && p.have < p.total) return false;
+      if (own === 'part' && (p.have === 0 || p.have === p.total)) return false;
+      if (own === 'none' && p.have > 0) return false;
+      return !q || (c.title + ' ' + c.artist).toLowerCase().includes(q);
+    }
+    const o = copies(owned(c.id));
+    if (own === 'own' && !o) return false;
+    if (own === 'miss' && o) return false;
+    if (own === 'dupe' && o < 2) return false;
+    return !q || (o && (c.title + ' ' + c.artist + ' ' + c.albumTitle).toLowerCase().includes(q));
+  });
+  const bySet = (a, b) => setIdx[a.set] - setIdx[b.set] || a.no - b.no;
+  const sorts = {
+    no: bySet,
+    rar: (a, b) => b.rarity - a.rarity || b.pop - a.pop,
+    new: (a, b) => (owned(b.id)?.at || 0) - (owned(a.id)?.at || 0) || bySet(a, b),
+    prog: (a, b) => (pct(a) === 1) - (pct(b) === 1) || pct(b) - pct(a) || bySet(a, b),
+    az: albums ? (a, b) => a.title.localeCompare(b.title) : (a, b) => (copies(owned(b.id)) > 0) - (copies(owned(a.id)) > 0) || a.title.localeCompare(b.title),
+    year: (a, b) => (a.year || 9999) - (b.year || 9999) || bySet(a, b),
+  };
+  list.sort(sorts[sort] || bySet);
+  B.list = list;
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  B.page = Math.min(B.page, pages - 1);
+  const slice = list.slice(B.page * PAGE, (B.page + 1) * PAGE);
+  if (albums) {
+    const done = list.filter(complete).length;
+    $('#b-count').textContent = list.length ? `${fmt(list.length)} albums, ${fmt(done)} complete. Collect every song on an album to unlock its card.` : '';
+  } else {
+    const have = list.filter(c => copies(owned(c.id))).length;
+    $('#b-count').textContent = list.length ? `${fmt(list.length)} songs, ${fmt(have)} collected${q ? '. Search only looks through songs you own.' : ''}` : '';
+  }
+  $('#grid').innerHTML = slice.length ? slice.map(c => {
+    if (albums) return cardHTML(c, { locked: !complete(c) });
+    const o = owned(c.id);
+    if (!copies(o)) return `<div class="slot"><div><b>${pad(c.no)}</b>${esc(SHORT[c.set])} song<br>${RAR[c.rarity]}</div></div>`;
+    return cardHTML(c, { foil: o.f > 0, badge: copies(o) > 1 ? `<span class="badge dup">×${copies(o)}</span>` : '' });
+  }).join('') : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
+  $('#pager').innerHTML = pages > 1 ? `<button class="btn ghost small" data-page="-1" ${B.page ? '' : 'disabled'}>Previous</button>
+    <span>Page ${B.page + 1} of ${pages}</span><button class="btn ghost small" data-page="1" ${B.page < pages - 1 ? '' : 'disabled'}>Next</button>` : '';
+  const d = dupes();
+  const btn = $('#sell-dupes');
+  btn.dataset.armed = '';
+  btn.textContent = d.count ? `Sell ${d.count} duplicate${d.count > 1 ? 's' : ''} (+${fmt(d.value)})` : 'No duplicates to sell';
+  btn.disabled = !d.count;
+}
+function dupes() {
+  let count = 0, value = 0;
+  for (const id of distinct()) {
+    const o = S.owned[id], r = BY_ID[id].rarity;
+    const n = o.f > 0 ? o.n : o.n - 1, f = o.f > 0 ? o.f - 1 : 0;
+    count += n + f; value += n * SELL[r] + f * SELL[r] * 3;
+  }
+  return { count, value };
+}
+function sellDupes() {
+  const btn = $('#sell-dupes');
+  if (!btn.dataset.armed) {
+    btn.dataset.armed = '1'; btn.textContent = 'Tap again to confirm';
+    setTimeout(() => { if (btn.dataset.armed) renderBinder(true); }, 4000);
+    return;
+  }
+  const { count, value } = dupes();
+  for (const id of distinct()) { const o = S.owned[id]; if (o.f > 0) { o.n = 0; o.f = 1; } else o.n = 1; }
+  S.coins += value; save(); renderWallet(); renderBinder(true);
+  toast(`Sold ${count} duplicates for ${fmt(value)} coins`);
+}
+
+// ---------- detail ----------
+let detailId = null;
+function detailShell(c, cardOpts, body) {
+  const ov = $('#detail');
+  ov.hidden = false;
+  ov.innerHTML = `<div class="detail"><div class="tilt">${cardHTML(c, cardOpts)}</div><div>${body}
+    <div class="preview"><button class="btn ghost" data-preview="${esc(c.id)}" aria-pressed="false">${SPEAKER(true)}<span>Play 30-second preview</span></button><div class="pbar" aria-hidden="true"><i></i></div></div></div></div>`;
+  const tilt = ov.querySelector('.tilt'), card = tilt.querySelector('.card');
+  tilt.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--ry', `${(x - .5) * 24}deg`); card.style.setProperty('--rx', `${(.5 - y) * 24}deg`);
+    card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`); card.style.setProperty('--px', x * 100);
+  });
+  tilt.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  ov.querySelector('[data-preview]').addEventListener('click', () => nowPlaying === c.id ? stopPreview() : playPreview(c));
+  syncPlayers();
+  ov.querySelector('[data-close]').focus();
+}
+const factsHTML = facts => `<dl class="facts">${facts.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+function openDetail(id) {
+  if (nowPlaying && nowPlaying !== id) stopPreview();
+  if (ALBUM[id]) return openAlbum(id);
+  const c = BY_ID[id], o = owned(id);
+  if (!c || !copies(o)) return;
+  detailId = id;
+  const a = ALBUM[c.album], p = progress(a);
+  const value = SELL[c.rarity], last = copies(o) === 1;
+  const breaks = last && complete(a);
+  detailShell(c, { foil: o.f > 0 }, `<h2>${esc(c.title)}</h2><p class="sub">${RAR[c.rarity]} song · ${esc(SETS[c.set].name)} no. ${pad(c.no)}</p>
+    ${factsHTML([
+      ['Artist', esc(c.artist)],
+      ['Album', `<button class="link" data-open="${esc(a.id)}">${esc(a.title)}</button> <span class="dim">${p.have} of ${p.total} songs</span>`],
+      ['Released', esc(c.year || 'Unknown')],
+      ['Length', mmss(c.duration)],
+      ['Deezer rank', fmt(c.pop)],
+      ['In your binder', `${copies(o)} cop${copies(o) > 1 ? 'ies' : 'y'}${o.f ? `, ${o.f} foil` : ''}`],
+    ])}
+    <div class="row"><a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Listen on Deezer</a>
+    <button class="btn ghost" id="sell-one">${last ? 'Sell your last copy' : 'Sell one'} (+${o.n ? value : value * 3})</button>
+    <button class="btn ghost" data-close>Close</button></div>`);
+  $('#sell-one').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (last && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = breaks ? `Tap again: this breaks ${a.title}` : 'Tap again to sell it'; return; }
+    const earned = o.n ? value : value * 3;
+    if (o.n) o.n--; else o.f--;
+    S.coins += earned;
+    if (!copies(o)) delete S.owned[id];
+    save(); renderWallet(); toast(`Sold for ${fmt(earned)} coins`);
+    if (copies(S.owned[id])) openDetail(id); else closeDetail();
+  });
+}
+function openAlbum(id) {
+  const a = ALBUM[id], p = progress(a), done = p.have === p.total;
+  detailId = id;
+  const songs = a.songs.map(sid => BY_ID[sid]).filter(Boolean);
+  detailShell(a, { locked: !done }, `<h2>${esc(a.title)}</h2><p class="sub">${RAR[a.rarity]} album · ${esc(SETS[a.set].name)} album no. ${pad(a.no)}</p>
+    <p class="${done ? 'got' : 'dim'}">${done ? `Complete. You collected all ${p.total} songs.` : `${p.have} of ${p.total} songs found. Completing it pays ${ALBUM_BONUS[a.rarity]} coins.`}</p>
+    <ol class="songlist">${songs.map(c => copies(owned(c.id))
+      ? `<li><button class="link" data-open="${esc(c.id)}">${esc(c.title)}</button><span class="r${c.rarity}">${RAR[c.rarity]}</span></li>`
+      : `<li><span class="dim">Not found yet</span><span class="r${c.rarity}">${RAR[c.rarity]}</span></li>`).join('')}</ol>
+    ${factsHTML([
+      ['Artist', esc(a.artist)],
+      ['Released', esc(a.year || 'Unknown')],
+      ['On the record', `${a.tracks} tracks, ${hm(a.duration)}`],
+      ['Deezer fans', fmt(a.pop)],
+      a.label ? ['Label', esc(a.label)] : null,
+    ])}
+    <div class="row"><a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>
+    <button class="btn ghost" data-close>Close</button></div>`);
+}
+function closeDetail() { if (nowPlaying === detailId || $('#pack').hidden) stopPreview(); $('#detail').hidden = true; $('#detail').innerHTML = ''; detailId = null; if (!$('#pack').hidden) return; route(true); }
+function stepDetail(d) {
+  const ids = B.list.filter(c => c.kind === 'album' || copies(owned(c.id))).map(c => c.id);
+  const i = ids.indexOf(detailId);
+  if (i >= 0 && ids[i + d]) openDetail(ids[i + d]);
+}
+
+// ---------- clash ----------
+let C = null;
+function renderClash() {
+  const r = S.clash;
+  $('#record').textContent = `${r.w} W · ${r.l} L · ${r.d} D`;
+  const el = $('#clash');
+  if (!C) {
+    const n = distinct().length;
+    el.innerHTML = n < 5
+      ? `<div class="empty"><h2>You need five different cards</h2><p>You have ${n}. Dig a few crates and come back.</p><a class="btn" href="#dig">Go digging</a></div>`
+      : `<div class="empty"><h2>Ready when you are</h2><p>You'll be dealt five random cards from your binder. The rival gets cards of the same rarity.</p><button class="btn" id="deal">Deal a hand</button></div>`;
+    $('#deal')?.addEventListener('click', dealClash);
+    return;
+  }
+  const stat = C.stats[C.round];
+  const pips = C.results.map(x => `<i class="${x}"></i>`).join('') + '<i></i>'.repeat(5 - C.results.length);
+  const mine = C.play ? cardHTML(C.play.card, { foil: C.play.foil }) : `<div class="slot"><div>Pick a card<br>from your hand</div></div>`;
+  const theirs = C.rplay ? cardHTML(C.rplay.card, { foil: C.rplay.foil }) : `<div class="back" style="aspect-ratio:5/7">Rival</div>`;
+  const over = C.results.length === 5;
+  let verdict = '';
+  if (C.play) {
+    const a = C.play.card[stat], b = C.rplay.card[stat];
+    verdict = `<p class="result"><b>${a} vs ${b}</b>: ${a > b ? 'you take the round' : a < b ? 'the rival takes it' : 'a tie'}.</p>`;
+  }
+  el.innerHTML = `<div class="stat-call">Round ${Math.min(C.round + 1, 5)} of 5 · <b>${STATS[stat]}</b></div>
+    <div class="pips" aria-label="Rounds">${pips}</div>
+    <div class="arena"><div class="side"><small>You</small><div>${mine}</div></div><div class="vs">vs</div><div class="side"><small>Rival</small><div>${theirs}</div></div></div>
+    ${verdict}
+    <div class="row" style="justify-content:center;margin-bottom:22px">${C.play ? (over ? '' : '<button class="btn" id="next-round">Next round</button>') : ''}${over ? endClash() : ''}</div>
+    <div class="myhand">${C.hand.map((p, i) => `<button data-play="${i}" class="${p.used ? 'used' : ''}" ${p.used || C.play ? 'disabled' : ''} aria-label="Play ${esc(p.card.title)}, ${STATS[stat]} ${p.card[stat]}">${cardHTML(p.card, { foil: p.foil })}</button>`).join('')}</div>`;
+  $('#next-round')?.addEventListener('click', () => { C.round++; C.play = C.rplay = null; renderClash(); });
+  $('#again-clash')?.addEventListener('click', dealClash);
+}
+function dealClash() {
+  const hand = shuffle(distinct()).slice(0, 5).map(id => ({ card: BY_ID[id], foil: S.owned[id].f > 0 }));
+  const used = new Set(hand.map(p => p.card.id));
+  const rival = hand.map(p => { const c = pickFrom(POOL.all, p.card.rarity, used); used.add(c.id); return { card: c, foil: Math.random() < FOIL }; });
+  C = { hand, rival, round: 0, results: [], play: null, rplay: null, stats: Array.from({ length: 5 }, () => rand(Object.keys(STATS))), paid: false };
+  renderClash();
+}
+function playCard(i) {
+  if (!C || C.play || C.hand[i].used) return;
+  const stat = C.stats[C.round];
+  C.hand[i].used = true; C.play = C.hand[i];
+  const left = C.rival.filter(p => !p.used);
+  const pick = Math.random() < 0.5 ? left.reduce((a, b) => b.card[stat] > a.card[stat] ? b : a) : rand(left);
+  pick.used = true; C.rplay = pick;
+  const a = C.play.card[stat], b = pick.card[stat];
+  C.results.push(a > b ? 'w' : a < b ? 'l' : 'd');
+  renderClash();
+}
+function endClash() {
+  const w = C.results.filter(x => x === 'w').length, l = C.results.filter(x => x === 'l').length;
+  const out = w > l ? 'w' : w < l ? 'l' : 'd';
+  if (!C.paid) {
+    C.paid = true; S.clash[out]++;
+    S.coins += out === 'w' ? 60 : out === 'd' ? 20 : 0;
+    save(); renderWallet();
+    $('#record').textContent = `${S.clash.w} W · ${S.clash.l} L · ${S.clash.d} D`;
+  }
+  const msg = out === 'w' ? `You won ${w} to ${l}. +60 coins.` : out === 'd' ? `A draw, ${w} to ${l}. +20 coins.` : `The rival won ${l} to ${w}.`;
+  return `<p class="result" style="width:100%"><b>${msg}</b></p><button class="btn" id="again-clash">Deal again</button>`;
+}
+
+// ---------- save dialog ----------
+function openSave() {
+  const ov = $('#save'); ov.hidden = false;
+  $('#save-code').value = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  $('#save-msg').textContent = '';
+  $('#copy-save').focus();
+}
+
+// ---------- routing ----------
+function route(keepPage) {
+  const tab = ['dig', 'binder', 'clash'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dig';
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
+  document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (tab === 'dig') renderDig();
+  if (tab === 'binder') renderBinder(keepPage === true);
+  if (tab === 'clash') renderClash();
+}
+
+// ---------- boot ----------
+async function getJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`Couldn't load ${url} (${res.status})`);
+  const reader = res.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    $('#loading').textContent = `Loading the record store… ${Math.round(got / 1024)} KB`;
+  }
+  return new Response(new Blob(chunks)).json();
+}
+
+async function boot() {
+  const data = await getJSON('data/cards.json');
+  CARDS = data.cards;
+  CARDS.forEach(c => { BY_ID[c.id] = c; });
+  ALBUMS = data.albums;
+  ALBUMS.forEach(a => { ALBUM[a.id] = a; });
+  SET_LIST = data.sets;
+  SET_LIST.forEach(s => { SETS[s.key] = s; });
+  for (const key of ['all', ...SET_LIST.map(s => s.key)]) {
+    POOL[key] = [[], [], [], [], []];
+    CARDS.filter(c => key === 'all' || c.set === key).forEach(c => POOL[key][c.rarity].push(c));
+  }
+  S = load();
+  // Forget cards from older builds that are no longer in the game.
+  for (const id of Object.keys(S.owned)) if (!BY_ID[id]) delete S.owned[id];
+  S.claimed = S.claimed || {};
+  $('#built').textContent = `${fmt(CARDS.length)} songs on ${fmt(ALBUMS.length)} albums, data from ${data.built}.`;
+  $('#f-set').innerHTML = '<option value="">All sets</option>' + SET_LIST.map(s => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join('');
+  $('#f-rar').innerHTML += RAR.map((r, i) => `<option value="${i}">${r}</option>`).join('');
+  $('#loading').remove();
+  setView('songs');
+  renderWallet();
+  setInterval(renderWallet, 1000);
+  route();
+}
+
+// events
+addEventListener('hashchange', () => route());
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#sound')) {
+    S.muted = !S.muted; save();
+    if (S.muted) stopPreview();
+    $('#sound').outerHTML = soundButton();
+    return $('#sound').focus();
+  }
+  const crate = t.closest('[data-crate]'); if (crate) return openCrate(crate.dataset.crate);
+  const set = t.closest('[data-set]'); if (set) { $('#f-set').value = set.dataset.set; return renderBinder(); }
+  const pg = t.closest('[data-page]'); if (pg) { B.page += +pg.dataset.page; renderBinder(true); return $('#view-binder').scrollIntoView({ behavior: 'smooth' }); }
+  const play = t.closest('[data-play]'); if (play) return playCard(+play.dataset.play);
+  if (t.closest('[data-close]')) { const ov = t.closest('.overlay'); if (ov?.id === 'detail') return closeDetail(); if (ov) ov.hidden = true; return; }
+  const view = t.closest('[data-view]'); if (view) return setView(view.dataset.view);
+  const open = t.closest('[data-open]'); if (open) return openDetail(open.dataset.open);
+  const card = t.closest('#grid .card'); if (card) return openDetail(card.dataset.id);
+  if (t.classList.contains('overlay') && t.id === 'detail') return closeDetail();
+  if (t.classList.contains('overlay') && t.id === 'save') return (t.hidden = true);
+});
+document.addEventListener('keydown', e => {
+  if (!$('#detail').hidden) {
+    if (e.key === 'Escape') closeDetail();
+    if (e.key === 'ArrowRight') stepDetail(1);
+    if (e.key === 'ArrowLeft') stepDetail(-1);
+    return;
+  }
+  if (e.key === 'Escape' && !$('#save').hidden) $('#save').hidden = true;
+  if (e.key === 'Escape' && !$('#pack').hidden && $('#done')) closePack();
+});
+['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
+$('#sell-dupes').addEventListener('click', sellDupes);
+$('#open-save').addEventListener('click', openSave);
+$('#copy-save').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#save-code').value); $('#save-msg').textContent = 'Copied.'; }
+  catch { $('#save-code').select(); $('#save-msg').textContent = "Couldn't reach the clipboard. The code is selected, so copy it from the box."; }
+});
+$('#load-save').addEventListener('click', () => {
+  try {
+    const s = JSON.parse(decodeURIComponent(escape(atob($('#save-code').value.trim()))));
+    if (s?.v !== 1 || typeof s.owned !== 'object') throw 0;
+    S = { ...fresh(), ...s }; save(); renderWallet(); route();
+    $('#save-msg').textContent = `Loaded: ${distinct().length} cards and ${fmt(S.coins)} coins.`;
+  } catch { $('#save-msg').textContent = "That doesn't look like a Crate Dig save code."; }
+});
+$('#reset-save').addEventListener('click', e => {
+  if (!e.target.dataset.armed) { e.target.dataset.armed = '1'; e.target.textContent = 'Tap again to erase everything'; return; }
+  e.target.dataset.armed = ''; e.target.textContent = 'Start over';
+  S = fresh(); save(); C = null; renderWallet(); route();
+  $('#save-code').value = btoa(JSON.stringify(S));
+  $('#save-msg').textContent = `Fresh start: ${START_COINS} coins and ${FREE_MAX} free crates.`;
+});
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
+
+boot().catch(err => { $('#loading').textContent = `Something went wrong loading the cards: ${err.message}`; });
+}
