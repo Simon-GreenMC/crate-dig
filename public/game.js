@@ -672,10 +672,18 @@ async function getJSON(url) {
 
 async function boot() {
   const data = await getJSON('data/cards.json');
-  CARDS = data.cards;
-  CARDS.forEach(c => { BY_ID[c.id] = c; });
   ALBUMS = data.albums;
   ALBUMS.forEach(a => { ALBUM[a.id] = a; });
+  CARDS = data.cards;
+  // Songs only carry what differs from their album.
+  CARDS.forEach(c => {
+    const a = ALBUM[c.album];
+    c.kind = 'track';
+    c.link ??= 'https://www.deezer.com/track/' + c.id.slice(1);
+    c.explicit = !!c.explicit;
+    c.artist ??= a.artist; c.set ??= a.set; c.albumTitle ??= a.title; c.cover ??= a.cover; c.year ??= a.year;
+    BY_ID[c.id] = c;
+  });
   SET_LIST = data.sets;
   ATLAS = data.atlas || null;
   SET_LIST.forEach(s => { SETS[s.key] = s; });
