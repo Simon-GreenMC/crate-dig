@@ -16,7 +16,7 @@ const ALBUMS_PER_ARTIST = 5;
 export const SETS = [
   { key: 'pop', name: 'Pop', color: '#ff5fa2', artists: ['Taylor Swift', 'Michael Jackson', 'Madonna', 'Dua Lipa', 'Billie Eilish', 'Ariana Grande', 'Harry Styles', 'Olivia Rodrigo', 'Lady Gaga', 'Ed Sheeran', 'Sabrina Carpenter', 'Chappell Roan', 'ABBA', 'Whitney Houston', 'Rihanna', 'Britney Spears', 'Katy Perry', 'Bruno Mars', 'Charli xcx', 'Tate McRae', 'Elton John', 'Mariah Carey', 'Justin Bieber', 'Doja Cat', 'Miley Cyrus', 'Gracie Abrams', 'Lizzo', 'Adele', 'Cher', 'Kylie Minogue'] },
   { key: 'hiphop', name: 'Hip-Hop', color: '#ffb020', artists: ['Kendrick Lamar', 'Drake', 'Kanye West', 'Eminem', 'Nas', 'Outkast', 'Missy Elliott', 'Tyler, The Creator', 'Travis Scott', 'Nicki Minaj', 'JAY-Z', 'A Tribe Called Quest', 'Doechii', 'J. Cole', 'The Notorious B.I.G.', '2Pac', 'Lauryn Hill', 'Kid Cudi', 'Lil Wayne', 'Megan Thee Stallion', 'Snoop Dogg', 'Dr. Dre', 'Run-DMC', 'Wu-Tang Clan', 'Public Enemy', 'Mac Miller', 'Childish Gambino', 'Cardi B', 'Future', '21 Savage'] },
-  { key: 'rock', name: 'Rock', color: '#ff4b2b', artists: ['The Beatles', 'Queen', 'Led Zeppelin', 'Pink Floyd', 'Nirvana', 'Fleetwood Mac', 'The Rolling Stones', 'David Bowie', 'AC/DC', 'Foo Fighters', 'Red Hot Chili Peppers', 'Arctic Monkeys', 'The Who', "Guns N' Roses", 'The Doors', 'Oasis', 'U2', 'Bruce Springsteen', 'The Killers', 'The Black Keys', 'The Beach Boys', 'The Jimi Hendrix Experience', 'Eagles', 'Aerosmith', 'Bon Jovi', 'Muse', 'Coldplay', 'Creedence Clearwater Revival', 'Dire Straits', 'The Police'] },
+  { key: 'rock', name: 'Rock', color: '#ff4b2b', artists: ['The Beatles', 'Queen', 'Led Zeppelin', 'Pink Floyd', 'Nirvana', 'Fleetwood Mac', 'The Rolling Stones', 'David Bowie', 'AC/DC', 'Foo Fighters', 'Red Hot Chili Peppers', 'Arctic Monkeys', 'The Who', "Guns N' Roses", 'The Doors', 'Oasis', 'U2', 'Bruce Springsteen', 'The Killers', 'The Black Keys', 'The Beach Boys', 'The Jimi Hendrix Experience', 'Jimi Hendrix', 'Eagles', 'Aerosmith', 'Bon Jovi', 'Muse', 'Coldplay', 'Creedence Clearwater Revival', 'Dire Straits', 'The Police'] },
   { key: 'rnb', name: 'R&B and Soul', color: '#c77dff', artists: ['Beyoncé', 'Frank Ocean', 'SZA', 'Stevie Wonder', 'Marvin Gaye', 'Aretha Franklin', 'Prince', 'Usher', 'Alicia Keys', 'The Weeknd', 'Erykah Badu', "D'Angelo", 'Janet Jackson', 'Daniel Caesar', 'Otis Redding', 'Al Green', 'Sade', 'Brent Faiyaz', 'H.E.R.', 'Victoria Monét', 'Sam Cooke', 'Ray Charles', 'Luther Vandross', 'Mary J. Blige', 'TLC', "Destiny's Child", 'Anderson .Paak', 'Solange', 'Bill Withers', 'Curtis Mayfield'] },
   { key: 'electronic', name: 'Electronic', color: '#2ee6d6', artists: ['Daft Punk', 'Fred again..', 'Calvin Harris', 'The Chemical Brothers', 'Aphex Twin', 'Disclosure', 'Kraftwerk', 'Avicii', 'Justice', 'Skrillex', 'Massive Attack', 'Fatboy Slim', 'Caribou', 'KAYTRANADA', 'deadmau5', 'The Prodigy', 'Moby', 'Four Tet', 'Swedish House Mafia', 'Jamie xx', 'Depeche Mode', 'Eric Prydz', 'Bonobo', 'Flume', 'Peggy Gou', 'Underworld', 'Röyksopp', 'Air', 'Burial', 'Overmono'] },
   { key: 'indie', name: 'Indie and Alternative', color: '#7cc4ff', artists: ['Radiohead', 'Arcade Fire', 'Phoebe Bridgers', 'Tame Impala', 'The Strokes', 'Lana Del Rey', 'Vampire Weekend', 'The Smiths', 'Mitski', 'Bon Iver', 'Florence + The Machine', 'Gorillaz', 'Lorde', 'The National', 'Pixies', 'The Cure', 'Beach House', 'The 1975', 'boygenius', 'Clairo', 'R.E.M.', 'Talking Heads', 'Joy Division', 'Sonic Youth', 'Weezer', 'Modest Mouse', 'LCD Soundsystem', 'Yeah Yeah Yeahs', 'Wet Leg', 'Big Thief'] },
@@ -95,6 +95,10 @@ const strict = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g
   .replace(/[‐‑–—]/g, '-').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
 const OTHER_SCRIPT = /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]/;
 const NOT_STUDIO = ['Compilation', 'Live', 'Remix', 'DJ-mix', 'Demo'];
+// Artists Deezer files under one page (set name -> Deezer name). Both get albums from that page,
+// and each keeps only the albums MusicBrainz credits to it by name.
+const SHARED = { 'The Jimi Hendrix Experience': 'Jimi Hendrix' };
+const shared = name => name in SHARED || Object.values(SHARED).includes(name);
 const COMPILATION = new RegExp([
   /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
   /\b(19|20)\d\d\s*[-–]\s*(19|20)\d\d\b|\bsingles\b|songs for|master tapes|studio albums|leyenda|special edition/,
@@ -102,8 +106,9 @@ const COMPILATION = new RegExp([
 ].map(r => r.source).join('|'), 'i');
 
 async function artistCards(name, set, seen) {
-  const found = (await api(`/search/artist?q=${encodeURIComponent(name)}&limit=5`)).data;
-  const artist = found.find(a => norm(a.name) === norm(name)) || found[0];
+  const dzName = SHARED[name] || name;
+  const found = (await api(`/search/artist?q=${encodeURIComponent(dzName)}&limit=5`)).data;
+  const artist = found.find(a => norm(a.name) === norm(dzName)) || found[0];
   if (!artist) { console.warn(`  ! no artist for ${name}`); return { albums: [], songs: [] }; }
   const top = (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id);
 
@@ -140,8 +145,9 @@ async function artistCards(name, set, seen) {
       const top = playable(a).slice(0, 8).map(keyOf);
       if (top.filter(k => keptTitles.has(k)).length > top.length / 2) continue;
       // MusicBrainz knows which releases are compilations, live albums or remix albums.
-      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: artist.name }); }
+      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : artist.name }); }
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
+      if (shared(name) && !a.rg) continue;
       if (a.rg && (a.rg['secondary-types'] || []).some(t => NOT_STUDIO.includes(t))) continue;
       kept.push(a); top.forEach(k => keptTitles.add(k));
     }
@@ -188,18 +194,19 @@ let mbLast = 0;
 async function mb(pathAndQuery) {
   const file = path.join(CACHE, 'mb-' + createHash('sha1').update(pathAndQuery).digest('hex') + '.json');
   if (await exists(file)) return JSON.parse(await readFile(file, 'utf8'));
-  for (let attempt = 0; attempt < 4; attempt++) {
+  // MusicBrainz answers 503 when it is busy: back off a little longer each time.
+  for (let attempt = 0; ; attempt++) {
     const wait = mbLast + 1100 - Date.now();
     if (wait > 0) await new Promise(r => setTimeout(r, wait));
     mbLast = Date.now();
     try {
       const res = await fetch('https://musicbrainz.org/ws/2/' + pathAndQuery, { headers: { 'User-Agent': MB_UA, Accept: 'application/json' } });
-      if (res.status === 503) { await new Promise(r => setTimeout(r, 3000)); continue; }
+      if (res.status === 503 && attempt < 8) { await new Promise(r => setTimeout(r, 3000 * (attempt + 1))); continue; }
       if (!res.ok) throw new Error(`MusicBrainz ${res.status}`);
       const json = await res.json();
       await writeFile(file, JSON.stringify(json));
       return json;
-    } catch (e) { if (attempt === 3) throw e; }
+    } catch (e) { if (attempt >= 8) throw e; }
   }
 }
 const quote = s => '"' + s.replace(/["\\]/g, ' ') + '"';
