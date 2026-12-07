@@ -209,17 +209,26 @@ const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, 
 async function releaseGroup(a) {
   const names = [a.artist, a.dzArtist].filter(Boolean).map(norm);
   const artistOk = credit => (credit || []).some(x => names.includes(norm(x.name)) || names.includes(norm(x.artist?.name || '')));
-  const found = [];
-  for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean))]) {
-    const q = `releasegroup:${quote(a.title)} AND artist:${quote(artist)}`;
-    const res = await mb(`release-group/?fmt=json&limit=10&query=${encodeURIComponent(q)}`);
-    found.push(...(res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit'])));
-    if (found.length) break;
-  }
-  if (!found.length) return null;
   const rank = r => (strict(r.title) === strict(a.title) ? 0 : 4) + (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0);
-  found.sort((x, y) => rank(x) - rank(y) || (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'));
-  return found[0];
+  const best = list => list.sort((x, y) => rank(x) - rank(y) || (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'))[0];
+  const search = async (artist, limit) => {
+    const q = `releasegroup:${quote(a.title)} AND artist:${quote(artist)}`;
+    const res = await mb(`release-group/?fmt=json&limit=${limit}&query=${encodeURIComponent(q)}`);
+    return (res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit']));
+  };
+  for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean))]) {
+    let found = await search(artist, 10);
+    if (!found.length) continue;
+    // A common title (an album named after the band, say) can bury the real album under
+    // compilations and one-off releases. If the best match looks like one, search wider.
+    const top = best(found);
+    if ((top['secondary-types'] || []).length || (top.count || 0) < 3) {
+      const ids = new Set(found.map(r => r.id));
+      found = found.concat((await search(artist, 100)).filter(r => !ids.has(r.id)));
+    }
+    return best(found);
+  }
+  return null;
 }
 async function releaseTracks(rg) {
   // Among the earliest year's official releases, take the edition with the most common track
