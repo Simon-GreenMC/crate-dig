@@ -1,3 +1,4 @@
 .cache/
 node_modules/
 dist-artifact/
+__pycache__/
