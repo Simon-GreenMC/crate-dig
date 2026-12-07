@@ -221,6 +221,8 @@ async function releaseGroup(a) {
   const search = async (artist, limit) => {
     const q = `releasegroup:${quote(a.title)} AND artist:${quote(artist)}`;
     const res = await mb(`release-group/?fmt=json&limit=${limit}&query=${encodeURIComponent(q)}`);
+    // MusicBrainz brackets titles an album never officially had, like [Led Zeppelin IV].
+    for (const r of res['release-groups'] || []) r.title = r.title.replace(/^\[(.+)\]$/, '$1');
     return (res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit']));
   };
   for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean))]) {
