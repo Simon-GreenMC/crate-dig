@@ -17,7 +17,7 @@ for f in ('index.html', 'style.css', 'game.js'):
     shutil.copy(os.path.join(SRC, f), OUT)
 
 data = json.load(open(os.path.join(SRC, 'data', 'cards.json')))
-md5s = sorted({c['cover'] for c in data['albums']} | {c['cover'] for c in data['cards'] if 'cover' in c})
+md5s = sorted(({c['cover'] for c in data['albums']} | {c['cover'] for c in data['cards'] if 'cover' in c}) - {None})
 amap = {}
 for s in range(0, len(md5s), GRID * GRID):
     sheet = Image.new('RGB', (GRID * TILE, GRID * TILE), (13, 7, 16))

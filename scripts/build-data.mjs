@@ -126,10 +126,10 @@ async function dzArtist(name) {
 // listed: albums from the Rolling Stone lists (Map of Deezer album id -> info) and the listed
 // songs; fill: how many more albums to pick from the artist's most popular.
 async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_ARTIST, dzId = null } = {}) {
-  const artist = dzId ? await api(`/artist/${dzId}`) : await dzArtist(name);
+  const artist = String(dzId).startsWith('mb:') ? { id: dzId, name } : dzId ? await api(`/artist/${dzId}`) : await dzArtist(name);
   if (!artist) { console.warn(`  ! no artist for ${name}`); return { albums: [], songs: [] }; }
   const various = artist.id === VARIOUS;
-  if (various) fill = 0;
+  if (various || String(artist.id).startsWith('mb:')) fill = 0;
   const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
   // Albums: distinct studio albums/EPs behind the artist's top tracks, plus their catalogue as fallback.
@@ -207,7 +207,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
       const key = keyOf(t), isListed = listedHere.has(norm(t.title)) || listedHere.has(norm(t.title_short || t.title));
       // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
-      const sid = a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
+      const sid = t.mbOnly ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
       if (t.readable === false || (extra(t) && !isListed) || (!own && songTitles.has(key)) || seen.has(sid)) return;
       if (!own) songTitles.add(key);
       seen.add(sid);
@@ -224,9 +224,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     };
     albums.push(album);
     for (const t of chosen) songs.push({
-      id: t.sid, ...(a.mbBuilt ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
+      id: t.sid, ...(a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
-      cover: a.md5_image, link: t.link, explicit: !!t.explicit_lyrics,
+      cover: a.md5_image, link: t.link || null, explicit: !!t.explicit_lyrics,
     });
   }
   return { albums, songs };
@@ -287,7 +287,9 @@ async function releaseGroup(a) {
   }
   return null;
 }
-async function releaseTracks(rg) {
+async function releaseTracks(rg) { return (await releaseTrackList(rg)).map(t => t.title); }
+// The original tracklist with each track's length in seconds.
+async function releaseTrackList(rg) {
   // Among the earliest year's official releases, take the edition with the most common track
   // count: that skips promos and singles pressed the same year, and later bonus-track reissues.
   const res = await mb(`release?release-group=${rg.id}&status=official&inc=media&fmt=json&limit=100`);
@@ -305,7 +307,7 @@ async function releaseTracks(rg) {
   const rel = pool[0] || (rg.releases || [])[0];
   if (!rel) return [];
   const full = await mb(`release/${rel.id}?fmt=json&inc=recordings`);
-  return (full.media || []).flatMap(m => m.tracks || []).map(t => t.title);
+  return (full.media || []).flatMap(m => m.tracks || []).map(t => ({ title: t.title, length: Math.round((t.length || t.recording?.length || 0) / 1000) }));
 }
 
 // Map a value to 1..99 by its rank among the others.
@@ -345,6 +347,16 @@ const GENRE_SET = {
   16: 'kpop', 153: 'blues',
 };
 const VARIOUS = 5080; // Deezer's "Various Artists"
+// MusicBrainz tags -> set, for artists Deezer does not have. First matching tag, most used first.
+const TAG_SET = [[/hip ?hop|rap\b/, 'hiphop'], [/reggae|dancehall|\bska\b|\bdub\b/, 'reggae'], [/jazz|bebop|swing/, 'jazz'],
+  [/blues|rock and roll|rock & roll|rockabilly|doo-?wop/, 'blues'], [/funk|soul|r&b|rhythm and blues|disco|motown|gospel/, 'rnb'],
+  [/metal|punk|hardcore/, 'heavy'], [/country|folk|bluegrass|americana/, 'country'], [/electronic|house|techno|dance|synth/, 'electronic'],
+  [/latin|salsa|reggaet|bossa|samba|mpb|cumbia/, 'latin'], [/k-?pop/, 'kpop'], [/indie|alternative/, 'indie'], [/rock/, 'rock'], [/pop/, 'pop']];
+const tagSet = tags => {
+  for (const n of [...(tags || [])].sort((a, b) => b.count - a.count).map(t => t.name.toLowerCase()))
+    for (const [re, k] of TAG_SET) if (re.test(n)) return k;
+  return null;
+};
 const mainArtist = s => s.split(/\s+(?:feat\.|featuring|with)\s+/i)[0].trim();
 const akey = s => norm(s.replace(/&/g, ' and ').replace(/^the\s+/i, '').replace(/\band\b/gi, ''));
 // Artist names as words, without "the", nicknames in quotes or punctuation.
@@ -482,19 +494,26 @@ async function findDeezerTrack({ artist, title }) {
 }
 
 // An album Deezer does not have, built from MusicBrainz's tracklist with each song found on Deezer.
-async function mbAlbum(e) {
-  const rg = await releaseGroup({ title: e.title, artist: mainArtist(e.artist), year: e.year });
+// Songs Deezer does not have are kept without Deezer data: no preview, link or play count.
+async function mbAlbum(e, rg = null) {
+  rg ||= await releaseGroup({ title: e.title, artist: mainArtist(e.artist), year: e.year });
   if (!rg) return null;
-  const titles = await releaseTracks(rg);
-  const tracks = [];
-  for (const t of titles) { const hit = await findDeezerTrack({ artist: e.artist, title: t }); if (hit) tracks.push(hit); }
-  if (tracks.length < Math.max(2, titles.length / 2)) return null;
-  const head = tracks[0];
+  const list = await releaseTrackList(rg);
+  if (!list.length) return null;
+  const short = rg.id.slice(0, 8), tracks = [];
+  for (const [i, t] of list.entries()) {
+    const hit = await findDeezerTrack({ artist: e.artist, title: t.title });
+    tracks.push(hit || { id: `${short}${i + 1}`, mbOnly: true, readable: true, title: t.title, title_short: t.title, duration: t.length, rank: 0, link: null, explicit_lyrics: false, artist: { name: mainArtist(e.artist) } });
+  }
+  const dz = tracks.filter(t => !t.mbOnly);
+  const head = dz.find(t => artistLike(e.artist, t.artist?.name || '')) || dz[0];
   return {
-    id: 'v' + rg.id.slice(0, 8), mbBuilt: true, title: rg.title, record_type: 'compile', release_date: rg['first-release-date'] || String(e.year),
-    artist: { id: head.artist.id, name: head.artist.name }, genre_id: -1, nb_tracks: titles.length, fans: 0, label: '',
-    md5_image: head.md5_image || head.album?.md5_image, cover_medium: head.album?.cover_medium,
-    link: `https://www.deezer.com/search/${encodeURIComponent(`${mainArtist(e.artist)} ${rg.title}`)}`,
+    id: 'v' + short, mbBuilt: true, title: rg.title, record_type: 'compile', release_date: rg['first-release-date'] || String(e.year),
+    // With nothing on Deezer, the artist is known by name only.
+    artist: head && artistLike(e.artist, head.artist.name) ? { id: head.artist.id, name: head.artist.name } : { id: 'mb:' + mainArtist(e.artist), name: mainArtist(e.artist) },
+    genre_id: -1, nb_tracks: list.length, fans: 0, label: '',
+    md5_image: head ? head.md5_image || head.album?.md5_image : null, cover_medium: head?.album?.cover_medium,
+    link: dz.length ? `https://www.deezer.com/search/${encodeURIComponent(`${mainArtist(e.artist)} ${rg.title}`)}` : null,
     duration: tracks.reduce((n, t) => n + (t.duration || 0), 0), tracks: { data: tracks }, rg,
   };
 }
@@ -522,7 +541,7 @@ async function resolveLists() {
   console.log('Finding the 500 greatest albums on Deezer…');
   for (const e of albumsList) {
     const f = fix.albums[e.rank];
-    const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e);
+    const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e) || await mbAlbum(e);
     if (a) add(a, e); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
@@ -532,7 +551,9 @@ async function resolveLists() {
     // 1. A listed album by the same artist that has the song.
     for (const [aid, r] of byArtist) {
       if (a || aid === VARIOUS || !artistLike(e.artist, r.dzName)) continue;
-      for (const [id] of r.albums) if (typeof id === 'number' && await hasSong(id, e.title)) { a = await api(`/album/${id}`); break; }
+      for (const [id, i] of r.albums) {
+        if (i.built ? i.built.tracks.data.some(t => songMatch(t, e.title)) : typeof id === 'number' && await hasSong(id, e.title)) { a = i.built || await api(`/album/${id}`); break; }
+      }
     }
     // 2. The album or single MusicBrainz says it first came out on.
     if (!a) for (const rel of await originalReleases(e)) {
@@ -549,6 +570,12 @@ async function resolveLists() {
         const full = await api(`/album/${track.album.id}`);
         if (artistLike(e.artist, full.artist?.name || '')) { a = full; entry.onlyTrack = track.id; }
       }
+    }
+    // 5. Not on Deezer: its original release, from MusicBrainz.
+    if (!a) for (const rel of await originalReleases(e)) {
+      a = await mbAlbum(e, { id: rel.id, title: rel.title, 'first-release-date': rel.date });
+      if (a && !a.tracks.data.some(t => songMatch(t, e.title))) a = null;
+      if (a) { entry = { ...e, year: year(rel.date), title: rel.title }; break; }
     }
     if (!a) { missing.push(`song ${e.rank}: ${e.artist} – ${e.title}`); continue; }
     const { r, id } = add(a, entry);
@@ -592,8 +619,12 @@ async function main() {
   console.log('Artists from the lists');
   for (const [id, r] of lists.byArtist) {
     if (claimed.has(id)) continue;
-    const first = await api(`/album/${[...r.albums.keys()][0]}`);
-    const set = SETS.find(x => x.key === (GENRE_SET[first.genre_id] || 'pop'));
+    // The set comes from Deezer's genre for the album, or MusicBrainz's tags when Deezer does not have it.
+    const [firstId, info0] = [...r.albums][0];
+    let genre = null;
+    if (!info0.built) genre = (await api(`/album/${firstId}`)).genre_id;
+    else if (!String(id).startsWith('mb:')) genre = ((await api(`/artist/${id}/albums?limit=5`)).data || [])[0]?.genre_id;
+    const set = SETS.find(x => x.key === (GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
     await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: Math.max(0, 3 - r.albums.size) });
   }
   console.log('Matching albums to MusicBrainz…');
@@ -713,16 +744,18 @@ async function main() {
         else if (++artFails === 8) console.warn(`  ! Cover Art Archive unreachable (${e.message}); using Deezer covers for the rest`);
       }
     } else if (a.mbid && await exists(path.join(OUT, 'covers', `mb-${a.mbid}.jpg`))) { a.cover = 'mb-' + a.mbid; got = true; original++; }
-    if (!got) {
+    // Albums Deezer does not have and the Cover Art Archive lacks get no cover; the game draws a plain one.
+    if (!got && a.cover) {
       const u = a.coverUrl && a.coverUrl.includes(a.cover) ? a.coverUrl : `https://cdn-images.dzcdn.net/images/cover/${a.cover}/250x250-000000-80-0-0.jpg`;
       try { await download(u, path.join(OUT, 'covers', a.cover + '.jpg')); } catch (e) { console.warn(`  ! cover ${a.cover}: ${e.message}`); }
     }
-    keep.add(a.cover + '.jpg');
+    if (!got && !a.cover) a.cover = null;
+    if (a.cover) keep.add(a.cover + '.jpg');
     delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.dzTracks;
   }
   // A side file for checking the matches by hand; the game does not use it.
   await writeFile(path.join(CACHE, 'albums-report.json'), JSON.stringify(outAlbums.map(a => ({
-    id: a.id, artist: a.artist, title: a.title, year: a.year, mbid: a.mbid, cover: a.cover.startsWith('mb-') ? 'caa' : 'deezer', ...a.report,
+    id: a.id, artist: a.artist, title: a.title, year: a.year, mbid: a.mbid, cover: a.cover?.startsWith('mb-') ? 'caa' : a.cover ? 'deezer' : 'none', ...a.report,
     final: a.songs.length, titles: a.songs.map(id => songById.get(id)?.title),
   }))));
   for (const a of outAlbums) delete a.report;

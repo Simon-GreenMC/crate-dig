@@ -66,6 +66,8 @@ function renderWallet() {
 // (data.atlas, made by scripts/build-artifact.py for hosts with a file limit).
 let ATLAS = null;
 function coverImg(md5, attrs = '') {
+  // An album with no cover art anywhere gets a plain sleeve.
+  if (!md5) return `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""${attrs} class="nocover">`;
   const at = ATLAS && ATLAS.map[md5];
   if (!at) return `<img src="covers/${esc(md5)}.jpg" alt=""${attrs}>`;
   const n = ATLAS.grid, x = at[1] % n, y = Math.floor(at[1] / n), pct = v => (v / (n - 1) * 100).toFixed(4) + '%';
@@ -114,7 +116,9 @@ const clipUrls = {};
 let jsonpN = 0, previewsBlocked = false, nowPlaying = null;
 // An album plays its most-played song, which the build lists first.
 // A song's Deezer track id: its own id, or dz for songs on albums built from MusicBrainz.
-const previewTrack = c => c.kind === 'track' ? c.dz || c.id.slice(1) : c.songs?.[0] ? previewTrack(BY_ID[c.songs[0]]) : '';
+// Songs Deezer does not have (ids starting with m) have none, and no preview.
+const previewTrack = c => c.kind === 'track' ? c.dz || (c.id[0] === 't' ? c.id.slice(1) : '')
+  : (c.songs || []).map(id => BY_ID[id] && previewTrack(BY_ID[id])).find(Boolean) || '';
 function clipFor(c) {
   const id = previewTrack(c);
   if (!id) return Promise.reject(new Error('No preview for this card'));
@@ -277,7 +281,7 @@ function showPack(key, pulls) {
   function flip(b, p) {
     if (b.classList.contains('open')) { if (opened === pulls.length) openDetail(p.card.id); return; }
     b.classList.add('open');
-    if (!S.muted) playPreview(p.card);
+    if (!S.muted && previewTrack(p.card)) playPreview(p.card);
     b.setAttribute('aria-label', `${p.card.title} by ${p.card.artist}, ${RAR[p.card.rarity]}${p.foil ? ' foil' : ''}`);
     if (p.card.rarity === 4 || (p.foil && p.card.rarity >= 2)) {
       const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 950);
@@ -470,8 +474,9 @@ let detailId = null, detailBack = null;
 function detailShell(c, cardOpts, body) {
   const ov = $('#detail');
   ov.hidden = false;
+  const preview = previewTrack(c) ? `<div class="preview"><button class="btn ghost" data-preview="${esc(c.id)}" aria-pressed="false">${SPEAKER(true)}<span>Play 30-second preview</span></button><div class="pbar" aria-hidden="true"><i></i></div></div>` : '';
   ov.innerHTML = `<div class="detail"><div class="tilt">${cardHTML(c, cardOpts)}</div><div>${body}
-    <div class="preview"><button class="btn ghost" data-preview="${esc(c.id)}" aria-pressed="false">${SPEAKER(true)}<span>Play 30-second preview</span></button><div class="pbar" aria-hidden="true"><i></i></div></div></div></div>`;
+    ${preview}</div></div>`;
   const tilt = ov.querySelector('.tilt'), card = tilt.querySelector('.card');
   tilt.addEventListener('pointermove', e => {
     const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -479,7 +484,7 @@ function detailShell(c, cardOpts, body) {
     card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`); card.style.setProperty('--px', x * 100);
   });
   tilt.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-  ov.querySelector('[data-preview]').addEventListener('click', () => nowPlaying === c.id ? stopPreview() : playPreview(c));
+  ov.querySelector('[data-preview]')?.addEventListener('click', () => nowPlaying === c.id ? stopPreview() : playPreview(c));
   syncPlayers();
   ov.querySelector('[data-close]').focus();
 }
@@ -501,10 +506,10 @@ function openDetail(id) {
       c.track ? ['Track', `${c.track} of ${a.tracks || a.songs.length}`] : null,
       ['Released', esc(c.year || 'Unknown')],
       ['Length', mmss(c.duration)],
-      ['Deezer rank', fmt(c.pop)],
+      c.link ? ['Deezer rank', fmt(c.pop)] : null,
       ['In your binder', `${copies(o)} cop${copies(o) > 1 ? 'ies' : 'y'}${o.f ? `, ${o.f} foil` : ''}`],
     ])}
-    <div class="row"><a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Listen on Deezer</a>
+    <div class="row">${c.link ? `<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
     <button class="btn ghost" id="sell-one">${last ? 'Sell your last copy' : 'Sell one'} (+${o.n ? value : value * 3})</button>
     <button class="btn ghost" data-close>Close</button></div>`);
   $('#sell-one').addEventListener('click', e => {
@@ -529,10 +534,10 @@ function openAlbum(id) {
       ['Artist', `<button class="link" data-artist="${esc('artist:' + a.artist)}">${esc(a.artist)}</button>`],
       ['Released', esc(a.year || 'Unknown')],
       ['On the record', `${a.tracks} tracks, ${hm(a.duration)}`],
-      ['Deezer fans', fmt(a.pop)],
+      a.pop ? ['Deezer fans', fmt(a.pop)] : null,
       a.label ? ['Label', esc(a.label)] : null,
     ])}
-    <div class="row"><a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>
+    <div class="row">${a.link ? `<a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
     <button class="btn ghost" data-close>Close</button></div>`);
 }
 function tracklistHTML(songs) {
@@ -681,7 +686,7 @@ async function boot() {
   CARDS.forEach(c => {
     const a = ALBUM[c.album];
     c.kind = 'track';
-    c.link ??= 'https://www.deezer.com/track/' + (c.dz || c.id.slice(1));
+    if (c.link === undefined) c.link = previewTrack(c) ? 'https://www.deezer.com/track/' + previewTrack(c) : null;
     c.explicit = !!c.explicit;
     c.artist ??= a.artist; c.set ??= a.set; c.albumTitle ??= a.title; c.cover ??= a.cover; c.year ??= a.year;
     BY_ID[c.id] = c;
