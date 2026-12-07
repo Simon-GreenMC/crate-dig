@@ -158,10 +158,10 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   const kept = [], keptTitles = new Set();
   // Listed albums go in whatever they are: live albums, compilations and soundtracks included.
   for (const [id, info] of listed?.albums || []) {
-    const a = await api(`/album/${id}`);
+    const a = info.built || await api(`/album/${id}`);
     a.listed = info;
     titles.add(norm(cleanTitle(a.title)));
-    if (!info.onlyTrack) {
+    if (!info.onlyTrack && !a.rg) {
       try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : artist.name, year: info.year }); }
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
     }
@@ -190,7 +190,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     if (seen.has('a' + a.id)) continue;
     seen.add('a' + a.id);
     // The tracks endpoint has every track (the album endpoint lists at most 25) and disc numbers.
-    a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
+    if (!a.mbBuilt) a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
     // Without MusicBrainz's tracklist to go by, a deluxe edition keeps its first disc only.
     if (!a.rg && DELUXE.test(a.title) && a.tracks.data.some(t => t.disk_number > 1)) a.tracks.data = a.tracks.data.filter(t => t.disk_number === 1);
     // Every playable song in album order, one version of each title across the artist. A listed
@@ -203,10 +203,12 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     a.tracks.data.forEach((t, i) => {
       if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
       const key = keyOf(t), isListed = listedHere.has(norm(t.title)) || listedHere.has(norm(t.title_short || t.title));
-      if (t.readable === false || (extra(t) && !isListed) || (!own && songTitles.has(key)) || seen.has('t' + t.id)) return;
+      // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
+      const sid = a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
+      if (t.readable === false || (extra(t) && !isListed) || (!own && songTitles.has(key)) || seen.has(sid)) return;
       if (!own) songTitles.add(key);
-      seen.add('t' + t.id);
-      chosen.push(Object.assign(t, { position: i + 1 }));
+      seen.add(sid);
+      chosen.push(Object.assign(t, { position: i + 1, sid }));
     });
     if (chosen.length < (a.listed ? 1 : 2)) continue;
     // A song kept from a compilation becomes its own single.
@@ -215,11 +217,11 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
-      songs: chosen.map(t => 't' + t.id), rg: a.rg,
+      songs: chosen.map(t => t.sid), rg: a.rg,
     };
     albums.push(album);
     for (const t of chosen) songs.push({
-      id: 't' + t.id, kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
+      id: t.sid, ...(a.mbBuilt ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link, explicit: !!t.explicit_lyrics,
     });
@@ -381,13 +383,22 @@ async function findDeezerAlbum({ artist, title }, types = ['album', 'ep', 'singl
   return null;
 }
 
-// The release a song first came out on: its first studio album (or soundtrack) when that came
-// out within a year of the song, otherwise its first single.
-async function originalRelease({ artist, title, year: y }) {
+// A song title on a Deezer track: same song key, or the same apart from a leading article.
+const noArticle = s => s.replace(/^(the|a|an)\s+/i, '');
+const songMatch = (t, title) => {
+  const got = t.title_short || t.title;
+  return songKey(got) === songKey(title) || loose(got) === loose(title) || songKey(noArticle(got)) === songKey(noArticle(title));
+};
+const albumTracks = async id => (await api(`/album/${id}/tracks?limit=300`)).data || [];
+const hasSong = async (id, title) => (await albumTracks(id)).some(t => t.readable !== false && songMatch(t, title) && (!extra(t) || /remix/i.test(title)));
+
+// The releases a song first came out on, best first: its first studio album (or soundtrack)
+// when that came out within a year of the song, then its first single, then the album anyway.
+async function originalReleases({ artist, title, year: y }) {
   const q = `recording:${quote(title.replace(/\s*\((remix|.*version)\)\s*$/i, ''))} AND artist:${quote(mainArtist(artist))}`;
   let res;
   try { res = await mb(`recording/?fmt=json&limit=100&query=${encodeURIComponent(q)}`); }
-  catch (e) { console.warn(`  ! MusicBrainz ${title}: ${e.message}`); return null; }
+  catch (e) { console.warn(`  ! MusicBrainz ${title}: ${e.message}`); return []; }
   const want = loose(title.replace(/\s*\(remix\)\s*$/i, ''));
   const albums = new Map(), singles = new Map();
   let first = y || 9999;
@@ -409,23 +420,59 @@ async function originalRelease({ artist, title, year: y }) {
   }
   const earliest = m => [...m.values()].sort((a, b) => a.date.localeCompare(b.date))[0];
   const album = earliest(albums), single = earliest(singles);
-  const pick = album && year(album.date) <= first + 1 ? album : single || album;
-  // Releases MusicBrainz only knows from years later (a 78 from 1939) are reissues: let Deezer decide.
-  return pick && (!y || year(pick.date) <= y + 3) ? pick : null;
+  // Releases MusicBrainz only knows from years later (a 78 from 1939) are reissues: skip them.
+  const fits = r => r && (!y || year(r.date) <= y + 3);
+  const order = album && year(album.date) <= first + 1 ? [album, single] : [single, album];
+  return order.filter(fits);
 }
 
-// A Deezer track for a song, when MusicBrainz could not point to its release.
+// The earliest release in the artist's own Deezer catalogue that has the song.
+async function fromCatalogue({ artist, title }) {
+  const found = (await api(`/search/artist?q=${encodeURIComponent(mainArtist(artist))}&limit=5`)).data || [];
+  const art = found.find(a => akey(a.name) === akey(mainArtist(artist))) || found.find(a => artistLike(artist, a.name));
+  if (!art) return null;
+  const list = ((await api(`/artist/${art.id}/albums?limit=100`)).data || [])
+    .filter(x => ['album', 'single', 'ep'].includes(x.record_type) && !COMPILATION.test(x.title))
+    .sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999'));
+  let album = null, single = null;
+  for (const x of list.slice(0, 60)) {
+    if (!(await hasSong(x.id, title))) continue;
+    if (x.record_type === 'album') { album = x; break; }
+    single ||= x;
+  }
+  const pick = album && (!single || year(album.release_date) <= year(single.release_date) + 1) ? album : single || album;
+  return pick ? await api(`/album/${pick.id}`) : null;
+}
+
+// A Deezer track for a song, by the artist, for albums built from MusicBrainz and last resorts.
 async function findDeezerTrack({ artist, title }) {
   const name = mainArtist(artist);
   for (const q of [`artist:"${name}" track:"${title}"`, `${name} ${title}`]) {
     let found = [];
     try { found = (await api(`/search/track?q=${encodeURIComponent(q)}&limit=50`)).data || []; } catch { }
-    found = found.filter(t => artistLike(artist, t.artist?.name || '') && (songKey(t.title_short || t.title) === songKey(title) || loose(t.title_short || t.title) === loose(title)));
-    if (/remix/i.test(title)) found = found.filter(t => /remix/i.test(t.title));
-    else found = found.filter(t => !extra(t));
+    found = found.filter(t => t.readable !== false && artistLike(artist, t.artist?.name || '') && songMatch(t, title));
+    found = /remix/i.test(title) ? found.filter(t => /remix/i.test(t.title)) : found.filter(t => !extra(t));
     if (found.length) return found.sort((a, b) => (COMPILATION.test(a.album.title) - COMPILATION.test(b.album.title)) || (b.rank || 0) - (a.rank || 0))[0];
   }
   return null;
+}
+
+// An album Deezer does not have, built from MusicBrainz's tracklist with each song found on Deezer.
+async function mbAlbum(e) {
+  const rg = await releaseGroup({ title: e.title, artist: mainArtist(e.artist), year: e.year });
+  if (!rg) return null;
+  const titles = await releaseTracks(rg);
+  const tracks = [];
+  for (const t of titles) { const hit = await findDeezerTrack({ artist: e.artist, title: t }); if (hit) tracks.push(hit); }
+  if (tracks.length < Math.max(2, titles.length / 2)) return null;
+  const head = tracks[0];
+  return {
+    id: 'v' + rg.id.slice(0, 8), mbBuilt: true, title: rg.title, record_type: 'compile', release_date: rg['first-release-date'] || String(e.year),
+    artist: { id: head.artist.id, name: head.artist.name }, genre_id: -1, nb_tracks: titles.length, fans: 0, label: '',
+    md5_image: head.md5_image || head.album?.md5_image, cover_medium: head.album?.cover_medium,
+    link: `https://www.deezer.com/search/${encodeURIComponent(`${mainArtist(e.artist)} ${rg.title}`)}`,
+    duration: tracks.reduce((n, t) => n + (t.duration || 0), 0), tracks: { data: tracks }, rg,
+  };
 }
 
 // Looks up both lists on Deezer. Returns, per Deezer artist id, the albums to include and the
@@ -433,38 +480,53 @@ async function findDeezerTrack({ artist, title }) {
 async function resolveLists() {
   const albumsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-albums.json'), 'utf8'));
   const songsList = JSON.parse(await readFile(path.join(LISTS, 'rs-500-songs.json'), 'utf8'));
-  const byArtist = new Map(); // deezer artist id -> { name, albums: Map(albumId -> {year, list}), songs: [] }
+  const fix = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  const byArtist = new Map(); // deezer artist id -> { dzName, albums: Map(albumId -> info), songs: [] }
   const missing = [];
-  const add = (dzAlbum, entry) => {
-    const id = dzAlbum.artist?.id;
-    if (!byArtist.has(id)) byArtist.set(id, { dzName: dzAlbum.artist.name, listName: mainArtist(entry.artist), albums: new Map(), songs: [] });
-    const r = byArtist.get(id);
-    if (!r.albums.has(dzAlbum.id)) r.albums.set(dzAlbum.id, { year: entry.year, title: entry.title, artist: entry.artist, single: entry.single });
-    return r;
+  // One album per record and artist: a second edition of the same title points at the first.
+  const add = (dz, entry) => {
+    const aid = dz.artist?.id;
+    if (!byArtist.has(aid)) byArtist.set(aid, { dzName: dz.artist.name, albums: new Map(), songs: [] });
+    const r = byArtist.get(aid);
+    const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
+    if (same) return { r, id: same[0] };
+    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined });
+    return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
   for (const e of albumsList) {
-    const a = await findDeezerAlbum(e);
+    const f = fix.albums[e.rank];
+    const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e);
     if (a) add(a, e); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e of songsList) {
-    const rel = await originalRelease(e);
-    let a = rel && await findDeezerAlbum({ artist: e.artist, title: rel.title }, rel.single ? ['single', 'ep', 'album'] : ['album', 'ep']);
-    let track = null;
+    const f = fix.songs[e.rank];
+    let a = f?.deezer ? await api(`/album/${f.deezer}`) : null, entry = { ...e };
+    // 1. A listed album by the same artist that has the song.
+    for (const [aid, r] of byArtist) {
+      if (a || aid === VARIOUS || !artistLike(e.artist, r.dzName)) continue;
+      for (const [id] of r.albums) if (typeof id === 'number' && await hasSong(id, e.title)) { a = await api(`/album/${id}`); break; }
+    }
+    // 2. The album or single MusicBrainz says it first came out on.
+    if (!a) for (const rel of await originalReleases(e)) {
+      a = await findDeezerAlbum({ artist: e.artist, title: rel.title }, rel.single ? ['single', 'ep', 'album'] : ['album', 'ep']);
+      if (a && !(await hasSong(a.id, e.title))) a = null;
+      if (a) { entry = { ...e, year: year(rel.date), title: rel.title }; break; }
+    }
+    // 3. The earliest release in the artist's Deezer catalogue that has it.
+    if (!a) a = await fromCatalogue(e);
+    // 4. The song on its own, as its single.
     if (!a) {
-      // Fall back to the album Deezer has the song on, unless that is a compilation.
-      track = await findDeezerTrack(e);
+      const track = await findDeezerTrack(e);
       if (track) {
         const full = await api(`/album/${track.album.id}`);
-        if (!COMPILATION.test(full.title) && full.record_type !== 'compile') a = full;
-        else a = { ...full, single: true, onlyTrack: track.id };
+        if (artistLike(e.artist, full.artist?.name || '')) { a = full; entry.onlyTrack = track.id; }
       }
     }
     if (!a) { missing.push(`song ${e.rank}: ${e.artist} – ${e.title}`); continue; }
-    const r = add(a, { ...e, year: rel ? year(rel.date) : e.year, title: rel?.title || a.title, single: !!a.onlyTrack });
-    if (a.onlyTrack) r.albums.get(a.id).onlyTrack = a.onlyTrack;
-    r.songs.push({ album: a.id, title: e.title });
+    const { r, id } = add(a, entry);
+    r.songs.push({ album: id, title: f?.title || e.title, artist: e.artist });
   }
   console.log(`  ${missing.length} not found on Deezer`);
   return { byArtist, missing };
@@ -590,8 +652,8 @@ async function main() {
     const same = s => norm(s.title) === k || songKey(s.title) === songKey(x.title) || loose(s.title) === loose(x.title);
     const pool = songs.filter(s => s.album === 'a' + x.album);
     let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || (pool.length === 1 ? pool[0] : null);
-    // The song can sit on an earlier album of the same artist.
-    if (!hit && home) hit = songs.find(s => byId.get(s.album)?.artist === home.artist && same(s));
+    // The song can sit on another album of the same artist.
+    if (!hit) hit = songs.find(s => (home ? byId.get(s.album)?.artist === home.artist : artistLike(x.artist, s.artist)) && same(s));
     if (hit) hit.star = true; else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
   }
   console.log(`  ${songs.filter(s => s.star).length} listed songs marked; not found: ${unmarked.length}`);
@@ -648,7 +710,8 @@ async function main() {
     // Songs leave out what their album already says; game.js fills it back in at load.
     cards: outSongs.map(c => {
       const a = byId.get(c.album), o = { ...c };
-      delete o.kind; delete o.link; delete o.star;
+      delete o.kind; delete o.star;
+      if (o.link === `https://www.deezer.com/track/${o.dz || o.id.slice(1)}`) delete o.link;
       if (!o.explicit) delete o.explicit;
       if (!o.foil) delete o.foil;
       for (const [k, ak] of [['artist', 'artist'], ['set', 'set'], ['albumTitle', 'title'], ['cover', 'cover'], ['year', 'year']]) if (o[k] === a[ak]) delete o[k];

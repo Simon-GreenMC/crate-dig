@@ -1,0 +1,38 @@
+{
+  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer.",
+  "albums": {
+    "51": { "musicbrainz": true },
+    "78": { "musicbrainz": true },
+    "79": { "deezer": 104660202 },
+    "93": { "deezer": 272407 },
+    "103": { "deezer": 382919757 },
+    "197": { "musicbrainz": true },
+    "199": { "deezer": 106827 },
+    "211": { "deezer": 109048922 },
+    "229": { "musicbrainz": true },
+    "240": { "deezer": 1451392 },
+    "262": { "deezer": 11253936 },
+    "285": { "deezer": 13183256 },
+    "303": { "musicbrainz": true },
+    "307": { "deezer": 602896532 },
+    "325": { "musicbrainz": true },
+    "360": { "musicbrainz": true },
+    "371": { "musicbrainz": true },
+    "392": { "musicbrainz": true },
+    "415": { "deezer": 87941 },
+    "446": { "deezer": 5941909 },
+    "448": { "deezer": 101996 },
+    "463": { "deezer": 1408424 },
+    "483": { "musicbrainz": true },
+    "489": { "musicbrainz": true }
+  },
+  "songs": {
+    "209": { "deezer": 667104321, "title": "The Boys of Summer" },
+    "244": { "deezer": 106827, "title": "Summer Babe" },
+    "268": { "deezer": 11000276, "title": "Shout" },
+    "315": { "deezer": 215745, "title": "Acknowledgement" },
+    "408": { "deezer": 189259342, "title": "Father and Son" },
+    "448": { "deezer": 215304, "title": "Tyrone" },
+    "488": { "deezer": 215604342, "title": "House Of Balloons" }
+  }
+}

@@ -113,7 +113,8 @@ player.preload = 'auto';
 const clipUrls = {};
 let jsonpN = 0, previewsBlocked = false, nowPlaying = null;
 // An album plays its most-played song, which the build lists first.
-const previewTrack = c => c.kind === 'track' ? c.id.slice(1) : (c.songs?.[0] || '').slice(1);
+// A song's Deezer track id: its own id, or dz for songs on albums built from MusicBrainz.
+const previewTrack = c => c.kind === 'track' ? c.dz || c.id.slice(1) : c.songs?.[0] ? previewTrack(BY_ID[c.songs[0]]) : '';
 function clipFor(c) {
   const id = previewTrack(c);
   if (!id) return Promise.reject(new Error('No preview for this card'));
@@ -680,7 +681,7 @@ async function boot() {
   CARDS.forEach(c => {
     const a = ALBUM[c.album];
     c.kind = 'track';
-    c.link ??= 'https://www.deezer.com/track/' + c.id.slice(1);
+    c.link ??= 'https://www.deezer.com/track/' + (c.dz || c.id.slice(1));
     c.explicit = !!c.explicit;
     c.artist ??= a.artist; c.set ??= a.set; c.albumTitle ??= a.title; c.cover ??= a.cover; c.year ??= a.year;
     BY_ID[c.id] = c;
