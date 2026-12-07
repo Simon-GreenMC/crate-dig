@@ -67,7 +67,7 @@ function renderWallet() {
 let ATLAS = null;
 function coverImg(md5, attrs = '') {
   // An album with no cover art anywhere gets a plain sleeve.
-  if (!md5) return `<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""${attrs} class="nocover">`;
+  if (!md5) return `<img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""${attrs} class="nocover">`;
   const at = ATLAS && ATLAS.map[md5];
   if (!at) return `<img src="covers/${esc(md5)}.jpg" alt=""${attrs}>`;
   const n = ATLAS.grid, x = at[1] % n, y = Math.floor(at[1] / n), pct = v => (v / (n - 1) * 100).toFixed(4) + '%';
