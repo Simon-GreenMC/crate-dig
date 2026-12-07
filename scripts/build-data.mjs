@@ -98,8 +98,11 @@ const OTHER_SCRIPT = /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u300
 const NOT_STUDIO = ['Compilation', 'Live', 'Remix', 'DJ-mix', 'Demo'];
 // Deluxe editions: Deezer notes each extra's version ("B-Side", "Live At The BBC", "Demo"),
 // and bonus discs come after disc 1.
-const EXTRA = /\b(demos?|live|b-sides?|remix(es)?|mix|instrumental|acoustic|alternate|alt|rough|sessions?|rehearsals?|outtakes?|takes?|version|edit|mono|radio|bbc|karaoke|a ?cappella|commentary|interview|single|early|unreleased|bonus|work ?tape|home recording)\b/i;
-const KEEP_VERSION = /\b(album|lp|original|main) (version|mix)\b|\w['’]s version|remaster/i;
+const EXTRA = /\b(demos?|live|b-sides?|remix(es)?|mix|instrumental|acoustic|alternate|alt|rough|sessions?|rehearsals?|outtakes?|takes?|radio|bbc|karaoke|a ?cappella|commentary|interview|early|unreleased|bonus|work ?tape|home recording)\b/i;
+// Remasters, dated mixes ("2009 Mix"), plain mono or stereo and "Taylor's Version" are the album songs.
+const KEEP_VERSION = /\b(album|lp|original|main) (version|mix)\b|\w['’]s version|remaster|\b(19|20)\d\d (stereo )?(re)?mix\b|^\W*(stereo|mono)( version| mix)?\W*$/i;
+// Releases that are not the original recordings, unless the list asks for one.
+const NOT_ORIGINAL = /sped up|slowed|nightcore|karaoke|instrumentals?\b|remix(es)?\b|\blive\b|acoustic|re-?recorded|tribute|in the style of|\b(19|20)\d\d version\b/i;
 const extra = t => { const v = t.title_version || t.title.slice((t.title_short || '').length); return EXTRA.test(v) && !KEEP_VERSION.test(v); };
 // Hidden tracks MusicBrainz leaves off the original tracklist, added after its last track.
 // (Abbey Road's Her Majesty is already on it.) Keyed by set artist and album title.
@@ -344,12 +347,20 @@ const GENRE_SET = {
 const VARIOUS = 5080; // Deezer's "Various Artists"
 const mainArtist = s => s.split(/\s+(?:feat\.|featuring|with)\s+/i)[0].trim();
 const akey = s => norm(s.replace(/&/g, ' and ').replace(/^the\s+/i, '').replace(/\band\b/gi, ''));
+// Artist names as words, without "the", nicknames in quotes or punctuation.
+const words = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[“"][^”"]*[”"]/g, ' ')
+  .replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, '').split(/\s+/).filter(w => w && w !== 'the');
+// Words that can follow a name in a band's full name: "Prince and the Revolution", "Dave Brubeck Quartet".
+const AFTER_NAME = ['and', 'with', 'feat', 'featuring', 'x', 'y', 'experience', 'band', 'orchestra', 'trio', 'quartet', 'quintet', 'sextet', 'his', 'her'];
 const artistLike = (want, got) => {
-  const w = akey(mainArtist(want)), g = akey(got);
-  if (!w || !g) return false;
-  if (w === g || w.includes(g) || g.includes(w)) return true;
+  const W = words(mainArtist(want)), G = words(got), j = a => a.join('');
+  if (!W.length || !G.length) return false;
+  if (j(W) === j(G)) return true;
+  const [S, L] = W.length <= G.length ? [W, G] : [G, W];
+  if (j(L.slice(0, S.length)) === j(S) && AFTER_NAME.includes(L[S.length])) return true;
   // "Rufus, Chaka Khan", "Crosby, Stills, Nash and Young": any named part.
-  return mainArtist(want).split(/,\s*|\s+and\s+|\s*&\s*/i).some(p => akey(p).length > 3 && (akey(p) === g || g.includes(akey(p))));
+  const parts = mainArtist(want).split(/,\s*|\s+and\s+|\s*&\s*/i);
+  return parts.length > 1 && parts.some(p => j(words(p)).length > 3 && j(words(p)) === j(G));
 };
 // Album titles compare without edition notes, and "Title: Subtitle" also matches "Title".
 // A leading article is optional ("Hard Day's Night"), and a title that is all parentheses keeps them.
@@ -371,7 +382,7 @@ async function searchAlbums(q, limit = 25) {
 // The Deezer album for a title and artist, preferring the plain edition.
 async function findDeezerAlbum({ artist, title }, types = ['album', 'ep', 'single', 'compile']) {
   const various = /^various/i.test(artist) || /various artists/i.test(artist);
-  const ok = r => titleLike(title, r.title) && (various ? r.artist?.id === VARIOUS || artistLike(artist, r.artist?.name || '') : artistLike(artist, r.artist?.name || ''))
+  const ok = r => titleLike(title, r.title) && (NOT_ORIGINAL.test(title) || !NOT_ORIGINAL.test(r.title)) && (various ? r.artist?.id === VARIOUS || artistLike(artist, r.artist?.name || '') : artistLike(artist, r.artist?.name || ''))
     && types.includes(r.record_type);
   const rank = r => (tkey(r.title) === tkey(title) ? 0 : 4) + types.indexOf(r.record_type) * 3 + (DELUXE.test(r.title) ? 2 : 0)
     + (COMPILATION.test(r.title) && !COMPILATION.test(title) ? 1 : 0);
@@ -390,7 +401,13 @@ const songMatch = (t, title) => {
   return songKey(got) === songKey(title) || loose(got) === loose(title) || songKey(noArticle(got)) === songKey(noArticle(title));
 };
 const albumTracks = async id => (await api(`/album/${id}/tracks?limit=300`)).data || [];
-const hasSong = async (id, title) => (await albumTracks(id)).some(t => t.readable !== false && songMatch(t, title) && (!extra(t) || /remix/i.test(title)));
+const songOn = async (id, title) => (await albumTracks(id)).find(t => t.readable !== false && songMatch(t, title) && (!extra(t) || /remix/i.test(title)));
+const hasSong = async (id, title) => !!(await songOn(id, title));
+// MusicBrainz's types for a Deezer album: Compilation and Live mark releases that are not the original.
+async function rgTypes(title, artist) {
+  try { const rg = await releaseGroup({ title: cleanTitle(title), artist: mainArtist(artist) }); return rg ? [rg['primary-type'], ...(rg['secondary-types'] || [])] : []; }
+  catch { return []; }
+}
 
 // The releases a song first came out on, best first: its first studio album (or soundtrack)
 // when that came out within a year of the song, then its first single, then the album anyway.
@@ -432,16 +449,22 @@ async function fromCatalogue({ artist, title }) {
   const art = found.find(a => akey(a.name) === akey(mainArtist(artist))) || found.find(a => artistLike(artist, a.name));
   if (!art) return null;
   const list = ((await api(`/artist/${art.id}/albums?limit=100`)).data || [])
-    .filter(x => ['album', 'single', 'ep'].includes(x.record_type) && !COMPILATION.test(x.title))
+    .filter(x => ['album', 'single', 'ep'].includes(x.record_type) && !COMPILATION.test(x.title) && (NOT_ORIGINAL.test(title) || !NOT_ORIGINAL.test(x.title)))
     .sort((a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999'));
-  let album = null, single = null;
+  let album = null, single = null, comp = null;
   for (const x of list.slice(0, 60)) {
-    if (!(await hasSong(x.id, title))) continue;
+    const t = await songOn(x.id, title);
+    if (!t) continue;
+    // Live albums are other recordings; a compilation only lends the song itself.
+    const types = await rgTypes(x.title, artist);
+    if (types.includes('Live')) continue;
+    if (types.includes('Compilation')) { comp ||= { x, t }; continue; }
     if (x.record_type === 'album') { album = x; break; }
     single ||= x;
   }
   const pick = album && (!single || year(album.release_date) <= year(single.release_date) + 1) ? album : single || album;
-  return pick ? await api(`/album/${pick.id}`) : null;
+  if (pick) return await api(`/album/${pick.id}`);
+  return comp ? { ...(await api(`/album/${comp.x.id}`)), onlyTrack: comp.t.id } : null;
 }
 
 // A Deezer track for a song, by the artist, for albums built from MusicBrainz and last resorts.
@@ -452,7 +475,8 @@ async function findDeezerTrack({ artist, title }) {
     try { found = (await api(`/search/track?q=${encodeURIComponent(q)}&limit=50`)).data || []; } catch { }
     found = found.filter(t => t.readable !== false && artistLike(artist, t.artist?.name || '') && songMatch(t, title));
     found = /remix/i.test(title) ? found.filter(t => /remix/i.test(t.title)) : found.filter(t => !extra(t));
-    if (found.length) return found.sort((a, b) => (COMPILATION.test(a.album.title) - COMPILATION.test(b.album.title)) || (b.rank || 0) - (a.rank || 0))[0];
+    const bad = t => COMPILATION.test(t.album.title) + (!NOT_ORIGINAL.test(title) && NOT_ORIGINAL.test(t.album.title)) * 2;
+    if (found.length) return found.sort((a, b) => bad(a) - bad(b) || (b.rank || 0) - (a.rank || 0))[0];
   }
   return null;
 }
@@ -515,7 +539,7 @@ async function resolveLists() {
       if (a) { entry = { ...e, year: year(rel.date), title: rel.title }; break; }
     }
     // 3. The earliest release in the artist's Deezer catalogue that has it.
-    if (!a) a = await fromCatalogue(e);
+    if (!a) { a = await fromCatalogue(e); if (a?.onlyTrack) entry.onlyTrack = a.onlyTrack; }
     // 4. The song on its own, as its single.
     if (!a) {
       const track = await findDeezerTrack(e);
