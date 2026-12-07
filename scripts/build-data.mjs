@@ -95,6 +95,12 @@ const strict = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g
   .replace(/[‐‑–—]/g, '-').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
 const OTHER_SCRIPT = /[\u0400-\u04FF\u0590-\u06FF\u0E00-\u0E7F\u1100-\u11FF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]/;
 const NOT_STUDIO = ['Compilation', 'Live', 'Remix', 'DJ-mix', 'Demo'];
+// Deluxe editions: Deezer notes each extra's version ("B-Side", "Live At The BBC", "Demo"),
+// and bonus discs come after disc 1.
+const EXTRA = /\b(demos?|live|b-sides?|remix(es)?|mix|instrumental|acoustic|alternate|alt|rough|sessions?|rehearsals?|outtakes?|takes?|version|edit|mono|radio|bbc|karaoke|a ?cappella|commentary|interview|single|early|unreleased|bonus|work ?tape|home recording)\b/i;
+const KEEP_VERSION = /\b(album|lp|original|main) (version|mix)\b|\w['’]s version|remaster/i;
+const extra = t => { const v = t.title_version || t.title.slice((t.title_short || '').length); return EXTRA.test(v) && !KEEP_VERSION.test(v); };
+const DELUXE = /deluxe|expanded|anniversary|super|legacy|collector|edition|remaster|bonus|special|reissue|complete/i;
 // Artists Deezer files under one page (set name -> Deezer name). Both get albums from that page,
 // and each keeps only the albums MusicBrainz credits to it by name.
 const SHARED = { 'The Jimi Hendrix Experience': 'Jimi Hendrix' };
@@ -159,13 +165,14 @@ async function artistCards(name, set, seen) {
   for (const a of kept) {
     if (seen.has('a' + a.id)) continue;
     seen.add('a' + a.id);
-    // The album endpoint lists at most 25 tracks; fetch the rest for longer albums.
-    if (a.tracks.data.length < a.nb_tracks) a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
+    // The tracks endpoint has every track (the album endpoint lists at most 25) and disc numbers.
+    a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
+    if (DELUXE.test(a.title) && a.tracks.data.some(t => t.disk_number > 1)) a.tracks.data = a.tracks.data.filter(t => t.disk_number === 1);
     // Every playable song in album order, one version of each title across the artist.
     const chosen = [];
     a.tracks.data.forEach((t, i) => {
       const key = keyOf(t);
-      if (t.readable === false || songTitles.has(key) || seen.has('t' + t.id)) return;
+      if (t.readable === false || extra(t) || songTitles.has(key) || seen.has('t' + t.id)) return;
       songTitles.add(key); seen.add('t' + t.id);
       chosen.push(Object.assign(t, { position: i + 1 }));
     });
@@ -334,7 +341,8 @@ async function main() {
           if (i !== undefined && !used.has(i)) { used.add(i); pos.set(s, i); }
         }
         const hits = mine.filter(s => pos.has(s));
-        if (tracks.length && hits.length >= Math.max(2, mine.length / 2)) {
+        // Enough of the shorter list has to match: a deluxe edition can have far more songs than the original.
+        if (tracks.length && hits.length >= Math.max(2, Math.min(mine.length, tracks.length) / 2)) {
           a.tracks = tracks.length;
           for (const s of hits) {
             const t = tracks[pos.get(s)];
