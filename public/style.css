@@ -407,3 +407,14 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media(max-width:380px){.logo span{display:none}.free{font-size:13px;padding:6px 10px}}
+
+/* binder controls */
+.filters .btn{flex:none}
+.filter-panel{display:flex;flex-wrap:wrap;align-items:end;gap:10px 14px;margin-top:10px;padding:12px 14px;background:var(--panel);border-radius:14px}
+.filter-panel[hidden]{display:none}
+.filter-panel label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute);flex:1 1 150px}
+.dupe-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:6px 0 10px}
+.dupe-actions>div{background:var(--panel);border-radius:14px;padding:14px}
+.dupe-actions .btn{width:100%}
+.dupe-actions .fine{margin:8px 0 0}
+@media(max-width:600px){.filters input{flex:1 1 100%}.filters .btn{flex:1 1 0}}

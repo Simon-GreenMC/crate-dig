@@ -512,7 +512,7 @@ function setView(view) {
   $('#f-sort').innerHTML = SORT_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   $('#q').placeholder = { songs: 'Search songs you own', albums: 'Search albums', artists: 'Search artists', colls: '' }[view];
   if (view === 'colls') B.coll = null;
-  $('#f-rar').style.display = view === 'artists' ? 'none' : '';
+  $('#f-rar').closest('label').style.display = view === 'artists' ? 'none' : '';
   renderBinder();
 }
 function setChips() {
@@ -630,9 +630,15 @@ function renderBinder(keepPage) {
 function renderSellButton() {
   renderTradeButton();
   const d = dupes();
+  const db = $('#dupes-btn');
+  db.textContent = d.count ? `Duplicates · ${fmt(d.count)}` : 'Duplicates';
+  db.hidden = B.view === 'artists';
+  $('#dupes-sum').textContent = d.count ? `You have ${fmt(d.count)} spare cop${d.count > 1 ? 'ies' : 'y'}, worth ${fmt(d.value)} coins if you sell them.` : 'No spare copies yet. Pull a song you already have and the extra copy shows up here.';
+  const fn = ['#f-rar', '#f-own', '#f-sort'].filter(id => $(id).selectedIndex > 0).length;
+  $('#filter-btn').textContent = fn ? `Filter and sort · ${fn}` : 'Filter and sort';
   const btn = $('#sell-dupes');
   btn.dataset.armed = '';
-  btn.textContent = d.count ? `Sell ${d.count} duplicate${d.count > 1 ? 's' : ''} (+${fmt(d.value)})` : 'No duplicates to sell';
+  btn.textContent = d.count ? `Sell all for ${fmt(d.value)} coins` : "Nothing to sell";
   btn.disabled = !d.count;
 }
 function dupes() {
@@ -770,7 +776,6 @@ function doTrade() {
 }
 function renderTradeButton() {
   const btn = $('#trade'), n = spares().length;
-  btn.hidden = B.view !== 'songs';
   btn.textContent = 'Trade in duplicates';
   btn.disabled = n < TRADE_SET;
   btn.title = n < TRADE_SET ? `You need ${TRADE_SET} duplicates. You have ${n}.` : '';
@@ -1332,7 +1337,7 @@ document.addEventListener('click', e => {
   const card = t.closest('#grid .card'); if (card) return openDetail(card.dataset.id);
   if (t.classList.contains('overlay') && t.id === 'detail') return closeDetail();
   if (t.classList.contains('overlay') && t.id === 'save') return (t.hidden = true);
-  if (t.classList.contains('overlay') && (t.id === 'stats' || t.id === 'rules')) return (t.hidden = true);
+  if (t.classList.contains('overlay') && (t.id === 'stats' || t.id === 'rules' || t.id === 'dupes')) return (t.hidden = true);
   if (t.classList.contains('overlay') && t.id === 'tradein') return (t.hidden = true);
 });
 document.addEventListener('keydown', e => {
@@ -1346,11 +1351,18 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#save').hidden) $('#save').hidden = true;
   if (e.key === 'Escape' && !$('#stats').hidden) $('#stats').hidden = true;
   if (e.key === 'Escape' && !$('#rules').hidden) $('#rules').hidden = true;
+  if (e.key === 'Escape' && !$('#dupes').hidden) $('#dupes').hidden = true;
   if (e.key === 'Escape' && !$('#pack').hidden && $('#done')) closePack();
 });
 ['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
 $('#sell-dupes').addEventListener('click', sellDupes);
-$('#trade').addEventListener('click', () => openTrade());
+$('#trade').addEventListener('click', () => { $('#dupes').hidden = true; openTrade(); });
+$('#dupes-btn').addEventListener('click', () => { renderSellButton(); $('#dupes').hidden = false; $('#trade').focus(); });
+$('#filter-btn').addEventListener('click', () => {
+  const panel = $('#filter-panel'); panel.hidden = !panel.hidden;
+  $('#filter-btn').setAttribute('aria-expanded', !panel.hidden);
+});
+$('#filter-reset').addEventListener('click', () => { ['#f-rar', '#f-own', '#f-sort'].forEach(id => { $(id).selectedIndex = 0; }); renderBinder(); });
 $('#open-save').addEventListener('click', openSave);
 $('#open-stats').addEventListener('click', openStats);
 $('#open-rules').addEventListener('click', () => { $('#rules').hidden = false; $('#rules [data-close]').focus(); });

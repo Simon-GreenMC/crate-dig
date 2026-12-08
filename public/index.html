@@ -62,12 +62,15 @@
       <div class="sets" id="sets"></div>
       <div class="filters">
         <input id="q" type="search" placeholder="Search title or artist" aria-label="Search title or artist">
-        <select id="f-set" aria-label="Set"></select>
-        <select id="f-rar" aria-label="Rarity"><option value="">All rarities</option></select>
-        <select id="f-own" aria-label="Show"></select>
-        <select id="f-sort" aria-label="Sort"></select>
-        <button id="sell-dupes" class="btn ghost">Sell duplicates</button>
-        <button id="trade" class="btn ghost">Trade duplicates</button>
+        <button id="filter-btn" class="btn ghost" aria-expanded="false" aria-controls="filter-panel">Filter and sort</button>
+        <button id="dupes-btn" class="btn ghost">Duplicates</button>
+      </div>
+      <div class="filter-panel" id="filter-panel" hidden>
+        <select id="f-set" aria-label="Set" hidden></select>
+        <label>Rarity <select id="f-rar"><option value="">All rarities</option></select></label>
+        <label>Show <select id="f-own"></select></label>
+        <label>Sort <select id="f-sort"></select></label>
+        <button class="btn ghost small" id="filter-reset">Reset</button>
       </div>
     </div>
     <div class="band grid-wrap">
@@ -134,6 +137,17 @@
     <h3>What's in a crate</h3>
     <div class="odds-row" id="odds"></div>
     <p class="fine">The fifth card is always Hit or better. After 14 crates in a row without a Platinum or Diamond, the 15th has one. About one card in 24 comes out foil. Completing an album pays a coin bonus the first time, from 50 coins for a Demo album up to 400 for a Diamond. Free crates refill one every minute, and you can hold up to ten. Cards play a 30-second preview from Deezer when they flip; use the sound button to mute it.</p>
+    <div class="row"><button class="btn ghost" data-close>Close</button></div>
+  </div>
+</div>
+<div class="overlay" id="dupes" hidden aria-modal="true" role="dialog" aria-label="Duplicates">
+  <div class="sheet">
+    <h2>Duplicates</h2>
+    <p id="dupes-sum"></p>
+    <div class="dupe-actions">
+      <div><button id="trade" class="btn">Trade in duplicates</button><p class="fine">Pick 5 for a song you don't have yet. Their average rarity sets the new song's rarity.</p></div>
+      <div><button id="sell-dupes" class="btn ghost">Sell duplicates</button><p class="fine">Sell every spare copy at once. You keep one of each song.</p></div>
+    </div>
     <div class="row"><button class="btn ghost" data-close>Close</button></div>
   </div>
 </div>
