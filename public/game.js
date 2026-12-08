@@ -180,9 +180,77 @@ function soundButton() {
   return `<button class="btn ghost small sound" id="sound" aria-pressed="${on}">${SPEAKER(on)}<span>${on ? 'Sound on' : 'Sound off'}</span></button>`;
 }
 
+// ---------- daily goals ----------
+// Three goals a day, the same for everyone on a given date. Each pays coins; all three add a
+// free crate and keep the streak going, and every seventh day in a row pays a bonus.
+const GOAL_PAY = 40, STREAK_EVERY = 7, STREAK_PAY = 250;
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return today(d); };
+const decadeOf = c => c.year ? Math.floor(c.year / 10) * 10 : 0;
+const GOALS = {
+  crates: { n: 3, text: () => 'Open 3 crates', on: 'crate' },
+  newset: { n: 2, text: g => `Find 2 new ${SETS[g.arg].name} songs`, on: 'new', match: (g, c) => inSet(c, g.arg) },
+  decade: { n: 1, text: g => `Find a new song from the ${g.arg}s`, on: 'new', match: (g, c) => decadeOf(c) === g.arg },
+  gold: { n: 1, text: () => 'Pull a Gold or better card', on: 'pull', match: (g, p) => p.card.rarity >= 2 },
+  foil: { n: 1, text: () => 'Pull a foil card', on: 'pull', match: (g, p) => p.foil },
+  clash: { n: 1, text: () => 'Win a Chart Clash', on: 'clashwin' },
+  drop: { n: 4, text: () => 'Name 4 songs in Needle Drop', on: 'dropright' },
+  sell: { n: 5, text: () => 'Sell 5 duplicates', on: 'sell' },
+};
+function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+function rollGoals(day) {
+  const r = seeded(day), pick = a => a[Math.floor(r() * a.length)];
+  const kinds = Object.keys(GOALS);
+  const chosen = [];
+  while (chosen.length < 3) { const k = pick(kinds); if (!chosen.includes(k)) chosen.push(k); }
+  const decades = [...new Set(CARDS.map(decadeOf))].filter(d => d >= 1950 && CARDS.filter(c => decadeOf(c) === d).length > 500);
+  return chosen.map(k => ({ k, arg: k === 'newset' ? pick(SET_LIST.filter(s => s.size > 400)).key : k === 'decade' ? pick(decades) : null, have: 0, paid: false }));
+}
+function dailyNow() {
+  const day = today();
+  if (S.daily?.day === day) return S.daily;
+  const keep = S.daily?.lastDone === yesterday() || S.daily?.lastDone === day;
+  S.daily = { day, goals: rollGoals(day), streak: keep ? S.daily.streak : 0, lastDone: S.daily?.lastDone || null };
+  save();
+  return S.daily;
+}
+// Report something that happened; goals that count it move along and pay when they fill.
+function track(on, x, n = 1) {
+  const d = dailyNow();
+  let moved = false;
+  for (const g of d.goals) {
+    const t = GOALS[g.k];
+    if (g.paid || t.on !== on || (t.match && !t.match(g, x))) continue;
+    g.have = Math.min(t.n, g.have + n); moved = true;
+    if (g.have === t.n) { g.paid = true; S.coins += GOAL_PAY; toast(`Goal done: ${t.text(g)}. +${GOAL_PAY} coins`); }
+  }
+  if (moved && d.goals.every(g => g.paid) && d.lastDone !== d.day) {
+    d.streak = d.lastDone === yesterday() ? d.streak + 1 : 1;
+    d.lastDone = d.day;
+    S.free++;
+    const bonus = d.streak % STREAK_EVERY === 0;
+    if (bonus) S.coins += STREAK_PAY;
+    setTimeout(() => toast(`All three goals done: a free crate${bonus ? ` and ${STREAK_PAY} coins for a ${d.streak}-day streak` : ''}. Streak: ${d.streak} day${d.streak > 1 ? 's' : ''}.`), 2700);
+  }
+  if (moved) { save(); renderWallet(); }
+}
+function renderGoals() {
+  const d = dailyNow(), allDone = d.lastDone === d.day;
+  const streak = allDone || d.lastDone === yesterday() ? d.streak : 0;
+  const toNext = STREAK_EVERY - (streak % STREAK_EVERY);
+  $('#goals').innerHTML = `<div class="goals-head"><h2>Today's goals</h2>
+      <p class="streak"><b>${streak}</b> day streak · ${allDone ? 'done for today, back tomorrow' : `finish all three for a free crate`}${streak ? ` · ${toNext} more day${toNext > 1 ? 's' : ''} to the ${STREAK_PAY}-coin bonus` : ''}</p></div>
+    <div class="goal-row">${d.goals.map(g => {
+      const t = GOALS[g.k];
+      return `<div class="goal${g.paid ? ' done' : ''}"><b>${esc(t.text(g))}</b><div class="bar"><i style="width:${(g.have / t.n * 100).toFixed(0)}%"></i></div>
+        <small>${g.paid ? 'Done' : `${g.have} of ${t.n}`} · +${GOAL_PAY} coins</small></div>`;
+    }).join('')}</div>`;
+}
+
 // ---------- dig ----------
 function renderDig() {
-  $('#tally').innerHTML = [['Songs', `${fmt(distinct().length)} / ${fmt(CARDS.length)}`], ['Albums complete', `${fmt(albumsDone().length)} / ${fmt(ALBUMS.length)}`], ['Crates opened', fmt(S.opened)]]
+  renderGoals();
+  $('#tally').innerHTML = [['Songs', `${fmt(distinct().length)}<small>of ${fmt(CARDS.length)}</small>`], ['Albums complete', `${fmt(albumsDone().length)}<small>of ${fmt(ALBUMS.length)}</small>`], ['Crates opened', fmt(S.opened)]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   renderCrates();
   const total = WEIGHTS.reduce((a, b) => a + b);
@@ -248,6 +316,8 @@ function openCrate(key) {
   }
   S.opened++;
   save(); renderWallet();
+  track('crate');
+  for (const p of pulls) { track('pull', p); if (p.isNew) track('new', p.card); }
   showPack(key, pulls);
 }
 
@@ -469,6 +539,7 @@ function sellDupes() {
   for (const id of distinct()) { const o = S.owned[id]; if (o.f > 0) { o.n = 0; o.f = 1; } else o.n = 1; }
   S.coins += value; save(); renderWallet(); renderBinder(true);
   toast(`Sold ${count} duplicates for ${fmt(value)} coins`);
+  track('sell', null, count);
 }
 
 // ---------- detail ----------
@@ -520,6 +591,7 @@ function openDetail(id) {
     const earned = o.n ? value : value * 3;
     if (o.n) o.n--; else o.f--;
     S.coins += earned;
+    if (!last) track('sell');
     if (!copies(o)) delete S.owned[id];
     save(); renderWallet(); toast(`Sold for ${fmt(earned)} coins`);
     if (copies(S.owned[id])) openDetail(id); else closeDetail();
@@ -638,6 +710,7 @@ function endClash() {
   const out = w > l ? 'w' : w < l ? 'l' : 'd';
   if (!C.paid) {
     C.paid = true; S.clash[out]++;
+    if (out === 'w') track('clashwin');
     S.coins += out === 'w' ? 60 : out === 'd' ? 20 : 0;
     save(); renderWallet();
     $('#record').textContent = `${S.clash.w} W · ${S.clash.l} L · ${S.clash.d} D`;
@@ -718,6 +791,7 @@ function answerDrop(n) {
   if (right) {
     const pay = Math.round(DROP_PAY[D.mode] * (D.picked.fast ? 1.5 : 1)) + (D.picked.owned ? DROP_OWNED : 0);
     D.picked.pay = pay; D.right++; D.coins += pay; S.coins += pay;
+    track('dropright');
   }
   if (D.i === DROP_ROUND - 1) {
     S.drop.rounds++; S.drop.right += D.right; S.drop.best = Math.max(S.drop.best, D.right);

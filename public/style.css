@@ -46,9 +46,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 /* Dig */
 .intro{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding-bottom:8px}
 .intro p{font-size:17px;color:var(--mute)}
-.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.tally{display:grid;grid-template-columns:repeat(3,auto);gap:10px;margin:0;justify-content:end}
 .tally div{background:var(--panel);border-radius:14px;padding:12px 14px}
-.tally dt{font-size:13px;color:var(--mute)}.tally dd{margin:0;font-family:var(--d);font-size:clamp(20px,2.6vw,28px);white-space:nowrap}
+.tally dt{font-size:13px;color:var(--mute)}.tally dd{margin:0;font-family:var(--d);font-size:clamp(18px,2.2vw,26px);white-space:nowrap}
 @media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
 .crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
 .crate{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:start;border-radius:18px;transition:transform .2s}
@@ -277,3 +277,18 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .drop-reveal{width:min(220px,60%);margin:8px auto 0}
 .drop-end{margin:8px auto 18px}
 @media(max-width:600px){.choices{grid-template-columns:minmax(0,1fr)}.tabs a{padding:8px 10px}}
+
+/* Daily goals */
+.goals{padding-bottom:0}
+.goals-head{display:flex;gap:6px 20px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.goals-head h2{margin:0}
+.streak{margin:0;color:var(--mute)}.streak b{font-family:var(--d);font-size:22px;color:var(--gold);font-weight:400}
+.goal-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.goal{background:var(--panel);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.goal b{line-height:1.3}.goal small{color:var(--mute);font-size:13px}
+.goal .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.goal .bar i{display:block;height:100%;background:var(--gold)}
+.goal.done{border-color:var(--r1)}.goal.done .bar i{background:var(--r1)}.goal.done small{color:var(--r1)}
+@media(max-width:760px){.goal-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.tally{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch}.goal{padding:10px 14px;gap:6px}.goal-row{gap:8px}}
+.tally dd small{display:block;font:600 13px/1.3 var(--f);color:var(--mute)}
+.goal b{flex:1}
