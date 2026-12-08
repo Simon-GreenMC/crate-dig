@@ -205,14 +205,17 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // A live album keeps its live recordings, and its songs say Live in their titles later on.
     const live = (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
     const liveOk = t => live && !extra({ ...t, title_version: (t.title_version || t.title.slice((t.title_short || '').length)).replace(/\b(live|acoustic|unplugged)\b/gi, '') });
-    const listedHere = new Set((listed?.songs || []).filter(x => x.album === a.id).map(x => norm(x.title)));
-    const chosen = [];
+    const listedHere = (listed?.songs || []).filter(x => x.album === a.id).map(x => x.title);
+    const chosen = [], spare = [];
     a.tracks.data.forEach((t, i) => {
       if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
-      const key = keyOf(t), isListed = listedHere.has(norm(t.title)) || listedHere.has(norm(t.title_short || t.title));
+      const key = keyOf(t), isListed = listedHere.some(x => songMatch(t, x));
       // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
       const sid = t.mbOnly ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
-      if (t.readable === false || (extra(t) && !isListed && !liveOk(t)) || (!own && !isListed && songTitles.has(key)) || seen.has(sid)) return;
+      if (t.readable === false || (extra(t) && !isListed && !liveOk(t)) || seen.has(sid)) return;
+      // A title an earlier album already has waits in reserve: if this album's original tracklist
+      // has it and the earlier album turns out to have had it only as a bonus track, it comes back.
+      if (!own && !isListed && songTitles.has(key)) { spare.push(Object.assign(t, { position: i + 1, sid })); return; }
       if (isListed && chosen.some(c => keyOf(c) === key)) return;
       if (!own) songTitles.add(key);
       seen.add(sid);
@@ -228,11 +231,13 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       songs: chosen.map(t => t.sid), rg: a.rg, live,
     };
     albums.push(album);
-    for (const t of chosen) songs.push({
+    const card = t => ({
       id: t.sid, ...(a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link || null, explicit: !!t.explicit_lyrics,
     });
+    songs.push(...chosen.map(card));
+    album.spare = spare.map(card);
   }
   return { albums, songs };
 }
@@ -600,7 +605,7 @@ async function resolveLists() {
     // 4. The song on its own, as its single.
     if (!a) {
       const track = await findDeezerTrack(e);
-      if (track) {
+      if (track && (NOT_ORIGINAL.test(e.title) || !NOT_ORIGINAL.test(track.album.title))) {
         const full = await api(`/album/${track.album.id}`);
         if (artistLike(e.artist, full.artist?.name || '')) { a = full; entry.onlyTrack = track.id; }
       }
@@ -672,7 +677,7 @@ async function main() {
   const listedOn = new Map();
   for (const [, r] of lists.byArtist) for (const x of r.songs) listedOn.set('a' + x.album, [...(listedOn.get('a' + x.album) || []), x.title]);
   const isListed = (a, s) => (listedOn.get(a.id) || []).some(t => sameSong(s.title, t));
-  let matched = 0, done = 0, retitled = 0, ordered = 0;
+  let matched = 0, done = 0, retitled = 0, ordered = 0, refilled = 0;
   for (const a of albums) {
     a.report = { dzTitle: a.title, dzYear: a.year, dzTracks: a.dzTracks, songs: a.songs.length };
     try {
@@ -737,6 +742,16 @@ async function main() {
             else if (isListed(a, s)) { s.track = Math.max(tracks.length, ...hits.map(h => h.track)) + 1; a.tracks = s.track; hits.push(s); }
             else dropped.add(s.id);
           }
+          // Gaps in the tracklist that a song held in reserve fills (one the artist's earlier
+          // album only had as a bonus track).
+          for (const [i, t] of tracks.entries()) {
+            if (used.has(i)) continue;
+            const k = (a.spare || []).findIndex(x => songKey(x.title) === songKey(t) || partKey(x.title) === partKey(t) || loose(x.title) === loose(t));
+            if (k < 0) continue;
+            const [s] = a.spare.splice(k, 1);
+            if (!(OTHER_SCRIPT.test(t) && !OTHER_SCRIPT.test(s.title))) s.title = t;
+            s.track = i + 1; used.add(i); hits.push(s); songs.push(s); songById.set(s.id, s); refilled++;
+          }
           a.songs = hits.sort((x, y) => x.track - y.track).map(s => s.id);
           ordered++;
           a.report.ordered = true;
@@ -747,7 +762,7 @@ async function main() {
     } catch (e) { console.warn(`  ! ${a.artist} – ${a.title}: ${e.message}`); }
     if (++done % 50 === 0) console.log(`  ${done}/${albums.length}`);
   }
-  console.log(`  matched ${matched} of ${albums.length} albums; ${ordered} use the original tracklist, ${retitled} song titles updated, ${dropped.size} bonus or alternate tracks left out`);
+  console.log(`  matched ${matched} of ${albums.length} albums; ${ordered} use the original tracklist, ${retitled} song titles updated, ${dropped.size} bonus or alternate tracks left out, ${refilled} gaps filled`);
   if (dropped.size) songs.splice(0, songs.length, ...songs.filter(s => !dropped.has(s.id)));
   for (const s of songs) { const a = byId.get(s.album); Object.assign(s, { year: a.year, albumTitle: a.title }); }
 
@@ -810,7 +825,7 @@ async function main() {
     }
     if (!got && !a.cover) a.cover = null;
     if (a.cover) keep.add(a.cover + '.jpg');
-    delete a.coverUrl; delete a.dzArtist; delete a.rg; if (!a.live) delete a.live; delete a.dzTracks;
+    delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.spare; if (!a.live) delete a.live; delete a.dzTracks;
   }
   // A side file for checking the matches by hand; the game does not use it.
   await writeFile(path.join(CACHE, 'albums-report.json'), JSON.stringify(outAlbums.map(a => ({
