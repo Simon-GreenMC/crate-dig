@@ -61,6 +61,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .crate .price{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-weight:700;font-size:15px}
 .crate .price span:last-child{color:var(--mute);font-weight:500}
 .crate[data-crate="holiday"] .sleeve{background:repeating-linear-gradient(135deg,#e63946 0 22px,#f6efe4 22px 44px)}
+.crate[data-crate="games"] .sleeve{background:conic-gradient(#6d28d9 25%,#8b5cf6 0 50%,#6d28d9 0 75%,#8b5cf6 0) 0 0/28px 28px}
 .crate.mixed .sleeve{background:conic-gradient(from 200deg,#ff5fa2,#ffb020,#ff4b2b,#c77dff,#2ee6d6,#7cc4ff,#e8c872,#ff5fa2)}
 .odds-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .odds-row div{background:var(--panel);border-radius:12px;padding:12px;border-top:4px solid var(--rc)}

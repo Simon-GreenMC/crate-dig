@@ -1,0 +1,514 @@
+{
+ "source": "Video game soundtracks picked for the game, and game theme songs; a theme song stays on its own album in its own set and is in the Video Games set too.",
+ "albums": [
+  {
+   "artist": "C418",
+   "title": "Minecraft – Volume Alpha",
+   "year": 2011,
+   "set": "games",
+   "deezer": 894481382
+  },
+  {
+   "artist": "C418",
+   "title": "Minecraft – Volume Beta",
+   "year": 2013,
+   "set": "games",
+   "deezer": 894481492
+  },
+  {
+   "artist": "Lena Raine",
+   "title": "Celeste",
+   "year": 2018,
+   "set": "games",
+   "deezer": 193375342
+  },
+  {
+   "artist": "Christopher Larkin",
+   "title": "Hollow Knight",
+   "year": 2017,
+   "set": "games",
+   "deezer": 800592941
+  },
+  {
+   "artist": "Christopher Larkin",
+   "title": "Hollow Knight: Silksong",
+   "year": 2025,
+   "set": "games",
+   "deezer": 819144161
+  },
+  {
+   "artist": "Darren Korb",
+   "title": "Bastion",
+   "year": 2011,
+   "set": "games",
+   "deezer": 88139982
+  },
+  {
+   "artist": "Darren Korb",
+   "title": "Transistor",
+   "year": 2014,
+   "set": "games",
+   "deezer": 7814163
+  },
+  {
+   "artist": "Darren Korb",
+   "title": "Hades",
+   "year": 2020,
+   "set": "games",
+   "deezer": 172938572
+  },
+  {
+   "artist": "Various Artists",
+   "title": "The Music of Red Dead Redemption 2",
+   "year": 2019,
+   "set": "games",
+   "deezer": 98724682
+  },
+  {
+   "artist": "Gustavo Santaolalla",
+   "title": "The Last of Us",
+   "year": 2013,
+   "set": "games",
+   "deezer": 6634408
+  },
+  {
+   "artist": "Gustavo Santaolalla",
+   "title": "The Last of Us Part II",
+   "year": 2020,
+   "set": "games",
+   "deezer": 153951792
+  },
+  {
+   "artist": "Mick Gordon",
+   "title": "DOOM",
+   "year": 2016,
+   "set": "games",
+   "deezer": 941543521
+  },
+  {
+   "artist": "Mick Gordon",
+   "title": "Wolfenstein: The New Order",
+   "year": 2014,
+   "set": "games",
+   "deezer": 53596252
+  },
+  {
+   "artist": "Austin Wintory",
+   "title": "Journey",
+   "year": 2012,
+   "set": "games",
+   "deezer": 206992352
+  },
+  {
+   "artist": "Austin Wintory",
+   "title": "The Banner Saga",
+   "year": 2014,
+   "set": "games",
+   "deezer": 7332082
+  },
+  {
+   "artist": "Gareth Coker",
+   "title": "Ori and the Blind Forest",
+   "year": 2015,
+   "set": "games",
+   "deezer": 9730700
+  },
+  {
+   "artist": "ConcernedApe",
+   "title": "Stardew Valley",
+   "year": 2016,
+   "set": "games",
+   "deezer": 14124862
+  },
+  {
+   "artist": "Kristofer Maddigan",
+   "title": "Cuphead",
+   "year": 2017,
+   "set": "games",
+   "deezer": 50988402
+  },
+  {
+   "artist": "Marcin Przybyłowicz",
+   "title": "The Witcher 3: Wild Hunt",
+   "year": 2015,
+   "set": "games",
+   "deezer": 54723492
+  },
+  {
+   "artist": "Marcin Przybyłowicz",
+   "title": "Cyberpunk 2077",
+   "year": 2020,
+   "set": "games",
+   "deezer": 191001362
+  },
+  {
+   "artist": "Martin O'Donnell",
+   "title": "Halo: Combat Evolved",
+   "year": 2001,
+   "set": "games",
+   "deezer": 430056807
+  },
+  {
+   "artist": "Martin O'Donnell",
+   "title": "Halo 3",
+   "year": 2007,
+   "set": "games",
+   "deezer": 430144257
+  },
+  {
+   "artist": "Jack Wall",
+   "title": "Mass Effect 2",
+   "year": 2010,
+   "set": "games",
+   "deezer": 155695602
+  },
+  {
+   "artist": "Inon Zur",
+   "title": "Fallout 3",
+   "year": 2008,
+   "set": "games",
+   "deezer": 846002542
+  },
+  {
+   "artist": "Jeremy Soule",
+   "title": "The Elder Scrolls V: Skyrim",
+   "year": 2011,
+   "set": "games",
+   "deezer": 846676982
+  },
+  {
+   "artist": "Bear McCreary",
+   "title": "God of War",
+   "year": 2018,
+   "set": "games",
+   "deezer": 60932152
+  },
+  {
+   "artist": "Ludvig Forssell",
+   "title": "Death Stranding",
+   "year": 2019,
+   "set": "games",
+   "deezer": 116876582
+  },
+  {
+   "artist": "Toby Fox",
+   "title": "Undertale",
+   "year": 2015,
+   "set": "games",
+   "deezer": 49333512
+  },
+  {
+   "artist": "Toby Fox",
+   "title": "Deltarune Chapter 1",
+   "year": 2018,
+   "set": "games",
+   "deezer": 236883962
+  },
+  {
+   "artist": "LouisF",
+   "title": "Balatro",
+   "year": 2024,
+   "set": "games",
+   "deezer": 704897761
+  },
+  {
+   "artist": "Disasterpeace",
+   "title": "FEZ",
+   "year": 2012,
+   "set": "games",
+   "deezer": 636480721
+  },
+  {
+   "artist": "Disasterpeace",
+   "title": "Hyper Light Drifter",
+   "year": 2016,
+   "set": "games",
+   "deezer": 633380821
+  },
+  {
+   "artist": "Andrew Prahlow",
+   "title": "Outer Wilds",
+   "year": 2019,
+   "set": "games",
+   "deezer": 274929962
+  },
+  {
+   "artist": "Jesper Kyd",
+   "title": "Assassin's Creed II",
+   "year": 2009,
+   "set": "games",
+   "deezer": 423278
+  },
+  {
+   "artist": "Keiichi Okabe",
+   "title": "NieR:Automata",
+   "year": 2017,
+   "set": "games",
+   "deezer": 417822547
+  },
+  {
+   "artist": "Akira Yamaoka",
+   "title": "Silent Hill 2",
+   "year": 2001,
+   "set": "games",
+   "deezer": 85049432
+  },
+  {
+   "artist": "Shoji Meguro",
+   "title": "Persona 5",
+   "year": 2016,
+   "set": "games",
+   "deezer": 208605972
+  },
+  {
+   "artist": "Nobuo Uematsu",
+   "title": "Final Fantasy VII",
+   "year": 1997,
+   "set": "games",
+   "deezer": 417708637
+  },
+  {
+   "artist": "Hiroki Kikuta",
+   "title": "Secret of Mana",
+   "year": 1993,
+   "set": "games",
+   "deezer": 417335877
+  },
+  {
+   "artist": "Capcom Sound Team",
+   "title": "Devil May Cry 5: Vergil's Rebirth",
+   "year": 2021,
+   "set": "games",
+   "deezer": 560709092
+  },
+  {
+   "artist": "Ben Prunty",
+   "title": "FTL: Faster Than Light",
+   "year": 2012,
+   "set": "games",
+   "deezer": 14509546
+  },
+  {
+   "artist": "Ben Prunty",
+   "title": "Into the Breach",
+   "year": 2018,
+   "set": "games",
+   "deezer": 58648192
+  },
+  {
+   "artist": "Danny Baranowsky",
+   "title": "The Binding of Isaac",
+   "year": 2011,
+   "set": "games",
+   "deezer": 1033856612
+  },
+  {
+   "artist": "Laura Shigihara",
+   "title": "Plants vs. Zombies",
+   "year": 2009,
+   "set": "games",
+   "deezer": 120802092
+  },
+  {
+   "artist": "Aperture Science Psychoacoustics Laboratories",
+   "title": "Portal 2: Songs to Test By",
+   "year": 2011,
+   "set": "games",
+   "deezer": 956350181
+  },
+  {
+   "artist": "Valve",
+   "title": "Half-Life 2",
+   "year": 2004,
+   "set": "games",
+   "deezer": 956350041
+  },
+  {
+   "artist": "Jake Kaufman",
+   "title": "Shovel Knight",
+   "year": 2014,
+   "set": "games",
+   "deezer": 14416900
+  },
+  {
+   "artist": "Bandai Namco Game Music",
+   "title": "Katamari Damacy",
+   "year": 2004,
+   "set": "games",
+   "deezer": 557072802
+  },
+  {
+   "artist": "John Paesano",
+   "title": "Marvel's Spider-Man",
+   "year": 2018,
+   "set": "games",
+   "deezer": 73301712
+  },
+  {
+   "artist": "Chris Christodoulou",
+   "title": "Risk of Rain 2",
+   "year": 2020,
+   "set": "games",
+   "deezer": 162784882
+  },
+  {
+   "artist": "Re-Logic",
+   "title": "Terraria",
+   "year": 2011,
+   "set": "games",
+   "deezer": 1331940
+  },
+  {
+   "artist": "Stafford Bawler",
+   "title": "Monument Valley",
+   "year": 2014,
+   "set": "games",
+   "deezer": 353373957
+  },
+  {
+   "artist": "Frank Klepacki",
+   "title": "Command & Conquer: Red Alert 2",
+   "year": 2000,
+   "set": "games",
+   "deezer": 129043942
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Call of Duty: Modern Warfare 2",
+   "year": 2009,
+   "set": "games",
+   "deezer": 189791532
+  },
+  {
+   "artist": "Olivier Deriviere",
+   "title": "A Plague Tale: Innocence",
+   "year": 2019,
+   "set": "games",
+   "deezer": 96611772
+  },
+  {
+   "artist": "Jeff van Dyck",
+   "title": "Rome: Total War",
+   "year": 2004,
+   "set": "games",
+   "deezer": 226755572
+  },
+  {
+   "artist": "K/DA",
+   "title": "POP/STARS",
+   "year": 2018,
+   "set": "games",
+   "deezer": 801340081
+  },
+  {
+   "artist": "K/DA",
+   "title": "ALL OUT",
+   "year": 2020,
+   "set": "games",
+   "deezer": 800613401
+  },
+  {
+   "artist": "League of Legends",
+   "title": "Legends Never Die",
+   "year": 2017,
+   "set": "games",
+   "deezer": 801234391
+  },
+  {
+   "artist": "League of Legends",
+   "title": "RISE",
+   "year": 2018,
+   "set": "games",
+   "deezer": 800796491
+  },
+  {
+   "artist": "League of Legends",
+   "title": "Phoenix",
+   "year": 2019,
+   "set": "games",
+   "deezer": 801339751
+  },
+  {
+   "artist": "League of Legends",
+   "title": "Take Over",
+   "year": 2020,
+   "set": "games",
+   "deezer": 801339801
+  },
+  {
+   "artist": "League of Legends",
+   "title": "Burn It All Down",
+   "year": 2021,
+   "set": "games",
+   "deezer": 800712931
+  },
+  {
+   "artist": "League of Legends",
+   "title": "GODS",
+   "year": 2023,
+   "set": "games",
+   "deezer": 800956561
+  },
+  {
+   "artist": "VALORANT",
+   "title": "Die For You",
+   "year": 2021,
+   "set": "games",
+   "deezer": 800712941
+  },
+  {
+   "artist": "VALORANT",
+   "title": "Fire Again",
+   "year": 2022,
+   "set": "games",
+   "deezer": 800713001
+  },
+  {
+   "artist": "VALORANT",
+   "title": "Ticking Away",
+   "year": 2023,
+   "set": "games",
+   "deezer": 801386151
+  }
+ ],
+ "songs": [
+  {
+   "artist": "Hikaru Utada",
+   "title": "Simple And Clean",
+   "game": "Kingdom Hearts",
+   "album": 52662362,
+   "year": 2002
+  },
+  {
+   "artist": "Hikaru Utada",
+   "title": "Sanctuary",
+   "game": "Kingdom Hearts II"
+  },
+  {
+   "artist": "Hikaru Utada",
+   "title": "Face My Fears",
+   "game": "Kingdom Hearts III"
+  },
+  {
+   "artist": "Imagine Dragons",
+   "title": "Warriors",
+   "game": "League of Legends Worlds 2014",
+   "album": 11428620,
+   "year": 2015
+  },
+  {
+   "artist": "Low Roar",
+   "title": "I'll Keep Coming",
+   "game": "Death Stranding",
+   "album": 8449401,
+   "year": 2014
+  },
+  {
+   "artist": "Paul McCartney",
+   "title": "Hope For The Future",
+   "game": "Destiny",
+   "album": 9238977,
+   "year": 2014
+  }
+ ]
+}

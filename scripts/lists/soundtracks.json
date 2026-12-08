@@ -1,5 +1,5 @@
 {
- "source": "Film, TV, musical and game soundtracks picked for the game; each is also in the set its music belongs to ('soundtrack' for scores).",
+ "source": "Film, TV and musical soundtracks picked for the game; each is also in the set its music belongs to ('soundtrack' for scores). Game soundtracks are in games.json.",
  "albums": [
   {
    "artist": "Various Artists",
@@ -430,53 +430,11 @@
    "deezer": 316908237
   },
   {
-   "artist": "Gustavo Santaolalla",
-   "title": "The Last of Us",
-   "year": 2013,
-   "set": "soundtrack",
-   "deezer": 6634408
-  },
-  {
    "artist": "Hannah Montana",
    "title": "Hannah Montana",
    "year": 2006,
    "set": "pop",
    "deezer": 296550
-  },
-  {
-   "artist": "C418",
-   "title": "Minecraft - Volume Alpha",
-   "year": 2011,
-   "set": "electronic",
-   "deezer": 894481382
-  },
-  {
-   "artist": "Lena Raine",
-   "title": "Celeste",
-   "year": 2018,
-   "set": "soundtrack",
-   "deezer": 193375342
-  },
-  {
-   "artist": "Christopher Larkin",
-   "title": "Hollow Knight",
-   "year": 2017,
-   "set": "soundtrack",
-   "deezer": 800592941
-  },
-  {
-   "artist": "Darren Korb",
-   "title": "Hades",
-   "year": 2018,
-   "set": "soundtrack",
-   "deezer": 172938572
-  },
-  {
-   "artist": "Various Artists",
-   "title": "The Music of Red Dead Redemption 2",
-   "year": 2019,
-   "set": "country",
-   "deezer": 98724682
   }
  ]
 }

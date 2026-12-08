@@ -216,7 +216,17 @@
     "13726728": 1991
   },
   "credits": {
-    "_note": "Song credits set by hand, by song id. High School Musical credits come from the album's track listing on Wikipedia; Deezer credits the characters.",
+    "_note": "Song credits set by hand, by song id. High School Musical credits come from the album's track listing on Wikipedia; Deezer credits the characters. League of Legends and VALORANT anthems are credited to the game; these name the singers.",
+    "t3497475851": { "artist": "Against The Current" },
+    "t3495977711": { "artist": "The Glitch Mob, Mako & The Word Alive" },
+    "t3496410431": { "artist": "NewJeans" },
+    "t3497814661": { "artist": "Cailin Russo & Chrissy Costanza" },
+    "t3497814761": { "artist": "MAX, Jeremy McKinnon & Henry" },
+    "t3495742721": { "artist": "PVRIS" },
+    "t3495742731": { "artist": "Grabbitz" },
+    "t3495742841": { "artist": "Ashnikko" },
+    "t3498004761": { "artist": "Grabbitz & bbno$" },
+    "t3497815281": { "artist": "K/DA, Madison Beer, (G)I-DLE & Jaira Burns" },
     "t4242706": {
       "artist": "Zac Efron & Vanessa Hudgens"
     },
@@ -405,6 +415,8 @@
     "Franz Ferdinand": "indie",
     "Jodeci": "rnb",
     "The Bangles": "rock",
+    "Imagine Dragons": "rock",
+    "Low Roar": "indie",
     "Afrika Bambaataa": "hiphop",
     "Alanis Morissette": "indie",
     "Alice Cooper": "rock",
