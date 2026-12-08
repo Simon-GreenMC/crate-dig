@@ -281,10 +281,14 @@ async function releaseGroup(a, all = false) {
     const res = await mb(`release-group/?fmt=json&limit=${limit}&query=${encodeURIComponent(q)}`);
     // MusicBrainz brackets titles an album never officially had, like [Led Zeppelin IV].
     for (const r of res['release-groups'] || []) r.title = r.title.replace(/^\[(.+)\]$/, '$1');
-    return (res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit']));
+    // With a year from the lists, a release group that first came out years later is a reissue or
+    // a re-recording (Tea for the Tillerman², a 2006 Catch a Fire), not the album.
+    const late = r => a.year && (year(r['first-release-date']) || 0) > a.year + 2;
+    return (res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit']) && !late(r));
   };
   for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean))]) {
     let found = await search(artist, 10);
+    if (!found.length && a.year) found = await search(artist, 100);
     if (!found.length) continue;
     // A common title (an album named after the band, say) can bury the real album under
     // compilations and one-off releases. If the best match looks like one, search wider.
