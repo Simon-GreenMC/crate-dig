@@ -262,7 +262,7 @@ const quote = s => '"' + s.replace(/["\\]/g, ' ') + '"';
 const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, ''));
 // MusicBrainz: the album's release group gives its canonical title, original release
 // date and cover art; one of its official releases gives the original track titles.
-async function releaseGroup(a) {
+async function releaseGroup(a, all = false) {
   const names = [a.artist, a.dzArtist].filter(Boolean).map(norm);
   const artistOk = credit => (credit || []).some(x => names.includes(norm(x.name)) || names.includes(norm(x.artist?.name || '')));
   // A year from the lists (a.year) steers the match to the original release.
@@ -286,11 +286,31 @@ async function releaseGroup(a) {
       const ids = new Set(found.map(r => r.id));
       found = found.concat((await search(artist, 100)).filter(r => !ids.has(r.id)));
     }
-    return best(found);
+    return all ? found.sort((x, y) => rank(x) - rank(y)) : best(found);
   }
-  return null;
+  return all ? [] : null;
 }
 async function releaseTracks(rg) { return (await releaseTrackList(rg)).map(t => t.title); }
+// Other editions of an album, for when the usual pick matches Deezer's songs poorly (the US
+// Help!, the Magical Mystery Tour EP): one release per track count from the first two years,
+// in this release group and up to two others with the same title.
+async function otherTracklists(a, rg) {
+  const groups = [rg, ...(await releaseGroup(a, true)).filter(r => r.id !== rg.id && loose(r.title) === loose(rg.title))].slice(0, 3);
+  const out = [];
+  for (const g of groups) {
+    const res = await mb(`release?release-group=${g.id}&status=official&inc=media&fmt=json&limit=100`);
+    const count = r => (r.media || []).reduce((n, m) => n + (m['track-count'] || 0), 0);
+    const rels = (res.releases || []).filter(r => r.date && count(r) && (r['text-representation']?.script || 'Latn') === 'Latn').sort((x, y) => x.date.localeCompare(y.date));
+    const first = +(rels[0]?.date || '0').slice(0, 4), seenCounts = new Set();
+    for (const r of rels) {
+      if (+r.date.slice(0, 4) > first + 1 || seenCounts.has(count(r)) || seenCounts.size >= 4) continue;
+      seenCounts.add(count(r));
+      const full = await mb(`release/${r.id}?fmt=json&inc=recordings`);
+      out.push({ rg: g, tracks: (full.media || []).flatMap(m => m.tracks || []).map(t => t.title) });
+    }
+  }
+  return out;
+}
 // The original tracklist with each track's length in seconds.
 async function releaseTrackList(rg) {
   // Among the earliest year's official releases, take the edition with the most common track
@@ -557,8 +577,8 @@ async function resolveLists() {
     if (a) add(a, e); else missing.push(`best-selling: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
-  for (const e of songsList) {
-    const f = fix.songs[e.rank];
+  for (const e0 of songsList) {
+    const f = fix.songs[e0.rank], e = f?.title ? { ...e0, title: f.title } : e0;
     let a = f?.deezer ? await api(`/album/${f.deezer}`) : null, entry = { ...e };
     // 1. A listed album by the same artist that has the song.
     for (const [aid, r] of byArtist) {
@@ -643,12 +663,27 @@ async function main() {
   const byId = new Map(albums.map(a => [a.id, a]));
   const songById = new Map(songs.map(s => [s.id, s]));
   const dropped = new Set();
+  // A song from the 500 greatest songs list stays on its album even when the original edition
+  // did not have it (Super Bass came out on the deluxe Pink Friday).
+  const sameSong = (got, want) => { const g = norm(got), w = norm(want);
+    return songKey(got) === songKey(want) || loose(got) === loose(want) || (w.length >= 4 && (g.startsWith(w) || g.endsWith(w))); };
+  const listedOn = new Map();
+  for (const [, r] of lists.byArtist) for (const x of r.songs) listedOn.set('a' + x.album, [...(listedOn.get('a' + x.album) || []), x.title]);
+  const isListed = (a, s) => (listedOn.get(a.id) || []).some(t => sameSong(s.title, t));
   let matched = 0, done = 0, retitled = 0, ordered = 0;
   for (const a of albums) {
     a.report = { dzTitle: a.title, dzYear: a.year, dzTracks: a.dzTracks, songs: a.songs.length };
     try {
-      const rg = a.rg;
+      let rg = a.rg;
       if (rg) {
+        let tracks = [...await releaseTracks(rg)];
+        // When the usual edition has few of Deezer's songs, try the album's other editions.
+        const mineTitles = a.songs.map(id => songById.get(id).title);
+        const fit = list => mineTitles.filter(t => list.some(x => songKey(x) === songKey(t) || partKey(x) === partKey(t) || loose(x) === loose(t))).length;
+        if (tracks.length && fit(tracks) < Math.min(mineTitles.length, tracks.length) * 0.85) {
+          for (const alt of await otherTracklists(a, rg)) if (fit(alt.tracks) > fit(tracks)) [tracks, rg] = [alt.tracks, alt.rg];
+          if (rg !== a.rg) { a.report.otherEdition = true; a.rg = rg; }
+        }
         matched++;
         a.mbid = rg.id;
         if (strict(rg.title).replace(/[^a-z0-9]/g, '') === strict(a.title).replace(/[^a-z0-9]/g, '')) a.title = rg.title;
@@ -656,7 +691,6 @@ async function main() {
         if (y && y > 1900) a.year = y;
         // Keep the songs that are on the original release, in its order and with its titles.
         // Skip this when few titles match (for example a tracklist in another script).
-        const tracks = [...await releaseTracks(rg)];
         for (const t of HIDDEN[`${a.artist}|${a.title}`] || []) if (tracks.length && !tracks.some(x => loose(x) === loose(t))) tracks.push(t);
         // A hidden track can share an entry with the one before it ("F.O.D. / All by Myself" on
         // Dookie). When Deezer lists the parts as separate songs, so does the tracklist.
@@ -698,6 +732,7 @@ async function main() {
             if (pos.has(s)) continue;
             const j = s.track - 1;
             if (a.dzTracks <= tracks.length && j >= 0 && !used.has(j)) { used.add(j); hits.push(s); }
+            else if (isListed(a, s)) { s.track = Math.max(tracks.length, ...hits.map(h => h.track)) + 1; a.tracks = s.track; hits.push(s); }
             else dropped.add(s.id);
           }
           a.songs = hits.sort((x, y) => x.track - y.track).map(s => s.id);
@@ -720,7 +755,7 @@ async function main() {
     const home = byId.get('a' + x.album), k = norm(x.title);
     const same = s => norm(s.title) === k || songKey(s.title) === songKey(x.title) || loose(s.title) === loose(x.title);
     const pool = songs.filter(s => s.album === 'a' + x.album);
-    let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || (pool.length === 1 ? pool[0] : null);
+    let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || pool.find(s => sameSong(s.title, x.title)) || (pool.length === 1 ? pool[0] : null);
     // The song can sit on another album of the same artist.
     if (!hit) hit = songs.find(s => (home ? byId.get(s.album)?.artist === home.artist : artistLike(x.artist, s.artist)) && same(s));
     if (hit) hit.star = true; else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
