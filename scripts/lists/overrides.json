@@ -395,6 +395,11 @@
       "album": "KISS OF LIFE – TOKYO MISSION START (Japanese versions)"
     }
   },
+  "albumSets": {
+    "_note": "Deezer album id -> set, for an album whose set differs from the rest of its artist's.",
+    "162035": "hiphop",
+    "925392121": "rock"
+  },
   "artistSets": {
     "_note": "Sets chosen by hand for artists the lists bring in, where Deezer's genre for their album is wrong (it calls Alice Cooper pop).",
     "Afrika Bambaataa": "hiphop",

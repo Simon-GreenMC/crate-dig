@@ -715,6 +715,15 @@ async function main() {
     const set = SETS.find(x => x.key === (artistSets[r.dzName] || GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
     await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack ? 0 : Math.max(0, 3 - r.albums.size) });
   }
+  // Albums whose set differs from the rest of their artist's (Various Artists covers 8 Mile and
+  // The Indestructible Beat of Soweto).
+  const { albumSets = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  for (const [id, key] of Object.entries(albumSets)) if (id[0] !== '_') {
+    const a = albums.find(x => x.id === 'a' + id);
+    if (!a) { console.log(`  albumSets: album ${id} not in the game`); continue; }
+    a.set = key;
+    for (const s of songs) if (s.album === a.id) s.set = key;
+  }
   // The same record under two artist names (The Wailers' Catch a Fire, and Bob Marley & The
   // Wailers' deluxe edition of it): keep the listed one.
   const nameWords = n => new Set(n.toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !['the', 'and'].includes(w)));
