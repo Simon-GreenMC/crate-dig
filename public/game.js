@@ -316,8 +316,7 @@ function openCrate(key) {
   }
   S.opened++;
   save(); renderWallet();
-  track('crate');
-  for (const p of pulls) { track('pull', p); if (p.isNew) track('new', p.card); }
+  // Goals count each card when it's flipped, and the crate once every card is showing.
   showPack(key, pulls);
 }
 
@@ -363,9 +362,11 @@ function showPack(key, pulls) {
       hint.textContent = `That completes ${p.completes.title}! +${ALBUM_BONUS[p.completes.rarity]} coins`;
       if (p.card.rarity < 4) { const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 950); }
     }
+    track('pull', p); if (p.isNew) track('new', p.card);
     if (++opened === pulls.length) finish();
   }
   function finish() {
+    track('crate');
     const fresh = pulls.filter(p => p.isNew).length;
     const done = pulls.filter(p => p.completes).map(p => p.completes);
     hint.textContent = done.length ? `Album${done.length > 1 ? 's' : ''} complete: ${done.map(a => a.title).join(', ')}`
