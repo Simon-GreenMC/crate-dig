@@ -463,3 +463,9 @@ h2{font-family:var(--f);font-weight:800;font-size:20px;letter-spacing:-.01em;lin
 .grid .card.r4:hover .frame{animation:prism 6s linear infinite}
 .grid .card.foil .shine{animation:none}
 .grid .card.foil:hover .shine{animation:foil 5s ease-in-out infinite alternate}
+
+/* slim toasts */
+.toast{background:#2a1d33;color:var(--ink);border-radius:12px;padding:10px 16px 10px 14px;font-size:14px;font-weight:600;line-height:1.35;text-align:start;
+  max-width:min(520px,calc(100vw - 32px));width:max-content;box-shadow:inset 3px 0 0 var(--gold),0 10px 30px -8px rgb(0 0 0/.7);border:1px solid var(--line)}
+.toast.on{pointer-events:auto;cursor:pointer}
+@media(max-width:600px){.crates{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.crate .name{font-size:16px;left:9px;right:9px;bottom:9px}.crate .price{font-size:13px;margin-top:6px}}

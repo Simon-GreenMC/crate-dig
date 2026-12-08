@@ -126,7 +126,9 @@ function tickFree() {
 function toast(msg) {
   const t = $('#toast');
   t.textContent = msg; t.classList.add('on');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600);
+  // Longer messages stay up longer; a tap dismisses one.
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), Math.min(5000, 1800 + msg.length * 35));
+  t.onclick = () => t.classList.remove('on');
 }
 
 function renderWallet() {
