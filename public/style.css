@@ -391,3 +391,19 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
   .goal b{font-size:15px}.goal .bar{grid-column:1/-1;grid-row:2}.goal small{grid-row:1;grid-column:2;white-space:nowrap}
   .intro{gap:16px}.intro h1{margin-bottom:8px}
 }
+
+/* section tabs: icons only show in the bottom bar on phones */
+.tabs a svg{display:none;width:22px;height:22px}
+@media(max-width:600px){
+  .top{backdrop-filter:none;background:var(--bg);flex-wrap:nowrap;justify-content:space-between}
+  .logo span{display:inline;font-size:18px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+  .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:12px;line-height:1.1;text-align:center}
+  .tabs a svg{display:block}
+  .tabs a[aria-current=page]{background:none;color:var(--ink)}
+  .tabs a[aria-current=page] svg{color:var(--hot)}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){.logo span{display:none}.free{font-size:13px;padding:6px 10px}}
