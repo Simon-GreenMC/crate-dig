@@ -1,6 +1,6 @@
 # Crate Dig
 
-A trading card gacha game made from real songs. Open genre crates, flip song cards and hear a 30-second preview, collect every song on an album to unlock its album card, browse artist pages with every album's tracklist, sell duplicates, play Chart Clash against a rival, and name songs from a clip in Needle Drop.
+A trading card gacha game made from real songs. Open genre crates, flip song cards and hear a 30-second preview, collect every song on an album to unlock its album card, browse artist pages with every album's tracklist, sell or trade in duplicates, play Chart Clash against a rival, and name songs from a clip in Needle Drop.
 
 ## Play locally
 
@@ -57,6 +57,7 @@ If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm 
 | Album completion bonus | Paid once per album: Demo 50, Hit 80, Gold 120, Platinum 200, Diamond 400 |
 | Chart Clash | 5 rounds, each on a random stat. A win pays 60 coins and a draw 20 |
 | Daily goals | Three a day, the same for everyone on a date. Each pays 40 coins; all three add a free crate and extend the streak, and every 7th day in a row pays 250 coins |
+| Trade-ins | Trade 5 duplicates for a random song you don't have yet from the chosen set, or pick a missing song on an album page: 5 duplicates for Demo or Hit, 6 for Gold, 18 for Platinum, 60 for Diamond. Your lowest-value duplicates go first |
 | Needle Drop | 5 clips a round, 20 seconds each, four choices. A right answer pays 6 coins (Hits: Gold and better songs) or 12 (Deep cuts: any song), half as much again within 5 seconds, 2 more for a song you own, and 25 for five out of five. Needs previews, so it works on the hosted site |
 
 All of these are constants at the top of `public/game.js`.

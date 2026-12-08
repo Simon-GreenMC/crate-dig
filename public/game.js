@@ -513,6 +513,7 @@ function renderBinder(keepPage) {
   renderSellButton();
 }
 function renderSellButton() {
+  renderTradeButton();
   const d = dupes();
   const btn = $('#sell-dupes');
   btn.dataset.armed = '';
@@ -540,6 +541,60 @@ function sellDupes() {
   S.coins += value; save(); renderWallet(); renderBinder(true);
   toast(`Sold ${count} duplicates for ${fmt(value)} coins`);
   track('sell', null, count);
+}
+
+// ---------- trade-ins ----------
+// Spare copies (every copy past the first) can be traded for a song you don't have: a random
+// one from a set for TRADE_SET spares, or a chosen missing song on an album for its rarity's
+// price. The cheapest spares go first, and plain copies before foils.
+const TRADE_SET = 5, TRADE_SONG = [5, 5, 6, 18, 60];
+function spares() {
+  const out = [];
+  for (const id of distinct()) {
+    const o = S.owned[id], r = BY_ID[id].rarity;
+    const n = o.f > 0 ? o.n : o.n - 1, f = o.f > 0 ? o.f - 1 : 0;
+    for (let i = 0; i < n; i++) out.push({ id, foil: false, v: SELL[r] });
+    for (let i = 0; i < f; i++) out.push({ id, foil: true, v: SELL[r] * 3 });
+  }
+  return out.sort((a, b) => a.v - b.v);
+}
+function spendSpares(n) {
+  for (const x of spares().slice(0, n)) { const o = S.owned[x.id]; x.foil ? o.f-- : o.n--; }
+}
+function giveCard(card) {
+  const o = S.owned[card.id] || (S.owned[card.id] = { n: 0, f: 0, at: 0 });
+  o.n++; o.at = ++S.seq;
+  const a = ALBUM[card.album];
+  let bonus = 0;
+  if (a && !S.claimed[a.id] && complete(a)) { S.claimed[a.id] = 1; bonus = ALBUM_BONUS[a.rarity]; S.coins += bonus; }
+  save(); renderWallet();
+  track('new', card);
+  toast(bonus ? `${card.title} completes ${a.title}! +${bonus} coins` : `Traded for ${card.title}`);
+}
+function tradeForSet(key) {
+  const have = spares().length;
+  if (have < TRADE_SET) return toast(`You need ${TRADE_SET} duplicates to trade. You have ${have}.`);
+  const missing = POOL[key || 'all'].map(list => list.filter(c => !copies(owned(c.id))));
+  if (!missing.some(l => l.length)) return toast('You already have every song in this set.');
+  const card = pickFrom(missing, rollRarity(0), new Set());
+  spendSpares(TRADE_SET);
+  giveCard(card);
+  openDetail(card.id);
+}
+function tradeForSong(id) {
+  const c = BY_ID[id], cost = TRADE_SONG[c.rarity], have = spares().length;
+  if (copies(owned(id))) return;
+  if (have < cost) return toast(`That one costs ${cost} duplicates. You have ${have}.`);
+  spendSpares(cost);
+  giveCard(c);
+  openDetail(c.album);
+}
+function renderTradeButton() {
+  const btn = $('#trade'), n = spares().length, key = $('#f-set').value;
+  btn.hidden = B.view !== 'songs';
+  btn.textContent = `Trade ${TRADE_SET} duplicates for a new ${key ? SHORT[key] + ' ' : ''}song`;
+  btn.disabled = n < TRADE_SET;
+  btn.title = n < TRADE_SET ? `You have ${n} duplicate${n === 1 ? '' : 's'}` : 'Uses your lowest-value duplicates first';
 }
 
 // ---------- detail ----------
@@ -615,10 +670,13 @@ function openAlbum(id) {
     <button class="btn ghost" data-close>Close</button></div>`);
 }
 function tracklistHTML(songs) {
+  const spareCount = spares().length;
   return `<ol class="tracklist">${songs.map(c => {
     const o = owned(c.id), have = copies(o) > 0;
     const title = have ? `<button class="link" data-open="${esc(c.id)}">${esc(c.title)}</button>` : `<span class="dim">${esc(c.title)}</span>`;
-    const tag = have ? (copies(o) > 1 ? `×${copies(o)}` : 'Owned') + (o.f ? ' · foil' : '') : 'Missing';
+    const cost = TRADE_SONG[c.rarity];
+    const tag = have ? (copies(o) > 1 ? `×${copies(o)}` : 'Owned') + (o.f ? ' · foil' : '')
+      : `<button class="trade" data-trade="${esc(c.id)}" ${spareCount >= cost ? '' : 'disabled'} title="Trade ${cost} duplicates for this song${spareCount >= cost ? '' : `. You have ${spareCount}.`}">Trade ${cost}</button>`;
     return `<li class="${have ? 'have' : 'miss'}"><span class="no">${c.track || ''}</span>${title}<span class="len">${mmss(c.duration)}</span><span class="own">${tag}</span><span class="rar r${c.rarity}">${RAR[c.rarity]}</span></li>`;
   }).join('')}</ol>`;
 }
@@ -944,6 +1002,7 @@ document.addEventListener('click', e => {
   const set = t.closest('[data-set]'); if (set) { $('#f-set').value = set.dataset.set; return renderBinder(); }
   const pg = t.closest('[data-page]'); if (pg) { B.page += +pg.dataset.page; renderBinder(true); return $('#view-binder').scrollIntoView({ behavior: 'smooth' }); }
   const play = t.closest('[data-play]'); if (play) return playCard(+play.dataset.play);
+  const trade = t.closest('[data-trade]'); if (trade) { if (detailId?.startsWith('artist:')) detailBack = detailId; return tradeForSong(trade.dataset.trade); }
   if (t.closest('[data-close]')) { const ov = t.closest('.overlay'); if (ov?.id === 'detail') return closeDetail(); if (ov) ov.hidden = true; return; }
   const view = t.closest('[data-view]'); if (view) return setView(view.dataset.view);
   const open = t.closest('[data-open]');
@@ -965,6 +1024,7 @@ document.addEventListener('keydown', e => {
 });
 ['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
 $('#sell-dupes').addEventListener('click', sellDupes);
+$('#trade').addEventListener('click', () => { tradeForSet($('#f-set').value); renderBinder(true); });
 $('#open-save').addEventListener('click', openSave);
 $('#copy-save').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#save-code').value); $('#save-msg').textContent = 'Copied.'; }
