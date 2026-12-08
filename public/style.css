@@ -449,3 +449,17 @@ h2{font-family:var(--f);font-weight:800;font-size:20px;letter-spacing:-.01em;lin
 .odds-row b{font-size:17px}.streak b{font-size:18px}
 .detail h2,.drop-end h2,.unlocks h2{font-family:var(--d);font-weight:400;letter-spacing:0}
 .detail h2{font-size:clamp(24px,3vw,32px)}.drop-end h2{font-size:28px}.unlocks h2{font-size:26px}
+
+/* calmer colour: set colours become small accents, rarity colours stay loud on the cards */
+.set .bar i{background:var(--ink);opacity:.7}
+.set[aria-pressed=true]{border-color:var(--ink)}
+.set b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.artist-tile:hover,.artist-tile:focus-visible{border-color:var(--line)}
+.coll-tile{border-top:0;box-shadow:inset 3px 0 0 var(--c)}
+.coll-open .bar i{background:var(--ink);opacity:.75}
+.coll-open:hover b,.coll-open:focus-visible b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+/* In grids, Diamond frames and foils hold still until you point at them. */
+.grid .card.r4 .frame,.colls .card.r4 .frame{animation:none}
+.grid .card.r4:hover .frame{animation:prism 6s linear infinite}
+.grid .card.foil .shine{animation:none}
+.grid .card.foil:hover .shine{animation:foil 5s ease-in-out infinite alternate}
