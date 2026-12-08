@@ -478,3 +478,15 @@ h2{font-family:var(--f);font-weight:800;font-size:20px;letter-spacing:-.01em;lin
 .to-top svg{width:20px;height:20px}
 .to-top:hover{border-color:var(--hot)}
 @media(max-width:600px){.to-top{right:12px;bottom:calc(80px + env(safe-area-inset-bottom))}}
+
+/* The album being chased, above the crates. */
+.chase{padding-bottom:0}
+.chase-card{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:16px;padding:14px}
+.chase-card .cover{border:0;padding:0;background:none;cursor:pointer;border-radius:10px;overflow:hidden;aspect-ratio:1}
+.chase-card .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.chase-card h2{margin:2px 0 4px;font-size:20px}
+.chase-card .sub{margin:0 0 8px;color:var(--mute)}
+.chase-card .bar{margin-bottom:10px}
+.chase-card .row{margin:0;flex-wrap:wrap}
+.chase-card .eyebrow{margin:0;color:var(--c);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+@media (max-width:560px){.chase-card{grid-template-columns:72px 1fr;gap:12px}.chase-card h2{font-size:17px}}

@@ -1,0 +1,452 @@
+{
+ "source": "Christmas and holiday albums and singles picked for the game, each credited to its own artist and in the Holiday set; songs are holiday songs that stay on their own albums in their own sets and are in Holiday too.",
+ "albums": [
+  {
+   "artist": "Mariah Carey",
+   "title": "Merry Christmas",
+   "year": 1994,
+   "set": "holiday",
+   "deezer": 6155526
+  },
+  {
+   "artist": "Mariah Carey",
+   "title": "Merry Christmas II You",
+   "year": 2010,
+   "set": "holiday",
+   "deezer": 284719242
+  },
+  {
+   "artist": "Michael Bublé",
+   "title": "Christmas",
+   "year": 2011,
+   "set": "holiday",
+   "deezer": 1299662
+  },
+  {
+   "artist": "Nat King Cole",
+   "title": "The Christmas Song",
+   "year": 1962,
+   "set": "holiday",
+   "deezer": 393644
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "Merry Christmas",
+   "year": 1945,
+   "set": "holiday",
+   "deezer": 70491432
+  },
+  {
+   "artist": "Bing Crosby",
+   "title": "Holiday Inn",
+   "year": 1942,
+   "set": "holiday",
+   "deezer": 534020942
+  },
+  {
+   "artist": "Elvis Presley",
+   "title": "Elvis' Christmas Album",
+   "year": 1957,
+   "set": "holiday",
+   "deezer": 6768975
+  },
+  {
+   "artist": "Various Artists",
+   "title": "A Christmas Gift for You from Phil Spector",
+   "year": 1963,
+   "set": "holiday",
+   "deezer": 1199982
+  },
+  {
+   "artist": "Vince Guaraldi Trio",
+   "title": "A Charlie Brown Christmas",
+   "year": 1965,
+   "set": "holiday",
+   "deezer": 369514837
+  },
+  {
+   "artist": "Frank Sinatra",
+   "title": "A Jolly Christmas from Frank Sinatra",
+   "year": 1957,
+   "set": "holiday",
+   "deezer": 328728
+  },
+  {
+   "artist": "Dean Martin",
+   "title": "A Winter Romance",
+   "year": 1959,
+   "set": "holiday",
+   "deezer": 400374
+  },
+  {
+   "artist": "Andy Williams",
+   "title": "The Andy Williams Christmas Album",
+   "year": 1963,
+   "set": "holiday",
+   "deezer": 75249
+  },
+  {
+   "artist": "Brenda Lee",
+   "title": "Merry Christmas from Brenda Lee",
+   "year": 1964,
+   "set": "holiday",
+   "deezer": 79885802
+  },
+  {
+   "artist": "Carpenters",
+   "title": "Christmas Portrait",
+   "year": 1978,
+   "set": "holiday",
+   "deezer": 72054162
+  },
+  {
+   "artist": "Jackson 5",
+   "title": "Christmas Album",
+   "year": 1970,
+   "set": "holiday",
+   "deezer": 8749637
+  },
+  {
+   "artist": "Pentatonix",
+   "title": "That's Christmas to Me",
+   "year": 2014,
+   "set": "holiday",
+   "deezer": 11539648
+  },
+  {
+   "artist": "Kelly Clarkson",
+   "title": "Wrapped in Red",
+   "year": 2013,
+   "set": "holiday",
+   "deezer": 7053430
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "Christmas & Chill",
+   "year": 2015,
+   "set": "holiday",
+   "deezer": 520038702
+  },
+  {
+   "artist": "Justin Bieber",
+   "title": "Under the Mistletoe",
+   "year": 2011,
+   "set": "holiday",
+   "deezer": 1316064
+  },
+  {
+   "artist": "John Legend",
+   "title": "A Legendary Christmas",
+   "year": 2018,
+   "set": "holiday",
+   "deezer": 182633832
+  },
+  {
+   "artist": "Gwen Stefani",
+   "title": "You Make It Feel Like Christmas",
+   "year": 2017,
+   "set": "holiday",
+   "deezer": 49097472
+  },
+  {
+   "artist": "Sia",
+   "title": "Everyday Is Christmas",
+   "year": 2017,
+   "set": "holiday",
+   "deezer": 77006962
+  },
+  {
+   "artist": "Trans-Siberian Orchestra",
+   "title": "Christmas Eve and Other Stories",
+   "year": 1996,
+   "set": "holiday",
+   "deezer": 1345229
+  },
+  {
+   "artist": "Josh Groban",
+   "title": "Noël",
+   "year": 2007,
+   "set": "holiday",
+   "deezer": 338941
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Ella Wishes You a Swinging Christmas",
+   "year": 1960,
+   "set": "holiday",
+   "deezer": 285292622
+  },
+  {
+   "artist": "Boney M.",
+   "title": "Christmas with Boney M.",
+   "year": 1981,
+   "set": "holiday",
+   "deezer": 71527
+  },
+  {
+   "artist": "Kacey Musgraves",
+   "title": "A Very Kacey Christmas",
+   "year": 2016,
+   "set": "holiday",
+   "deezer": 14400812
+  },
+  {
+   "artist": "She & Him",
+   "title": "A Very She & Him Christmas",
+   "year": 2011,
+   "set": "holiday",
+   "deezer": 819522481
+  },
+  {
+   "artist": "Johnny Mathis",
+   "title": "Merry Christmas",
+   "year": 1958,
+   "set": "holiday",
+   "deezer": 1399849
+  },
+  {
+   "artist": "Burl Ives",
+   "title": "Have a Holly Jolly Christmas",
+   "year": 1965,
+   "set": "holiday",
+   "deezer": 78441892
+  },
+  {
+   "artist": "Perry Como",
+   "title": "Season's Greetings",
+   "year": 1959,
+   "set": "holiday",
+   "deezer": 1420277
+  },
+  {
+   "artist": "Tony Bennett",
+   "title": "Snowfall",
+   "year": 1968,
+   "set": "holiday",
+   "deezer": 250697452
+  },
+  {
+   "artist": "The Temptations",
+   "title": "Give Love at Christmas",
+   "year": 1980,
+   "set": "holiday",
+   "deezer": 70210072
+  },
+  {
+   "artist": "Stevie Wonder",
+   "title": "Someday at Christmas",
+   "year": 1967,
+   "set": "holiday",
+   "deezer": 671511681
+  },
+  {
+   "artist": "Whitney Houston",
+   "title": "One Wish: The Holiday Album",
+   "year": 2003,
+   "set": "holiday",
+   "deezer": 1208832
+  },
+  {
+   "artist": "Céline Dion",
+   "title": "These Are Special Times",
+   "year": 1998,
+   "set": "holiday",
+   "deezer": 183122142
+  },
+  {
+   "artist": "Bob Dylan",
+   "title": "Christmas in the Heart",
+   "year": 2009,
+   "set": "holiday",
+   "deezer": 397572
+  },
+  {
+   "artist": "Dolly Parton",
+   "title": "A Holly Dolly Christmas",
+   "year": 2020,
+   "set": "holiday",
+   "deezer": 359941487
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "The Taylor Swift Holiday Collection",
+   "year": 2007,
+   "set": "holiday",
+   "deezer": 76330742
+  },
+  {
+   "artist": "Lady A",
+   "title": "On This Winter's Night",
+   "year": 2012,
+   "set": "holiday",
+   "deezer": 181419582
+  },
+  {
+   "artist": "Norah Jones",
+   "title": "I Dream of Christmas",
+   "year": 2021,
+   "set": "holiday",
+   "deezer": 361382277
+  },
+  {
+   "artist": "Kylie Minogue",
+   "title": "Kylie Christmas",
+   "year": 2015,
+   "set": "holiday",
+   "deezer": 11554014
+  },
+  {
+   "artist": "Chicago",
+   "title": "Chicago XXV: The Christmas Album",
+   "year": 1998,
+   "set": "holiday",
+   "deezer": 364879
+  },
+  {
+   "artist": "Darlene Love",
+   "title": "Christmas (Baby, Please Come Home)",
+   "year": 1963,
+   "set": "holiday",
+   "deezer": 187925332
+  },
+  {
+   "artist": "José Feliciano",
+   "title": "Feliz Navidad",
+   "year": 1970,
+   "set": "holiday",
+   "deezer": 110010
+  },
+  {
+   "artist": "Sabrina Carpenter",
+   "title": "fruitcake",
+   "year": 2023,
+   "set": "holiday",
+   "deezer": 508243171
+  },
+  {
+   "artist": "Luther Vandross",
+   "title": "This Is Christmas",
+   "year": 1995,
+   "set": "holiday",
+   "deezer": 71922
+  },
+  {
+   "artist": "Cher",
+   "title": "Christmas",
+   "year": 2023,
+   "set": "holiday",
+   "deezer": 488504295
+  },
+  {
+   "artist": "Wham!",
+   "title": "Last Christmas",
+   "year": 1984,
+   "set": "holiday",
+   "deezer": 113443
+  },
+  {
+   "artist": "Band Aid",
+   "title": "Do They Know It's Christmas?",
+   "year": 1984,
+   "set": "holiday",
+   "deezer": 671808871,
+   "onlyTrack": 3097656461
+  },
+  {
+   "artist": "Taylor Swift",
+   "title": "Christmas Tree Farm",
+   "year": 2019,
+   "set": "holiday",
+   "deezer": 121794132
+  },
+  {
+   "artist": "Ariana Grande",
+   "title": "Santa Tell Me",
+   "year": 2014,
+   "set": "holiday",
+   "deezer": 9199377
+  },
+  {
+   "artist": "Wizzard",
+   "title": "I Wish It Could Be Christmas Everyday",
+   "year": 1973,
+   "set": "holiday",
+   "deezer": 304194
+  },
+  {
+   "artist": "Shakin' Stevens",
+   "title": "Merry Christmas Everyone",
+   "year": 1985,
+   "set": "holiday",
+   "deezer": 184338402
+  },
+  {
+   "artist": "Slade",
+   "title": "Merry Xmas Everybody",
+   "year": 1973,
+   "set": "holiday",
+   "deezer": 1007929881
+  },
+  {
+   "artist": "The Waitresses",
+   "title": "Christmas Wrapping",
+   "year": 1981,
+   "set": "holiday",
+   "deezer": 14492462
+  },
+  {
+   "artist": "Bobby Helms",
+   "title": "Jingle Bell Rock",
+   "year": 1957,
+   "set": "holiday",
+   "deezer": 59266342
+  },
+  {
+   "artist": "Elton John",
+   "title": "Step Into Christmas",
+   "year": 1973,
+   "set": "holiday",
+   "deezer": 80757662
+  },
+  {
+   "artist": "The Beach Boys",
+   "title": "The Beach Boys' Christmas Album",
+   "year": 1964,
+   "set": "holiday",
+   "deezer": 1262094
+  },
+  {
+   "artist": "Destiny's Child",
+   "title": "8 Days of Christmas",
+   "year": 2001,
+   "set": "holiday",
+   "deezer": 1398930
+  }
+ ],
+ "songs": [
+  {
+   "artist": "The Pogues",
+   "title": "Fairytale of New York",
+   "album": 81577,
+   "year": 1988
+  },
+  {
+   "artist": "Chris Rea",
+   "title": "Driving Home for Christmas",
+   "album": 50906422,
+   "year": 1988
+  },
+  {
+   "artist": "Run-DMC",
+   "title": "Christmas in Hollis"
+  },
+  {
+   "artist": "Joni Mitchell",
+   "title": "River"
+  },
+  {
+   "artist": "Pretenders",
+   "title": "2000 Miles"
+  }
+ ]
+}

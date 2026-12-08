@@ -331,11 +331,27 @@ function renderGoals() {
 // ---------- dig ----------
 function renderDig() {
   renderGoals();
+  renderChase();
   $('#tally').innerHTML = [['Songs', `${fmt(distinct().length)}<small>of ${fmt(CARDS.length)}</small>`], ['Albums complete', `${fmt(albumsDone().length)}<small>of ${fmt(ALBUMS.length)}</small>`], ['Crates opened', fmt(S.opened)]]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   renderCrates();
   const total = WEIGHTS.reduce((a, b) => a + b);
   $('#odds').innerHTML = RAR.map((r, i) => `<div style="--rc:var(--r${i})"><b>${r}</b><span>${(WEIGHTS[i] / total * 100).toFixed(1)}% a card · sells for ${SELL[i]}</span></div>`).join('');
+}
+// The album you're chasing, pinned above the crates with a way into its crate. It lets go once
+// the album is complete.
+function renderChase() {
+  const a = ALBUM[S.chase], el = $('#chase');
+  if (S.chase && (!a || complete(a))) { S.chase = null; save(); }
+  el.hidden = !S.chase;
+  if (!S.chase) { el.innerHTML = ''; return; }
+  const p = progress(a), left = p.total - p.have;
+  el.innerHTML = `<div class="chase-card" style="--c:${esc(SETS[a.set].color)}">
+    <button class="cover" data-open="${esc(a.id)}" aria-label="Open ${esc(a.title)}">${coverImg(a.cover, ' decoding="async"')}</button>
+    <div class="chase-body"><p class="eyebrow">Chasing</p><h2><button class="link" data-open="${esc(a.id)}">${esc(a.title)}</button></h2>
+      <p class="sub">${esc(a.artist)} · ${p.have} of ${p.total} songs · ${left} to go · pays ${ALBUM_BONUS[a.rarity]} coins</p>
+      <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div>
+      <div class="row"><button class="btn small" data-crate="${esc(a.set)}">Dig the ${esc(SETS[a.set].name)} crate</button><button class="btn ghost small" data-chase="${esc(a.id)}">Stop chasing</button></div></div></div>`;
 }
 function renderCrates() {
   const price = S.free > 0 ? 'Free' : `${PACK_PRICE} coins`;
@@ -994,6 +1010,7 @@ function openAlbum(id) {
       honours(a),
     ])}
     <div class="row">${a.link ? `<a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
+    ${done ? '' : `<button class="btn ghost" data-chase="${esc(a.id)}" aria-pressed="${S.chase === a.id}">${S.chase === a.id ? 'Stop chasing' : 'Chase this album'}</button>`}
     <button class="btn ghost" data-close>Close</button></div>`);
 }
 function tracklistHTML(songs) {
@@ -1391,6 +1408,14 @@ document.addEventListener('click', e => {
     return $('#sound').focus();
   }
   const crate = t.closest('[data-crate]'); if (crate) return openCrate(crate.dataset.crate);
+  const chase = t.closest('[data-chase]');
+  if (chase) {
+    const id = chase.dataset.chase;
+    S.chase = S.chase === id ? null : id; save();
+    toast(S.chase ? `Chasing ${ALBUM[id].title}. It's pinned on the Dig page.` : 'Stopped chasing.');
+    if (detailId === id) openAlbum(id);
+    return renderChase();
+  }
   const ctab = t.closest('[data-crates]'); if (ctab) { S.crateTab = ctab.dataset.crates; save(); return renderCrates(); }
   const dset = t.closest('[data-drop-set]'); if (dset) { dropPick.key = dset.dataset.dropSet; return renderDrop(); }
   const dmode = t.closest('[data-drop-mode]'); if (dmode) { dropPick.mode = dmode.dataset.dropMode; return renderDrop(); }

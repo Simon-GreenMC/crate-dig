@@ -37,6 +37,8 @@ export const SETS = [
   // Soundtracks from the lists: each is also in the set its music belongs to (best-selling.json).
   // Anime soundtracks and theme songs from the lists (anime.json), whatever their style.
   { key: 'anime', name: 'Anime', color: '#00b4d8', artists: [] },
+  // Christmas and holiday albums, singles and songs from the lists (holiday.json).
+  { key: 'holiday', name: 'Holiday', color: '#e63946', artists: [] },
   { key: 'soundtrack', name: 'Soundtracks', color: '#a3e635', artists: [] },
 ];
 
@@ -232,6 +234,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // A soundtrack from the lists is credited to Soundtrack, keeps every track with its performer,
     // and goes in the Soundtracks set as well as its own.
     const ost = !!a.listed?.soundtrack;
+    // A holiday album from the lists keeps its artist and goes in the Holiday set.
+    const pinned = ost || !!a.listed?.holiday;
     const own = a.listed && (various || ost || a.record_type === 'compile' || COMPILATION.test(a.title)
       || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
     // A live album keeps its live recordings, and its songs say Live in their titles later on.
@@ -263,8 +267,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // A song kept from a compilation becomes its own single.
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
-      id: 'a' + a.id, kind: 'album', title: ost ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
-      set: ost && a.listed.set || set.key, ...(ost && !['soundtrack', 'anime'].includes(a.listed.set) ? { also: ['soundtrack'] } : {}),
+      id: 'a' + a.id, kind: 'album', title: pinned ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
+      set: pinned && a.listed.set || set.key, ...(ost && !['soundtrack', 'anime'].includes(a.listed.set) ? { also: ['soundtrack'] } : {}),
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
@@ -614,16 +618,18 @@ async function resolveLists() {
     const r = byArtist.get(aid);
     const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
     if (entry.soundtrack) r.soundtrack = true;
+    if (entry.holiday) r.holiday = true;
     if (same) {
       same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0);
       if (entry.rs) same[1].rs = Math.min(same[1].rs || 999, entry.rs);
       if (entry.sold) same[1].sold = Math.max(same[1].sold || 0, entry.sold);
       if (entry.aoty) same[1].aoty = entry.aoty;
       if (entry.soundtrack) Object.assign(same[1], { soundtrack: true, set: entry.set, title: entry.title });
+      if (entry.holiday) Object.assign(same[1], { holiday: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
+      soundtrack: entry.soundtrack, holiday: entry.holiday, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -652,11 +658,19 @@ async function resolveLists() {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e);
     if (a) add(a, { ...e, soundtrack: true }); else missing.push(`soundtrack: ${e.artist} – ${e.title}`);
   }
-  // The albums some anime theme songs are on, in their own genre sets (Fragile has JoJo's Roundabout).
-  for (const e of JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).songs || []) {
+  // Christmas and holiday albums and singles: each keeps its artist and goes in the Holiday set.
+  const holiday = JSON.parse(await readFile(path.join(LISTS, 'holiday.json'), 'utf8'));
+  console.log('Finding the holiday albums…');
+  for (const e of holiday.albums) {
+    const a = await api(`/album/${e.deezer}`);
+    if (a?.id) add(a, { ...e, holiday: true }); else missing.push(`holiday: ${e.artist} – ${e.title}`);
+  }
+  // The albums some tagged songs are on, in their own genre sets (Fragile has JoJo's Roundabout,
+  // If I Should Fall from Grace with God has Fairytale of New York).
+  for (const e of [...JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).songs || [], ...holiday.songs || []]) {
     if (!e.album) continue;
     const a = await api(`/album/${e.album}`);
-    if (a?.id) add(a, { artist: e.artist, title: cleanTitle(a.title), year: e.year }); else missing.push(`anime theme album: ${e.artist} – ${e.title}`);
+    if (a?.id) add(a, { artist: e.artist, title: cleanTitle(a.title), year: e.year }); else missing.push(`tagged song's album: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e0 of songsList) {
@@ -747,7 +761,7 @@ async function main() {
     if (!info0.built) genre = (await api(`/album/${firstId}`)).genre_id;
     else if (!String(id).startsWith('mb:')) genre = ((await api(`/artist/${id}/albums?limit=5`)).data || [])[0]?.genre_id;
     const set = SETS.find(x => x.key === (artistSets[r.dzName] || GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
-    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack ? 0 : Math.max(0, 3 - r.albums.size) });
+    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack || r.holiday ? 0 : Math.max(0, 3 - r.albums.size) });
   }
   // Albums whose set differs from the rest of their artist's (Various Artists covers 8 Mile and
   // The Indestructible Beat of Soweto).
@@ -999,15 +1013,19 @@ async function main() {
   console.log(`  ${original} original covers from the Cover Art Archive, ${outAlbums.length - original} from Deezer`);
   for (const f of await readdir(path.join(OUT, 'covers'))) if (!keep.has(f)) await unlink(path.join(OUT, 'covers', f));
 
-  // Anime theme songs stay on their own albums in their own sets, and are in the Anime set too.
-  const themes = JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).songs || [];
-  for (const e of themes) {
-    const hits = outSongs.filter(c => artistLike(e.artist, c.artist || byId.get(c.album).artist) && songMatch(c, e.title));
-    if (!hits.length) console.log(`  Anime theme not found: ${e.artist} – ${e.title}`);
-    for (const c of hits) {
-      const also = c.also || byId.get(c.album).also || [];
-      if (c.set !== 'anime' && !also.includes('anime')) c.also = [...also, 'anime'];
-      c.anime = e.anime;
+  // Other Christmas albums stay in their own sets and are in Holiday too.
+  for (const a of outAlbums) if (a.set !== 'holiday' && /\b(christmas|xmas|navidad)\b/i.test(a.title) && !(a.also || []).includes('holiday')) a.also = [...a.also || [], 'holiday'];
+  // Tagged songs (anime themes, holiday songs) stay on their own albums in their own sets, and
+  // are in the Anime or Holiday set too. An anime theme's page names its show.
+  for (const [file, key] of [['anime.json', 'anime'], ['holiday.json', 'holiday']]) {
+    for (const e of JSON.parse(await readFile(path.join(LISTS, file), 'utf8')).songs || []) {
+      const hits = outSongs.filter(c => artistLike(e.artist, c.artist || byId.get(c.album).artist) && songMatch(c, e.title));
+      if (!hits.length) console.log(`  Tagged song not found (${key}): ${e.artist} – ${e.title}`);
+      for (const c of hits) {
+        const also = c.also || byId.get(c.album).also || [];
+        if (c.set !== key && !also.includes(key)) c.also = [...also, key];
+        if (e.anime) c.anime = e.anime;
+      }
     }
   }
   const data = {
