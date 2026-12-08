@@ -226,6 +226,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       const sid = t.mbOnly || mute ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
       if ((t.readable === false && !mute) || (extra(t) && !isListed && !liveOk(t)) || seen.has(sid)) return;
       if (mute && chosen.some(c => keyOf(c) === key)) return;
+      // Another version of a song the same artist already has here (a 12" mix on Dirty Dancing).
+      if (ost && chosen.some(c => keyOf(c) === key && c.artist?.id === t.artist?.id)) return;
       // A title an earlier album already has waits in reserve: if this album's original tracklist
       // has it and the earlier album turns out to have had it only as a bonus track, it comes back.
       if (!own && !isListed && songTitles.has(key)) { spare.push(Object.assign(t, { position: i + 1, sid })); return; }
@@ -587,7 +589,11 @@ async function resolveLists() {
     const r = byArtist.get(aid);
     const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
     if (entry.soundtrack) r.soundtrack = true;
-    if (same) { same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0); return { r, id: same[0] }; }
+    if (same) {
+      same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0);
+      if (entry.soundtrack) Object.assign(same[1], { soundtrack: true, set: entry.set, title: entry.title });
+      return { r, id: same[0] };
+    }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
       soundtrack: entry.soundtrack, set: entry.set });
     return { r, id: dz.id };
@@ -807,6 +813,12 @@ async function main() {
   }
   console.log(`  matched ${matched} of ${albums.length} albums; ${ordered} use the original tracklist, ${retitled} song titles updated, ${dropped.size} bonus or alternate tracks left out, ${refilled} gaps filled`);
   if (dropped.size) songs.splice(0, songs.length, ...songs.filter(s => !dropped.has(s.id)));
+  // Albums without the original tracklist are numbered in Deezer's order, without the gaps that
+  // tracks left out leave (Titanic lists each piece twice).
+  for (const a of albums) if (!a.report?.ordered) {
+    a.songs.map(id => songById.get(id)).filter(Boolean).sort((x, y) => x.track - y.track).forEach((s, i) => { s.track = i + 1; });
+    a.tracks = a.songs.length;
+  }
   // Years set by hand where neither Deezer nor MusicBrainz has the first release (Past Masters).
   const { years = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
   for (const [id, y] of Object.entries(years)) if (byId.has('a' + id)) byId.get('a' + id).year = y;
