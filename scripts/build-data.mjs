@@ -173,7 +173,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : a.artist?.name || artist.name, year: info.year }); }
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
     }
-    kept.push(a); playable(a).slice(0, 8).map(keyOf).forEach(k => keptTitles.add(k));
+    // An album built from MusicBrainz copies tracks from the artist's Deezer albums, so it does not
+    // stand in for them (Meet the Beatles! repeats most of With the Beatles).
+    kept.push(a); if (!a.mbBuilt) playable(a).slice(0, 8).map(keyOf).forEach(k => keptTitles.add(k));
   }
   let picked = 0;
   for (let from = 0; from < Math.min(candidateIds.length, 48) && picked < fill; from += 12) {
