@@ -3,7 +3,7 @@ claude.ai artifact, 512 files). Album covers go into sprite sheets and cards.jso
 `atlas` map that game.js reads. GitHub Pages keeps using public/ with one file per cover.
 Run after the data build: python3 scripts/build-artifact.py
 """
-import json, os, shutil
+import json, os, re, shutil
 from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +15,10 @@ os.makedirs(os.path.join(OUT, 'covers'))
 os.makedirs(os.path.join(OUT, 'data'))
 for f in ('index.html', 'style.css', 'game.js'):
     shutil.copy(os.path.join(SRC, f), OUT)
+# The artifact can't be installed, so it leaves out the home screen manifest and icons.
+html = open(os.path.join(OUT, 'index.html'), encoding='utf-8').read()
+html = re.sub(r'<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>\n', '', html)
+open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 data = json.load(open(os.path.join(SRC, 'data', 'cards.json')))
 md5s = sorted(({c['cover'] for c in data['albums']} | {c['cover'] for c in data['cards'] if 'cover' in c}) - {None})

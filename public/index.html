@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crate Dig</title>
+<meta name="theme-color" content="#170c20">
+<meta name="description" content="A trading card game made from real songs. Open crates, collect songs and complete albums.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Crate Dig">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -36,7 +45,7 @@
         <h1>Dig a crate, pull a classic</h1>
         <p>Each crate holds five song cards. How rare a song is depends on how much people stream it on Deezer, so the biggest hits are the hardest to find. Collect every song from an album to complete it and unlock its album card.</p>
       </div>
-      <dl class="tally" id="tally"></dl>
+      <div class="tally-wrap"><dl class="tally" id="tally"></dl><button class="btn ghost small" id="open-stats">All your stats</button></div>
     </div>
     <div class="band goals" id="goals"></div>
     <div class="band crates" id="crates"></div>
@@ -112,6 +121,9 @@
     </div>
     <p class="fine" id="save-msg" aria-live="polite"></p>
   </div>
+</div>
+<div class="overlay" id="stats" hidden aria-modal="true" role="dialog" aria-label="Your stats">
+  <div class="sheet stats-sheet" id="stats-body"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -1,0 +1,16 @@
+{
+  "name": "Crate Dig",
+  "short_name": "Crate Dig",
+  "description": "A trading card game made from real songs. Open crates, collect songs and complete albums.",
+  "start_url": "./#dig",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#170c20",
+  "theme_color": "#170c20",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

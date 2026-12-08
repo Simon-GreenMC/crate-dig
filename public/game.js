@@ -4,9 +4,13 @@ const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', soundtrack: 'OST' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', soundtrack: 'OST' };
 // A card is in its own set and any it is also in (a soundtrack is in Soundtracks and its genre).
-const inSet = (c, key) => !key || key === 'all' || c.set === key || (c.also || []).includes(key);
+// A key is a genre set, or a decade (dec1960 for the 1960s, dec0 for everything before 1960).
+const inDecade = (c, from) => !!c.year && (from ? c.year >= from && c.year < from + 10 : c.year < 1960);
+const inSet = (c, key) => !key || key === 'all' || (key.startsWith('dec') ? inDecade(c, +key.slice(3)) : c.set === key || (c.also || []).includes(key));
+const DECADES = [['dec0', 'Before 1960', '#c9a66b'], ['dec1960', '1960s', '#ff8c42'], ['dec1970', '1970s', '#e9c46a'], ['dec1980', '1980s', '#ff4ecd'],
+  ['dec1990', '1990s', '#4cc9f0'], ['dec2000', '2000s', '#9b5de5'], ['dec2010', '2010s', '#00e0b8'], ['dec2020', '2020s', '#ff6b6b']].map(([key, name, color]) => ({ key, name, color }));
 const STATS = { hype: 'Hype', length: 'Length', legacy: 'Legacy' };
 const KEY = 'crate-dig-save-v1';
 const PAGE = 48;
@@ -101,7 +105,7 @@ function sleeveHTML(key) {
   const name = mixed ? 'Mixed crate' : `${SETS[key].name} crate`;
   const covers = mixed
     ? SET_LIST.slice(0, 4).map(s => topAlbums(s.key)[0])
-    : topAlbums(key).slice(0, 4);
+    : topAlbums(key).filter(function (a) { return !this.has(a.artist) && this.add(a.artist); }, new Set()).slice(0, 4);
   return `<div class="sleeve" style="--c:${mixed ? 'var(--hot)' : esc(SETS[key].color)}"><div class="crimp"></div>
     <div class="mosaic">${covers.filter(Boolean).map(c => coverImg(c.cover)).join('')}</div>
     <div class="name">${esc(name)}</div></div>`;
@@ -226,6 +230,7 @@ function track(on, x, n = 1) {
   }
   if (moved && d.goals.every(g => g.paid) && d.lastDone !== d.day) {
     d.streak = d.lastDone === yesterday() ? d.streak + 1 : 1;
+    (S.stats ||= {}).bestStreak = Math.max(S.stats.bestStreak || 0, d.streak);
     d.lastDone = d.day;
     S.free++;
     const bonus = d.streak % STREAK_EVERY === 0;
@@ -264,7 +269,8 @@ function renderCrates() {
     return `<button class="crate${key === 'all' ? ' mixed' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}
       <div class="price"><span>${price}</span><span>${got}/${pool.length} found</span></div></button>`;
   };
-  $('#crates').innerHTML = crate('all') + SET_LIST.map(s => crate(s.key)).join('');
+  $('#crates').innerHTML = crate('all') + SET_LIST.map(s => crate(s.key)).join('')
+    + `<h2 class="crate-head">Dig by decade</h2>` + DECADES.map(d => crate(d.key)).join('');
 }
 
 function rollRarity(min) {
@@ -315,6 +321,9 @@ function openCrate(key) {
     if (last) last.completes = a;
   }
   S.opened++;
+  const st = S.stats ||= {};
+  st.pulls ||= [0, 0, 0, 0, 0];
+  for (const p of pulls) { st.pulls[p.card.rarity]++; if (p.foil) st.foils = (st.foils || 0) + 1; }
   save(); renderWallet();
   // Goals count each card when it's flipped, and the crate once every card is showing.
   showPack(key, pulls);
@@ -330,11 +339,18 @@ function showPack(key, pulls) {
   const pack = ov.querySelector('.bigpack');
   pack.focus();
   pack.addEventListener('click', () => {
-    if (pack.classList.contains('torn')) return;
-    pack.classList.add('torn');
+    if (pack.classList.contains('charge')) return;
+    // The crate shakes and glows in the colour of the rarest card inside, with light rays behind it
+    // for a Platinum or Diamond, before it tears open.
+    const best = Math.max(...pulls.map(p => p.card.rarity)), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stage = ov.querySelector('.pack-stage');
+    stage.style.setProperty('--glow', `var(--r${best})`);
+    pack.classList.add('charge');
+    if (best >= 3) stage.classList.add('rays');
+    if (best === 4) hint.textContent = 'Something special in this one…';
     // Look up the clips now so each one can start the moment its card flips.
     if (!S.muted) pulls.forEach(p => clipFor(p.card).catch(() => {}));
-    setTimeout(deal, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850);
+    setTimeout(() => { pack.classList.add('torn'); setTimeout(deal, calm ? 0 : 850); }, calm ? 0 : best >= 3 ? 900 : 450);
   });
   function deal() {
     hint.textContent = 'Tap each card to flip it';
@@ -354,6 +370,10 @@ function showPack(key, pulls) {
     b.classList.add('open');
     if (!S.muted && previewTrack(p.card)) playPreview(p.card);
     b.setAttribute('aria-label', `${p.card.title} by ${p.card.artist}, ${RAR[p.card.rarity]}${p.foil ? ' foil' : ''}`);
+    if (p.card.rarity >= 3) {
+      if (p.card.rarity === 4) { b.classList.add('big'); banner(p.foil ? 'Diamond foil!' : 'Diamond!'); }
+      burst(b, p.card.rarity === 4 ? 22 : 12, p.card.rarity === 4);
+    }
     if (p.card.rarity === 4 || (p.foil && p.card.rarity >= 2)) {
       const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 950);
     }
@@ -380,6 +400,21 @@ function showPack(key, pulls) {
     $('#done').addEventListener('click', closePack);
     $('#again').focus();
   }
+}
+// Sparks that fly out from a card, rainbow for a Diamond.
+function burst(el, n, rainbow) {
+  const r = el.getBoundingClientRect(), box = document.createElement('div');
+  box.className = 'burst';
+  box.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+  box.innerHTML = Array.from({ length: n }, (_, i) => `<i style="--a:${(i / n * 360 + Math.random() * 12).toFixed(0)}deg;--d:${(r.width * (0.7 + Math.random() * 0.6)).toFixed(0)}px;--c:${rainbow ? `hsl(${(i / n * 360).toFixed(0)} 95% 70%)` : 'var(--r3)'}"></i>`).join('');
+  document.body.append(box);
+  setTimeout(() => box.remove(), 1100);
+}
+function banner(text) {
+  const b = document.createElement('div');
+  b.className = 'banner'; b.textContent = text; b.setAttribute('aria-hidden', 'true');
+  document.body.append(b);
+  setTimeout(() => b.remove(), 1700);
 }
 function closePack() { stopPreview(); $('#pack').hidden = true; $('#pack').innerHTML = ''; route(); }
 
@@ -611,9 +646,9 @@ const COLL_STEPS = [0.25, 0.5, 0.75, 1];
 const COLL_PAY = { songs: [150, 300, 600, 1500], albums: [250, 500, 1000, 2500] };
 let COLLS = [], COLL = {};
 function buildCollections() {
-  const decade = (from, to, name) => ({ key: 'dec' + from, name, kind: 'songs', color: 'var(--r2)',
+  const decade = (from, to, name) => ({ key: 'dec' + from, name, kind: 'songs', color: SETS['dec' + from].color,
     blurb: `Every song in the game released ${from < 1950 ? 'before 1960' : `from ${from} to ${to}`}.`,
-    items: CARDS.filter(c => c.year && c.year >= from && c.year <= to).sort((a, b) => a.year - b.year || b.pop - a.pop) });
+    items: CARDS.filter(c => inDecade(c, from)).sort((a, b) => a.year - b.year || b.pop - a.pop) });
   COLLS = [
     { key: 'rs-songs', name: 'Rolling Stone 500 Songs', kind: 'songs', color: '#e8213a', num: c => c.rs,
       blurb: "Rolling Stone's 500 Greatest Songs of All Time. Every one is a Diamond foil.", items: CARDS.filter(c => c.rs).sort((a, b) => a.rs - b.rs) },
@@ -622,6 +657,12 @@ function buildCollections() {
     { key: 'sold', name: 'Best-Selling Albums', kind: 'albums', color: 'var(--r4)',
       blurb: 'The best-selling albums ever: Diamond for 30 million copies or more, Platinum for 20 million or more. An album counts once you\'ve found every song on it.',
       items: ALBUMS.filter(a => a.sold).sort((a, b) => b.sold - a.sold || (a.year || 0) - (b.year || 0)) },
+    { key: 'no1', name: 'Billboard No. 1 Hits', kind: 'songs', color: 'var(--r3)',
+      blurb: 'Songs in the game that reached No. 1 on the Billboard Hot 100, oldest first. Each is at least Platinum, and Diamond after 10 weeks at No. 1.',
+      items: CARDS.filter(c => c.no1).sort((a, b) => (a.year || 0) - (b.year || 0) || b.no1 - a.no1) },
+    { key: 'aoty', name: 'Grammy Albums of the Year', kind: 'albums', color: 'var(--gold)', num: a => a.aoty,
+      blurb: 'Every Grammy Album of the Year winner in the game, by the year it won. Each is at least Platinum. An album counts once you\'ve found every song on it.',
+      items: ALBUMS.filter(a => a.aoty).sort((a, b) => a.aoty - b.aoty) },
     decade(0, 1959, 'Before 1960'),
     ...[1960, 1970, 1980, 1990, 2000, 2010, 2020].map(y => decade(y, y + 9, `The ${y}s`)),
   ].filter(c => c.items.length);
@@ -702,6 +743,15 @@ function detailShell(c, cardOpts, body) {
   syncPlayers();
   ov.querySelector('[data-close]').focus();
 }
+// The lists a song or album is on, for its detail page.
+function honours(c) {
+  const h = [];
+  if (c.rs) h.push(`Rolling Stone 500 ${c.kind === 'album' ? 'Albums' : 'Songs'}, no. ${c.rs}`);
+  if (c.no1) h.push(`Billboard Hot 100 No. 1, ${c.no1} week${c.no1 > 1 ? 's' : ''}`);
+  if (c.aoty) h.push(`Grammy Album of the Year, ${c.aoty}`);
+  if (c.sold) h.push(`Best-selling albums, ${c.sold === 4 ? '30 million copies or more' : '20 million copies or more'}`);
+  return h.length ? ['On the lists', h.map(esc).join('<br>')] : null;
+}
 const factsHTML = facts => `<dl class="facts">${facts.filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 function openDetail(id) {
   if (nowPlaying && nowPlaying !== id) stopPreview();
@@ -722,6 +772,7 @@ function openDetail(id) {
       ['Length', mmss(c.duration)],
       c.link ? ['Deezer rank', fmt(c.pop)] : null,
       ['In your binder', `${copies(o)} cop${copies(o) > 1 ? 'ies' : 'y'}${o.f ? `, ${o.f} foil` : ''}`],
+      honours(c),
     ])}
     <div class="row">${c.link ? `<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
     <button class="btn ghost" id="sell-one">${last ? 'Sell your last copy' : 'Sell one'} (+${o.n ? value : value * 3})</button>
@@ -751,6 +802,7 @@ function openAlbum(id) {
       ['On the record', `${a.tracks} tracks, ${hm(a.duration)}`],
       a.pop ? ['Deezer fans', fmt(a.pop)] : null,
       a.label ? ['Label', esc(a.label)] : null,
+      honours(a),
     ])}
     <div class="row">${a.link ? `<a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
     <button class="btn ghost" data-close>Close</button></div>`);
@@ -1001,6 +1053,43 @@ function openSave() {
   $('#copy-save').focus();
 }
 
+// ---------- stats ----------
+const pct = (a, b) => b ? `${(a / b * 100).toFixed(a && a < b && a / b < 0.001 ? 2 : 1)}%` : '0%';
+const statBar = (label, have, total, color) => `<div class="stat-bar" style="--c:${color}"><span>${label}</span><b>${fmt(have)} <small>of ${fmt(total)}</small></b>
+  <div class="bar"><i style="width:${(total ? have / total * 100 : 0).toFixed(1)}%"></i></div></div>`;
+function openStats() {
+  const ids = distinct(), st = S.stats || {}, pulls = st.pulls || [0, 0, 0, 0, 0];
+  const allCopies = ids.reduce((n, id) => n + copies(S.owned[id]), 0);
+  const foils = ids.filter(id => S.owned[id].f > 0).length;
+  const started = ARTISTS.filter(r => artistProgress(r).have).length;
+  const allDone = ARTISTS.filter(r => r.albums.every(complete)).length;
+  const games = S.clash.w + S.clash.l + S.clash.d;
+  const d = S.daily || {}, streak = d.lastDone === today() || d.lastDone === yesterday() ? d.streak || 0 : 0;
+  const claimed = Object.values(S.colls || {}).reduce((a, b) => a + b, 0);
+  const tile = (k, v, sub = '') => `<div><dt>${k}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
+  $('#stats-body').innerHTML = `<h2>Your stats</h2>
+    <dl class="tally stats-tally">
+      ${tile('Songs', fmt(ids.length), `${pct(ids.length, CARDS.length)} of ${fmt(CARDS.length)}`)}
+      ${tile('Albums complete', fmt(albumsDone().length), `of ${fmt(ALBUMS.length)}`)}
+      ${tile('Artists', fmt(started), `started, ${fmt(allDone)} with every album`)}
+      ${tile('Crates opened', fmt(S.opened))}
+      ${tile('Cards held', fmt(allCopies), `${fmt(allCopies - ids.length)} duplicates`)}
+      ${tile('Foil songs', fmt(foils))}
+      ${tile('Chart Clash', `${S.clash.w}–${S.clash.l}–${S.clash.d}`, games ? `won ${pct(S.clash.w, games)}` : 'no games yet')}
+      ${tile('Needle Drop', fmt(S.drop?.right || 0), `right in ${fmt(S.drop?.rounds || 0)} rounds, best ${S.drop?.best || 0} of 5`)}
+      ${tile('Goal streak', fmt(streak), `days, best ${fmt(Math.max(st.bestStreak || 0, streak))}`)}
+      ${tile('Collection rewards', fmt(claimed), `of ${fmt(COLLS.length * 4)} claimed`)}
+    </dl>
+    <h3>By rarity</h3>
+    <div class="stat-bars">${RAR.map((r, i) => statBar(r, ids.filter(id => BY_ID[id].rarity === i).length, POOL.all[i].length, `var(--r${i})`)).join('')}</div>
+    <p class="fine">Pulled from crates since stats began: ${RAR.map((r, i) => `${fmt(pulls[i])} ${r}`).join(', ')}${st.foils ? `, ${fmt(st.foils)} foil` : ''}.</p>
+    <h3>By set</h3>
+    <div class="stat-bars">${SET_LIST.map(s => statBar(esc(s.name), CARDS.filter(c => inSet(c, s.key) && copies(owned(c.id))).length, s.size, esc(s.color))).join('')}</div>
+    <div class="row"><button class="btn ghost" data-close>Close</button></div>`;
+  $('#stats').hidden = false;
+  $('#stats [data-close]').focus();
+}
+
 // ---------- routing ----------
 function route(keepPage) {
   const tab = ['dig', 'binder', 'clash', 'drop'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dig';
@@ -1045,6 +1134,7 @@ async function boot() {
   SET_LIST = data.sets;
   ATLAS = data.atlas || null;
   SET_LIST.forEach(s => { SETS[s.key] = s; });
+  DECADES.forEach(d => { SETS[d.key] = d; });
   // Artists, each with their albums oldest first and songs in tracklist order.
   for (const a of ALBUMS) {
     a.songs.sort((x, y) => (BY_ID[x]?.track || 0) - (BY_ID[y]?.track || 0));
@@ -1055,7 +1145,7 @@ async function boot() {
   }
   ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
   buildCollections();
-  for (const key of ['all', ...SET_LIST.map(s => s.key)]) {
+  for (const key of ['all', ...SET_LIST.map(s => s.key), ...DECADES.map(d => d.key)]) {
     POOL[key] = [[], [], [], [], []];
     CARDS.filter(c => inSet(c, key)).forEach(c => POOL[key][c.rarity].push(c));
   }
@@ -1100,6 +1190,7 @@ document.addEventListener('click', e => {
   const card = t.closest('#grid .card'); if (card) return openDetail(card.dataset.id);
   if (t.classList.contains('overlay') && t.id === 'detail') return closeDetail();
   if (t.classList.contains('overlay') && t.id === 'save') return (t.hidden = true);
+  if (t.classList.contains('overlay') && t.id === 'stats') return (t.hidden = true);
 });
 document.addEventListener('keydown', e => {
   if (!$('#detail').hidden) {
@@ -1109,12 +1200,14 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape' && !$('#save').hidden) $('#save').hidden = true;
+  if (e.key === 'Escape' && !$('#stats').hidden) $('#stats').hidden = true;
   if (e.key === 'Escape' && !$('#pack').hidden && $('#done')) closePack();
 });
 ['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
 $('#sell-dupes').addEventListener('click', sellDupes);
 $('#trade').addEventListener('click', () => { tradeForSet($('#f-set').value); renderBinder(true); });
 $('#open-save').addEventListener('click', openSave);
+$('#open-stats').addEventListener('click', openStats);
 $('#copy-save').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#save-code').value); $('#save-msg').textContent = 'Copied.'; }
   catch { $('#save-code').select(); $('#save-msg').textContent = "Couldn't reach the clipboard. The code is selected, so copy it from the box."; }
@@ -1136,5 +1229,7 @@ $('#reset-save').addEventListener('click', e => {
 });
 document.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
 
+// Install on a phone's home screen: the hosted game registers a service worker (the artifact copy can't).
+if ('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href) && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {});
 boot().catch(err => { $('#loading').textContent = `Something went wrong loading the cards: ${err.message}`; });
 }
