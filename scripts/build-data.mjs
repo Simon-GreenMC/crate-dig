@@ -948,13 +948,13 @@ async function main() {
   for (const s of songs) if (s.no1) s.rarity = Math.max(s.rarity, s.no1 >= 10 ? 4 : 3);
   // Songs from live albums are marked live.
   for (const s of songs) if (byId.get(s.album)?.live && !/\blive\b/i.test(s.title)) s.title += ' (Live)';
-  // Best-selling albums: Diamond or at least Platinum.
+  // Albums with a floor (best-selling albums, Grammy winners, a soundtrack given one): at least that rarity.
   const floors = [];
   for (const [, r] of lists.byArtist) for (const [id, i] of r.albums) {
     const a = i.floor && byId.get('a' + id);
     if (a) { a.rarity = Math.max(a.rarity, i.floor); floors.push(a.title); } else if (i.floor) unmarked.push(`best-selling album ${i.artist} – ${i.title} not in the game`);
   }
-  console.log(`  ${floors.length} best-selling albums raised to Platinum or Diamond`);
+  console.log(`  ${floors.length} albums raised to their floor`);
   await writeFile(path.join(CACHE, 'lists-report.json'), JSON.stringify({ notOnDeezer: lists.missing, unmarked }, null, 1));
   // Number within each set, rarest first.
   const outSongs = [], outAlbums = [];
