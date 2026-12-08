@@ -60,7 +60,7 @@ If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm 
 | Chart Clash | 5 rounds, each on a random stat. A win pays 60 coins and a draw 20 |
 | Daily goals | Three a day, the same for everyone on a date. Each pays 40 coins; all three add a free crate and extend the streak, and every 7th day in a row pays 250 coins |
 | Collections | In the binder: Rolling Stone 500 Songs, Rolling Stone 500 Albums, Best-Selling Albums, Billboard No. 1 Hits, Grammy Albums of the Year, and a page per decade. Song collections pay 150, 300, 600 and 1,500 coins at 25%, 50%, 75% and 100%; album collections, which count complete albums, pay 250, 500, 1,000 and 2,500 |
-| Trade-ins | Trade 5 duplicates for a random song you don't have yet from the chosen set, or pick a missing song on an album page: 5 duplicates for Demo or Hit, 6 for Gold, 18 for Platinum, 60 for Diamond. Your lowest-value duplicates go first |
+| Trade-ins | Pick 5 of your duplicates for a random song you don't have yet from a set or decade you choose, or 8 for a missing song you name on an album page. The new song's rarity is the average rarity of the duplicates, rounded down (five Diamonds get a Diamond; four Diamonds and a Demo get a Platinum), and the picker shows it before you trade. A named song needs duplicates that average its rarity or better |
 | Needle Drop | 5 clips a round, 20 seconds each, four choices. A right answer pays 6 coins (Hits: Gold and better songs) or 12 (Deep cuts: any song), half as much again within 5 seconds, 2 more for a song you own, and 25 for five out of five. Needs previews, so it works on the hosted site |
 
 All of these are constants at the top of `public/game.js`.

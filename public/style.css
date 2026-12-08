@@ -350,3 +350,33 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 @media (prefers-reduced-motion: reduce){.burst{display:none}.flip.big .in{animation:none}.pack-stage.rays::before{animation:none}.bigpack.charge .sleeve{animation:none}}
 .crate-head{grid-column:1/-1;margin:14px 0 -6px;font-size:22px}
 .stats-tally dd small{white-space:normal}
+
+/* trade-ins */
+.trade-sheet{max-width:640px}
+.trade-sheet h2{margin-top:0}
+.trade-set{display:flex;align-items:center;gap:10px;font-weight:700;margin:6px 0 14px}
+.trade-set select{flex:1;max-width:320px}
+.trade-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.tslot{aspect-ratio:1;border-radius:10px;border:2px dashed var(--line);background:none;padding:0;position:relative;overflow:hidden;color:var(--ink)}
+.tslot.full{border:2px solid var(--rc,var(--line));cursor:pointer}
+.tslot.r0{--rc:var(--r0)}.tslot.r1{--rc:var(--r1)}.tslot.r2{--rc:var(--r2)}.tslot.r3{--rc:var(--r3)}.tslot.r4{--rc:var(--r4)}
+.tslot img{width:100%;height:100%;object-fit:cover;display:block}
+.tslot span{position:absolute;left:0;right:0;bottom:0;background:rgb(0 0 0/.72);font-size:11px;font-weight:800;color:var(--rc);padding:2px}
+.tslot.full:hover::after{content:"×";position:absolute;top:2px;right:6px;font-weight:800;font-size:18px;text-shadow:0 1px 3px #000}
+.trade-result{min-height:2.6em;margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--panel)}
+.trade-result.ok{box-shadow:inset 0 0 0 2px var(--gold)}
+.rar-word.r0{color:var(--r0)}.rar-word.r1{color:var(--r1)}.rar-word.r2{color:var(--r2)}.rar-word.r3{color:var(--r3)}.rar-word.r4{color:var(--r4)}
+.trade-filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.trade-filters input{flex:1 1 200px}
+.seg.small button{min-height:32px;padding:4px 10px;font-size:13px}
+.spares{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.spares button{display:grid;grid-template-columns:40px 1fr auto auto;align-items:center;gap:10px;width:100%;text-align:start;background:var(--panel);border:0;border-radius:10px;padding:6px 10px 6px 6px;color:var(--ink);cursor:pointer;font:inherit}
+.spares button:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--gold)}
+.spares button:disabled{opacity:.45;cursor:default}
+.spares img{width:40px;height:40px;border-radius:6px;object-fit:cover}
+.spares .t{display:flex;flex-direction:column;min-width:0}.spares .t b,.spares .t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spares .t small{color:var(--mute);font-size:12px}
+.spares .rar{font-size:12px;font-weight:800;white-space:nowrap}
+.spares .rar.r0{color:var(--r0)}.spares .rar.r1{color:var(--r1)}.spares .rar.r2{color:var(--r2)}.spares .rar.r3{color:var(--r3)}.spares .rar.r4{color:var(--r4)}
+.spares .n{font-weight:800;color:var(--mute);font-size:13px}
+.trade-filters .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
