@@ -4,7 +4,7 @@ const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', soundtrack: 'OST' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', soundtrack: 'OST' };
 // A card is in its own set and any it is also in (a soundtrack is in Soundtracks and its genre).
 // A key is a genre set, or a decade (dec1960 for the 1960s, dec0 for everything before 1960).
 const inDecade = (c, from) => !!c.year && (from ? c.year >= from && c.year < from + 10 : c.year < 1960);
@@ -940,6 +940,7 @@ function openDetail(id) {
       ['Album', `<button class="link" data-open="${esc(a.id)}">${esc(a.title)}</button> <span class="dim">${p.have} of ${p.total} songs</span>`],
       c.track ? ['Track', `${c.track} of ${a.tracks || a.songs.length}`] : null,
       ['Released', esc(c.year || 'Unknown')],
+      c.anime ? ['Anime theme', esc(c.anime)] : null,
       ['Length', mmss(c.duration)],
       c.link ? ['Deezer rank', fmt(c.pop)] : null,
       ['In your binder', `${copies(o)} cop${copies(o) > 1 ? 'ies' : 'y'}${o.f ? `, ${o.f} foil` : ''}`],

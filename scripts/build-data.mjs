@@ -20,7 +20,7 @@ export const SETS = [
   { key: 'blues', name: "Blues and Rock 'n' Roll", color: '#4a6cf7', artists: ['Chuck Berry', 'Little Richard', 'Elvis Presley', 'Buddy Holly', 'Muddy Waters', 'B.B. King', "Howlin' Wolf", 'Bo Diddley', 'Fats Domino', 'Robert Johnson', 'Etta James', 'John Lee Hooker', 'Jerry Lee Lewis', 'The Everly Brothers', 'Stevie Ray Vaughan', 'Eric Clapton', 'Bill Haley & His Comets', 'Albert King', 'Buddy Guy', 'Gary Clark Jr.', 'Lead Belly', 'T-Bone Walker', 'Willie Dixon', 'Elmore James', 'Freddie King', 'Albert Collins', 'Koko Taylor', 'Taj Mahal', 'Joe Bonamassa', 'Christone "Kingfish" Ingram', 'Carl Perkins', 'Ritchie Valens', 'Gene Vincent', 'Wanda Jackson'] },
   { key: 'rnb', name: 'R&B and Soul', color: '#c77dff', artists: ['Beyoncé', 'Frank Ocean', 'SZA', 'Stevie Wonder', 'Marvin Gaye', 'Aretha Franklin', 'Prince', 'Usher', 'Alicia Keys', 'The Weeknd', 'Erykah Badu', "D'Angelo", 'Janet Jackson', 'Daniel Caesar', 'Otis Redding', 'Al Green', 'Sade', 'Brent Faiyaz', 'H.E.R.', 'Victoria Monét', 'Sam Cooke', 'Ray Charles', 'Luther Vandross', 'Mary J. Blige', 'TLC', "Destiny's Child", 'Anderson .Paak', 'Solange', 'Bill Withers', 'Curtis Mayfield', 'Chaka Khan', 'Lionel Richie', 'Jill Scott', 'Kehlani', 'Summer Walker', 'Jhené Aiko', 'Brandy', 'John Legend', 'Leon Bridges', 'Donny Hathaway'] },
   { key: 'electronic', name: 'Electronic', color: '#2ee6d6', artists: ['Daft Punk', 'Fred again..', 'Calvin Harris', 'The Chemical Brothers', 'Aphex Twin', 'Disclosure', 'Kraftwerk', 'Avicii', 'Justice', 'Skrillex', 'Massive Attack', 'Fatboy Slim', 'Caribou', 'KAYTRANADA', 'deadmau5', 'The Prodigy', 'Moby', 'Four Tet', 'Swedish House Mafia', 'Jamie xx', 'Depeche Mode', 'Eric Prydz', 'Bonobo', 'Flume', 'Peggy Gou', 'Underworld', 'Röyksopp', 'Air', 'Burial', 'Overmono', 'David Guetta', 'Tiësto', 'Martin Garrix', 'Kygo', 'Marshmello', 'ODESZA', 'Porter Robinson', 'Boards of Canada', 'Jean-Michel Jarre', 'Basement Jaxx'] },
-  { key: 'indie', name: 'Indie and Alternative', color: '#7cc4ff', artists: ['Radiohead', 'Arcade Fire', 'Phoebe Bridgers', 'Tame Impala', 'The Strokes', 'Lana Del Rey', 'Vampire Weekend', 'The Smiths', 'Mitski', 'Bon Iver', 'Florence + The Machine', 'Gorillaz', 'Lorde', 'The National', 'Pixies', 'The Cure', 'Beach House', 'The 1975', 'boygenius', 'Clairo', 'R.E.M.', 'Talking Heads', 'Joy Division', 'Sonic Youth', 'Weezer', 'Modest Mouse', 'LCD Soundsystem', 'Yeah Yeah Yeahs', 'Wet Leg', 'Big Thief', 'Sufjan Stevens', 'The xx', 'MGMT', 'Interpol', 'The Shins', 'Death Cab for Cutie', 'Bright Eyes', 'Japanese Breakfast', 'Fontaines D.C.', 'Mac DeMarco', 'Cigarettes After Sex', 'beabadoobee'] },
+  { key: 'indie', name: 'Indie and Alternative', color: '#7cc4ff', artists: ['Radiohead', 'bôa', 'Arcade Fire', 'Phoebe Bridgers', 'Tame Impala', 'The Strokes', 'Lana Del Rey', 'Vampire Weekend', 'The Smiths', 'Mitski', 'Bon Iver', 'Florence + The Machine', 'Gorillaz', 'Lorde', 'The National', 'Pixies', 'The Cure', 'Beach House', 'The 1975', 'boygenius', 'Clairo', 'R.E.M.', 'Talking Heads', 'Joy Division', 'Sonic Youth', 'Weezer', 'Modest Mouse', 'LCD Soundsystem', 'Yeah Yeah Yeahs', 'Wet Leg', 'Big Thief', 'Sufjan Stevens', 'The xx', 'MGMT', 'Interpol', 'The Shins', 'Death Cab for Cutie', 'Bright Eyes', 'Japanese Breakfast', 'Fontaines D.C.', 'Mac DeMarco', 'Cigarettes After Sex', 'beabadoobee'] },
   { key: 'country', name: 'Country and Folk', color: '#e8c872', artists: ['Johnny Cash', 'Dolly Parton', 'Kacey Musgraves', 'Chris Stapleton', 'Zach Bryan', 'Shania Twain', 'Willie Nelson', 'Morgan Wallen', 'Luke Combs', 'Joni Mitchell', 'Bob Dylan', 'Simon & Garfunkel', 'Noah Kahan', 'Brandi Carlile', 'Merle Haggard', 'Fleet Foxes', 'Tyler Childers', 'Lainey Wilson', 'The Chicks', 'Sturgill Simpson', 'Patsy Cline', 'Hank Williams', 'Emmylou Harris', 'John Prine', 'Waylon Jennings', 'Reba McEntire', 'George Strait', 'Jason Isbell', 'Carrie Underwood', 'Neil Young', 'Alan Jackson', 'Tim McGraw', 'Kenny Rogers', 'Randy Travis', 'Brooks & Dunn', 'Keith Urban', 'Kenny Chesney', 'Jelly Roll', 'Shaboozey', 'Alison Krauss'] },
   { key: 'heavy', name: 'Metal and Punk', color: '#b8c0cc', artists: ['Metallica', 'Black Sabbath', 'Iron Maiden', 'Slipknot', 'System Of A Down', 'Linkin Park', 'Green Day', 'Ramones', 'Rage Against The Machine', 'Tool', 'Ghost', 'Bring Me The Horizon', 'Paramore', 'My Chemical Romance', 'Megadeth', 'Judas Priest', 'Motörhead', 'blink-182', 'The Offspring', 'Deftones', 'Slayer', 'Pantera', 'Korn', 'Avenged Sevenfold', 'Gojira', 'Sex Pistols', 'The Clash', 'Misfits', 'Bad Religion', 'Sleep Token', 'Rammstein', 'Mastodon', 'Lamb of God', 'Disturbed', 'Evanescence', 'Nightwish', 'Sabaton', 'Sum 41', 'Rise Against', 'Dead Kennedys', 'Bad Brains', 'Turnstile'] },
   { key: 'latin', name: 'Latin', color: '#ff7849', artists: ['Bad Bunny', 'Shakira', 'Karol G', 'J Balvin', 'ROSALÍA', 'Daddy Yankee', 'Peso Pluma', 'Feid', 'Selena', 'Rauw Alejandro', 'Ricky Martin', 'Juanes', 'Marc Anthony', 'Gloria Estefan', 'Maluma', 'Ozuna', 'Anitta', 'Wisin & Yandel', 'Don Omar', 'Romeo Santos', 'Aventura', 'Juan Gabriel', 'Vicente Fernández', 'Luis Miguel', 'Carlos Vives', 'Natanael Cano', 'Grupo Frontera', 'Becky G', 'Celia Cruz', 'Calle 13', 'Héctor Lavoe', 'Tito Puente', 'Enrique Iglesias', 'Alejandro Sanz', 'Maná', 'Soda Stereo', 'Los Tigres Del Norte', 'Myke Towers', 'Kali Uchis', 'Buena Vista Social Club'] },
@@ -28,12 +28,15 @@ export const SETS = [
   { key: 'jazz', name: 'Jazz', color: '#f2e3c6', artists: ['Miles Davis', 'John Coltrane', 'Louis Armstrong', 'Ella Fitzgerald', 'Nina Simone', 'Billie Holiday', 'Duke Ellington', 'The Dave Brubeck Quartet', 'Herbie Hancock', 'Thelonious Monk', 'Chet Baker', 'Norah Jones', 'Kamasi Washington', 'Frank Sinatra', 'Charles Mingus', 'Sonny Rollins', 'Art Blakey & The Jazz Messengers', 'Bill Evans', 'Cannonball Adderley', 'Wes Montgomery', 'Stan Getz', 'Dizzy Gillespie', 'Charlie Parker', 'Sarah Vaughan', 'Count Basie', 'Ornette Coleman', 'Wayne Shorter', 'Esperanza Spalding', 'Robert Glasper', 'Diana Krall', 'Oscar Peterson', 'Dexter Gordon', 'Django Reinhardt', 'Benny Goodman', 'Lee Morgan', 'Horace Silver', 'Chick Corea', 'Weather Report', 'Keith Jarrett', 'Pat Metheny', 'Ahmad Jamal', 'Max Roach', 'Pharoah Sanders', 'Sun Ra', 'Tony Bennett', 'Gregory Porter', 'Dinah Washington'] },
   { key: 'reggae', name: 'Reggae and Dancehall', color: '#3ecf6e', artists: ['Bob Marley & The Wailers', 'Peter Tosh', 'Jimmy Cliff', 'Toots & The Maytals', 'Burning Spear', 'Damian Marley', 'Sean Paul', 'Shaggy', 'UB40', 'Steel Pulse', 'Chronixx', 'Koffee', 'Protoje', 'Gregory Isaacs', 'Dennis Brown', 'Lee "Scratch" Perry', 'Black Uhuru', 'Third World', 'Inner Circle', 'Ziggy Marley', 'Beenie Man', 'Buju Banton', 'Shabba Ranks', 'Vybz Kartel', 'Popcaan', 'Spice', 'Stephen Marley', 'Alborosie', 'Skip Marley', 'Jah Cure', 'Desmond Dekker', 'Culture', 'The Abyssinians', 'King Tubby', 'Barrington Levy', 'Yellowman', 'Mavado', 'Shenseea', 'Tarrus Riley', 'Max Romeo'] },
   { key: 'afro', name: 'Afrobeats', color: '#ffd60a', artists: ['Burna Boy', 'Wizkid', 'Davido', 'Tems', 'Rema', 'Fela Kuti', 'King Sunny Adé', 'Asake', 'Ayra Starr', 'Tiwa Savage', 'Tyla', 'CKay', 'Fireboy DML', 'Omah Lay', 'Olamide', 'Yemi Alade', 'Mr Eazi', 'Kizz Daniel', 'P-Square', '2Baba', 'Angélique Kidjo', "Youssou N'Dour", 'Miriam Makeba', 'Hugh Masekela', 'Tony Allen', 'Ebo Taylor', 'Black Coffee', 'Diamond Platnumz', 'Sarkodie', 'Amaarae', 'Black Sherif', 'Adekunle Gold', 'Joeboy', 'Shallipopi', 'Kabza De Small', 'Uncle Waffles', 'Salif Keita', 'Ali Farka Touré', 'Mulatu Astatke', 'Tinariwen'] },
-  { key: 'jpop', name: 'J-Pop and Anime', color: '#ff8fd8', artists: ['YOASOBI', 'Kenshi Yonezu', 'Hikaru Utada', 'Ado', 'King Gnu', 'Official HIGE DANdism', 'Mrs. GREEN APPLE', 'LiSA', 'Fujii Kaze', 'Aimer', 'RADWIMPS', 'ONE OK ROCK', 'BABYMETAL', 'Perfume', 'Mariya Takeuchi', 'Miki Matsubara', 'Yellow Magic Orchestra', 'Ryuichi Sakamoto', 'Joe Hisaishi', 'Hiroyuki Sawano', 'X JAPAN', 'Vaundy', 'Creepy Nuts', 'Eve', 'Ikimonogakari', 'Gen Hoshino', 'Kyary Pamyu Pamyu', 'Yuki Kajiura', "L'Arc~en~Ciel", 'Haruomi Hosono'] },
+  { key: 'jpop', name: 'J-Pop', color: '#ff8fd8', artists: ['YOASOBI', 'Kenshi Yonezu', 'Hikaru Utada', 'Ado', 'Official HIGE DANdism', 'Mrs. GREEN APPLE', 'LiSA', 'Fujii Kaze', 'Aimer', 'Perfume', 'Mariya Takeuchi', 'Miki Matsubara', 'Anri', 'Taeko Onuki', 'Yellow Magic Orchestra', 'Ryuichi Sakamoto', 'Haruomi Hosono', 'Vaundy', 'Creepy Nuts', 'Eve', 'Ikimonogakari', 'Gen Hoshino', 'Kyary Pamyu Pamyu', 'Aimyon', 'Yorushika', 'ZUTOMAYO', 'Yuuri', 'imase', 'ATARASHII GAKKO!', 'SEKAI NO OWARI', 'Lilas Ikuta', 'Kana Nishino', 'Sheena Ringo'] },
+  { key: 'jrock', name: 'J-Rock and Metal', color: '#c1121f', artists: ['ONE OK ROCK', 'BABYMETAL', 'X JAPAN', "L'Arc~en~Ciel", 'RADWIMPS', 'King Gnu', 'Dir en grey', 'ASIAN KUNG-FU GENERATION', 'MAN WITH A MISSION', 'BAND-MAID', 'Maximum the Hormone', 'SiM', 'Crossfaith', 'coldrain', 'UVERworld', "B'z", 'the GazettE', 'FLOW', 'LUNA SEA', 'Boris', 'MONO', 'Number Girl', 'the pillows', 'BUMP OF CHICKEN', 'Sakanaction', 'Spitz', 'MY FIRST STORY', 'Hanabie.', 'Survive Said The Prophet', 'KANA-BOON', 'back number', 'Hitsujibungaku', 'Ling tosite sigure', 'Tricot', 'ELLEGARDEN', 'Gesu no Kiwami Otome.', 'Tokyo Jihen', 'Fishmans', 'TK from Ling tosite sigure'] },
   { key: 'desi', name: 'Bollywood and Desi', color: '#e0115f', artists: ['A.R. Rahman', 'Salim-Sulaiman', 'Lata Mangeshkar', 'Asha Bhosle', 'Kishore Kumar', 'Mohammed Rafi', 'Shreya Ghoshal', 'Diljit Dosanjh', 'AP Dhillon', 'Sidhu Moose Wala', 'Karan Aujla', 'Nusrat Fateh Ali Khan', 'Atif Aslam', 'Anirudh Ravichander', 'Pritam', 'Badshah', 'Vishal-Shekhar', 'Shankar-Ehsaan-Loy', 'Sachin-Jigar', 'Lucky Ali', 'Seedhe Maut', 'R.D. Burman', 'Ravi Shankar', 'Shubh', 'Prateek Kuhad', 'DIVINE', 'Ilaiyaraaja', 'Alka Yagnik', 'KK', 'Hanumankind'] },
   { key: 'gospel', name: 'Gospel and Christian', color: '#9d4edd', artists: ['Mahalia Jackson', 'Sister Rosetta Tharpe', 'Kirk Franklin', 'CeCe Winans', 'The Clark Sisters', 'Yolanda Adams', 'Shirley Caesar', 'Andraé Crouch', 'Maverick City Music', 'Elevation Worship', 'Hillsong Worship', 'Lauren Daigle', 'for KING & COUNTRY', 'Tasha Cobbs Leonard', 'Marvin Sapp', 'Fred Hammond', 'Donnie McClurkin', 'Tye Tribbett', 'Hezekiah Walker', 'The Blind Boys Of Alabama', 'Bethel Music', 'Chris Tomlin', 'MercyMe', 'Hillsong UNITED', 'Phil Wickham', 'Brandon Lake', 'TobyMac', 'The Edwin Hawkins Singers', 'Sunday Service Choir', 'Mary Mary'] },
   { key: 'disco', name: 'Disco and Funk', color: '#d946ef', artists: ['Bee Gees', 'Donna Summer', 'Chic', 'Earth, Wind & Fire', 'Kool & The Gang', 'Gloria Gaynor', 'Sister Sledge', 'Village People', 'Parliament', 'Funkadelic', 'Rick James', 'Zapp', 'Cameo', 'The Gap Band', 'Ohio Players', 'KC & The Sunshine Band', 'Boney M.', 'Sylvester', 'Bootsy Collins', 'Commodores', 'Average White Band', 'Tower of Power', 'The Meters', 'War', 'Rose Royce', 'Teena Marie', 'Shalamar', 'Jamiroquai', 'Vulfpeck', 'Chromeo'] },
   { key: 'brazil', name: 'Brazilian', color: '#009c3b', artists: ['Caetano Veloso', 'Gilberto Gil', 'Antônio Carlos Jobim', 'João Gilberto', 'Elis Regina', 'Tim Maia', 'Chico Buarque', 'Milton Nascimento', 'Gal Costa', 'Os Mutantes', 'Jorge Ben Jor', 'Marisa Monte', 'Seu Jorge', 'Astrud Gilberto', 'Sérgio Mendes', 'Djavan', 'Maria Bethânia', 'Rita Lee', 'Ivete Sangalo', 'Ludmilla', 'Pabllo Vittar', 'Marília Mendonça', 'Henrique & Juliano', 'Gusttavo Lima', "Racionais MC's", 'Emicida', 'Legião Urbana', 'Cazuza', 'Vinicius de Moraes', 'Luiz Gonzaga'] },
   // Soundtracks from the lists: each is also in the set its music belongs to (best-selling.json).
+  // Anime soundtracks and theme songs from the lists (anime.json), whatever their style.
+  { key: 'anime', name: 'Anime', color: '#00b4d8', artists: [] },
   { key: 'soundtrack', name: 'Soundtracks', color: '#a3e635', artists: [] },
 ];
 
@@ -130,7 +133,7 @@ const COMPILATION = new RegExp([
 ].map(r => r.source).join('|'), 'i');
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
-const DZ_IDS = { 'Diljit Dosanjh': 1199677, BABYMONSTER: 244386532, 'Art Blakey & The Jazz Messengers': 3636, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429 };
+const DZ_IDS = { "B'z": 1550, 'Sheena Ringo': 211417, 'Tokyo Jihen': 384298, 'Diljit Dosanjh': 1199677, BABYMONSTER: 244386532, 'Art Blakey & The Jazz Messengers': 3636, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429 };
 // Streaming playlists posing as albums, mostly on Bollywood singers' pages (the real albums are
 // film soundtracks). Classic singers' anthologies (The Legend Forever) stay.
 const SET_SKIP = {
@@ -261,7 +264,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
       id: 'a' + a.id, kind: 'album', title: ost ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
-      set: ost && a.listed.set || set.key, ...(ost && a.listed.set !== 'soundtrack' ? { also: ['soundtrack'] } : {}),
+      set: ost && a.listed.set || set.key, ...(ost && !['soundtrack', 'anime'].includes(a.listed.set) ? { also: ['soundtrack'] } : {}),
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
@@ -642,11 +645,18 @@ async function resolveLists() {
     if (a) add(a, { ...e, floor: 3, aoty: e.grammy }); else missing.push(`grammy ${e.grammy}: ${e.artist} – ${e.title}`);
   }
   // Film, TV, musical and game soundtracks: in Soundtracks and the set their music belongs to.
-  const osts = JSON.parse(await readFile(path.join(LISTS, 'soundtracks.json'), 'utf8')).albums;
+  const osts = [...JSON.parse(await readFile(path.join(LISTS, 'soundtracks.json'), 'utf8')).albums,
+    ...JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).albums];
   console.log('Finding the soundtracks…');
   for (const e of osts) {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e);
     if (a) add(a, { ...e, soundtrack: true }); else missing.push(`soundtrack: ${e.artist} – ${e.title}`);
+  }
+  // The albums some anime theme songs are on, in their own genre sets (Fragile has JoJo's Roundabout).
+  for (const e of JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).songs || []) {
+    if (!e.album) continue;
+    const a = await api(`/album/${e.album}`);
+    if (a?.id) add(a, { artist: e.artist, title: cleanTitle(a.title), year: e.year }); else missing.push(`anime theme album: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e0 of songsList) {
@@ -989,10 +999,21 @@ async function main() {
   console.log(`  ${original} original covers from the Cover Art Archive, ${outAlbums.length - original} from Deezer`);
   for (const f of await readdir(path.join(OUT, 'covers'))) if (!keep.has(f)) await unlink(path.join(OUT, 'covers', f));
 
+  // Anime theme songs stay on their own albums in their own sets, and are in the Anime set too.
+  const themes = JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).songs || [];
+  for (const e of themes) {
+    const hits = outSongs.filter(c => artistLike(e.artist, c.artist || byId.get(c.album).artist) && songMatch(c, e.title));
+    if (!hits.length) console.log(`  Anime theme not found: ${e.artist} – ${e.title}`);
+    for (const c of hits) {
+      const also = c.also || byId.get(c.album).also || [];
+      if (c.set !== 'anime' && !also.includes('anime')) c.also = [...also, 'anime'];
+      c.anime = e.anime;
+    }
+  }
   const data = {
     source: 'Deezer API, MusicBrainz and the Cover Art Archive', built: new Date().toISOString().slice(0, 10),
     sets: SETS.map(({ key, name, color }) => {
-      const inSet = c => c.set === key || (byId.get(c.album || c.id)?.also || []).includes(key);
+      const inSet = c => c.set === key || (c.also || byId.get(c.album || c.id)?.also || []).includes(key);
       return { key, name, color, size: outSongs.filter(inSet).length, albums: outAlbums.filter(inSet).length };
     }),
     // Songs leave out what their album already says; game.js fills it back in at load.

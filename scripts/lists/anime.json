@@ -1,0 +1,518 @@
+{
+ "source": "Anime film and series soundtracks picked for the game, in any style of music, and anime theme songs; a theme song stays on its own album in its own set and is in the Anime set too.",
+ "albums": [
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Spirited Away",
+   "year": 2001,
+   "set": "anime",
+   "deezer": 181915142
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "My Neighbor Totoro",
+   "year": 1988,
+   "set": "anime",
+   "deezer": 181915672
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Princess Mononoke",
+   "year": 1997,
+   "set": "anime",
+   "deezer": 181915022
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Howl's Moving Castle",
+   "year": 2004,
+   "set": "anime",
+   "deezer": 181915712
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Kiki's Delivery Service",
+   "year": 1989,
+   "set": "anime",
+   "deezer": 181916442
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Castle in the Sky",
+   "year": 1986,
+   "set": "anime",
+   "deezer": 181916412
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Nausicaä of the Valley of the Wind",
+   "year": 1984,
+   "set": "anime",
+   "deezer": 181915162
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "Porco Rosso",
+   "year": 1992,
+   "set": "anime",
+   "deezer": 181914992
+  },
+  {
+   "artist": "Joe Hisaishi",
+   "title": "The Boy and the Heron",
+   "year": 2023,
+   "set": "anime",
+   "deezer": 517003192
+  },
+  {
+   "artist": "The Pillows",
+   "title": "FLCL",
+   "year": 2000,
+   "set": "anime",
+   "deezer": 337706427
+  },
+  {
+   "artist": "Seatbelts",
+   "title": "Cowboy Bebop",
+   "year": 1998,
+   "set": "anime",
+   "deezer": 157805572
+  },
+  {
+   "artist": "Shiro Sagisu",
+   "title": "Neon Genesis Evangelion",
+   "year": 1995,
+   "set": "anime",
+   "deezer": 133928612
+  },
+  {
+   "artist": "Shiro Sagisu",
+   "title": "The End of Evangelion",
+   "year": 1997,
+   "set": "anime",
+   "deezer": 407228837
+  },
+  {
+   "artist": "Hiroyuki Sawano",
+   "title": "Attack on Titan",
+   "year": 2013,
+   "set": "anime",
+   "deezer": 42388621
+  },
+  {
+   "artist": "Linked Horizon",
+   "title": "Shingeki no Kiseki (Attack on Titan)",
+   "year": 2017,
+   "set": "anime",
+   "deezer": 400058757
+  },
+  {
+   "artist": "Hiroyuki Sawano",
+   "title": "Kill la Kill",
+   "year": 2013,
+   "set": "anime",
+   "deezer": 202550662
+  },
+  {
+   "artist": "Hiroyuki Sawano",
+   "title": "Guilty Crown",
+   "year": 2011,
+   "set": "anime",
+   "deezer": 203422872
+  },
+  {
+   "artist": "Hiroyuki Sawano",
+   "title": "Blue Exorcist",
+   "year": 2011,
+   "set": "anime",
+   "deezer": 203422842
+  },
+  {
+   "artist": "Hiroyuki Sawano",
+   "title": "Solo Leveling",
+   "year": 2024,
+   "set": "anime",
+   "deezer": 560150922
+  },
+  {
+   "artist": "RADWIMPS",
+   "title": "Your Name.",
+   "year": 2016,
+   "set": "anime",
+   "deezer": 71471422
+  },
+  {
+   "artist": "RADWIMPS",
+   "title": "Weathering With You",
+   "year": 2019,
+   "set": "anime",
+   "deezer": 103411302
+  },
+  {
+   "artist": "RADWIMPS",
+   "title": "Suzume",
+   "year": 2022,
+   "set": "anime",
+   "deezer": 372101037
+  },
+  {
+   "artist": "Nujabes",
+   "title": "Samurai Champloo: Departure",
+   "year": 2004,
+   "set": "anime",
+   "deezer": 526029192
+  },
+  {
+   "artist": "Force of Nature",
+   "title": "Samurai Champloo: Impression",
+   "year": 2004,
+   "set": "anime",
+   "deezer": 526029092
+  },
+  {
+   "artist": "Michiru Oshima",
+   "title": "Fullmetal Alchemist",
+   "year": 2004,
+   "set": "anime",
+   "deezer": 309986817
+  },
+  {
+   "artist": "Yoshihisa Hirano",
+   "title": "Death Note",
+   "year": 2006,
+   "set": "anime",
+   "deezer": 548659902
+  },
+  {
+   "artist": "Toshio Masuda",
+   "title": "Naruto",
+   "year": 2003,
+   "set": "anime",
+   "deezer": 257071272
+  },
+  {
+   "artist": "Yasuharu Takanashi",
+   "title": "Naruto Shippuden",
+   "year": 2007,
+   "set": "anime",
+   "deezer": 257074382
+  },
+  {
+   "artist": "Yasuharu Takanashi",
+   "title": "Fairy Tail",
+   "year": 2010,
+   "set": "anime",
+   "deezer": 58887412
+  },
+  {
+   "artist": "kessoku band",
+   "title": "Kessoku Band (Bocchi the Rock!)",
+   "year": 2022,
+   "set": "anime",
+   "deezer": 382320137
+  },
+  {
+   "artist": "Ho-kago Tea Time",
+   "title": "K-On!!: Ho-kago Tea Time II",
+   "year": 2010,
+   "set": "anime",
+   "deezer": 59804632
+  },
+  {
+   "artist": "Kensuke Ushio",
+   "title": "Chainsaw Man",
+   "year": 2022,
+   "set": "anime",
+   "deezer": 368076857
+  },
+  {
+   "artist": "Kensuke Ushio",
+   "title": "Dan Da Dan",
+   "year": 2024,
+   "set": "anime",
+   "deezer": 678496421
+  },
+  {
+   "artist": "Yuki Hayashi",
+   "title": "My Hero Academia: Heroes Rising",
+   "year": 2019,
+   "set": "anime",
+   "deezer": 159680472
+  },
+  {
+   "artist": "Evan Call",
+   "title": "Frieren: Beyond Journey's End",
+   "year": 2023,
+   "set": "anime",
+   "deezer": 518938972
+  },
+  {
+   "artist": "Yugo Kanno",
+   "title": "JoJo's Bizarre Adventure: Stardust Crusaders",
+   "year": 2014,
+   "set": "anime",
+   "deezer": 1134561541
+  },
+  {
+   "artist": "Yoko Kanno",
+   "title": "Macross Frontier",
+   "year": 2008,
+   "set": "anime",
+   "deezer": 398609247
+  },
+  {
+   "artist": "Yoko Kanno",
+   "title": "Ghost in the Shell: Stand Alone Complex",
+   "year": 2003,
+   "set": "anime",
+   "deezer": 398610487
+  },
+  {
+   "artist": "Yoko Kanno",
+   "title": "Wolf's Rain",
+   "year": 2003,
+   "set": "anime",
+   "deezer": 398613647
+  },
+  {
+   "artist": "Akira Yamaoka",
+   "title": "Cyberpunk: Edgerunners",
+   "year": 2022,
+   "set": "anime",
+   "deezer": 499327601
+  },
+  {
+   "artist": "Yuji Ohno",
+   "title": "Lupin the Third",
+   "year": 1977,
+   "set": "anime",
+   "deezer": 507828101
+  },
+  {
+   "artist": "Jun'ya Terui",
+   "title": "Jujutsu Kaisen: Hidden Inventory",
+   "year": 2023,
+   "set": "anime",
+   "deezer": 469178545
+  },
+  {
+   "artist": "The Birthday",
+   "title": "The First Slam Dunk",
+   "year": 2022,
+   "set": "anime",
+   "deezer": 446898525
+  }
+ ],
+ "songs": [
+  {
+   "artist": "LiSA",
+   "title": "Gurenge",
+   "anime": "Demon Slayer"
+  },
+  {
+   "artist": "LiSA",
+   "title": "Homura",
+   "anime": "Demon Slayer: Mugen Train"
+  },
+  {
+   "artist": "LiSA",
+   "title": "crossing field",
+   "anime": "Sword Art Online"
+  },
+  {
+   "artist": "Aimer",
+   "title": "Zankyosanka",
+   "anime": "Demon Slayer"
+  },
+  {
+   "artist": "Aimer",
+   "title": "Brave Shine",
+   "anime": "Fate/stay night: Unlimited Blade Works"
+  },
+  {
+   "artist": "YOASOBI",
+   "title": "Idol",
+   "anime": "Oshi no Ko"
+  },
+  {
+   "artist": "YOASOBI",
+   "title": "Yuusha",
+   "anime": "Frieren"
+  },
+  {
+   "artist": "Kenshi Yonezu",
+   "title": "KICK BACK",
+   "anime": "Chainsaw Man"
+  },
+  {
+   "artist": "Kenshi Yonezu",
+   "title": "Peace Sign",
+   "anime": "My Hero Academia"
+  },
+  {
+   "artist": "Creepy Nuts",
+   "title": "Bling-Bang-Bang-Born",
+   "anime": "Mashle"
+  },
+  {
+   "artist": "Creepy Nuts",
+   "title": "Otonoke",
+   "anime": "Dan Da Dan"
+  },
+  {
+   "artist": "Hikaru Utada",
+   "title": "One Last Kiss",
+   "anime": "Evangelion 3.0+1.0"
+  },
+  {
+   "artist": "Hikaru Utada",
+   "title": "Beautiful World",
+   "anime": "Evangelion 1.0"
+  },
+  {
+   "artist": "Eve",
+   "title": "Kaikai Kitan",
+   "anime": "Jujutsu Kaisen"
+  },
+  {
+   "artist": "King Gnu",
+   "title": "SPECIALZ",
+   "anime": "Jujutsu Kaisen"
+  },
+  {
+   "artist": "King Gnu",
+   "title": "Ichizu",
+   "anime": "Jujutsu Kaisen 0"
+  },
+  {
+   "artist": "Official HIGE DANdism",
+   "title": "Mixed Nuts",
+   "anime": "Spy x Family"
+  },
+  {
+   "artist": "Gen Hoshino",
+   "title": "Comedy",
+   "anime": "Spy x Family"
+  },
+  {
+   "artist": "Mrs. GREEN APPLE",
+   "title": "Inferno",
+   "anime": "Fire Force"
+  },
+  {
+   "artist": "Vaundy",
+   "title": "CHAINSAW BLOOD",
+   "anime": "Chainsaw Man"
+  },
+  {
+   "artist": "Ado",
+   "title": "New Genesis",
+   "anime": "One Piece Film: Red"
+  },
+  {
+   "artist": "ASIAN KUNG-FU GENERATION",
+   "title": "Haruka Kanata",
+   "anime": "Naruto"
+  },
+  {
+   "artist": "ASIAN KUNG-FU GENERATION",
+   "title": "Re:Re:",
+   "anime": "Erased"
+  },
+  {
+   "artist": "Ikimonogakari",
+   "title": "Blue Bird",
+   "anime": "Naruto Shippuden"
+  },
+  {
+   "artist": "KANA-BOON",
+   "title": "Silhouette",
+   "anime": "Naruto Shippuden"
+  },
+  {
+   "artist": "SiM",
+   "title": "The Rumbling",
+   "anime": "Attack on Titan"
+  },
+  {
+   "artist": "MAN WITH A MISSION",
+   "title": "Kizuna no Kiseki",
+   "anime": "Demon Slayer"
+  },
+  {
+   "artist": "TK from Ling tosite sigure",
+   "title": "unravel",
+   "anime": "Tokyo Ghoul"
+  },
+  {
+   "artist": "L'Arc~en~Ciel",
+   "title": "Ready Steady Go",
+   "anime": "Fullmetal Alchemist"
+  },
+  {
+   "artist": "UVERworld",
+   "title": "CORE PRIDE",
+   "anime": "Blue Exorcist"
+  },
+  {
+   "artist": "Hitsujibungaku",
+   "title": "more than words",
+   "anime": "Jujutsu Kaisen"
+  },
+  {
+   "artist": "bôa",
+   "title": "Duvet",
+   "anime": "Serial Experiments Lain"
+  },
+  {
+   "artist": "Radiohead",
+   "title": "Paranoid Android",
+   "anime": "Ergo Proxy"
+  },
+  {
+   "artist": "Franz Ferdinand",
+   "title": "This Fire",
+   "anime": "Cyberpunk: Edgerunners",
+   "album": 401371,
+   "year": 2004
+  },
+  {
+   "artist": "Yes",
+   "title": "Roundabout",
+   "anime": "JoJo's Bizarre Adventure",
+   "album": 254318,
+   "year": 1971
+  },
+  {
+   "artist": "The Bangles",
+   "title": "Walk Like an Egyptian",
+   "anime": "JoJo's Bizarre Adventure: Stardust Crusaders",
+   "album": 6923174,
+   "year": 1986
+  },
+  {
+   "artist": "Savage Garden",
+   "title": "I Want You",
+   "anime": "JoJo's Bizarre Adventure: Diamond Is Unbreakable",
+   "album": 1398636,
+   "year": 1997
+  },
+  {
+   "artist": "Jodeci",
+   "title": "Freek'n You",
+   "anime": "JoJo's Bizarre Adventure: Golden Wind",
+   "album": 247455,
+   "year": 1995
+  },
+  {
+   "artist": "Daft Punk",
+   "title": "One More Time",
+   "anime": "Interstella 5555"
+  },
+  {
+   "artist": "Daft Punk",
+   "title": "Digital Love",
+   "anime": "Interstella 5555"
+  }
+ ]
+}
