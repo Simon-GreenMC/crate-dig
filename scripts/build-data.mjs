@@ -610,7 +610,11 @@ async function resolveLists() {
       if (a) { entry = { ...e, year: year(rel.date), title: rel.title }; break; }
     }
     // 3. The earliest release in the artist's Deezer catalogue that has it.
-    if (!a) { a = await fromCatalogue(e); if (a?.onlyTrack) entry.onlyTrack = a.onlyTrack; }
+    if (!a) {
+      a = await fromCatalogue(e);
+      // A whole album found this way keeps its own year, not the song's (Past Masters for Hey Jude).
+      if (a?.onlyTrack) entry.onlyTrack = a.onlyTrack; else if (a) delete entry.year;
+    }
     // 4. The song on its own, as its single.
     if (!a) {
       const track = await findDeezerTrack(e);
