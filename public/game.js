@@ -26,7 +26,7 @@ let CARDS = [], BY_ID = {}, ALBUMS = [], ALBUM = {}, SETS = {}, SET_LIST = [], P
 let S;
 
 // ---------- save ----------
-const fresh = () => ({ v: 1, coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 } });
+const fresh = () => ({ v: 1, coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 }, drop: { rounds: 0, right: 0, best: 0 } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch {} return fresh(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 const owned = id => S.owned[id];
@@ -646,6 +646,134 @@ function endClash() {
   return `<p class="result" style="width:100%"><b>${msg}</b></p><button class="btn" id="again-clash">Deal again</button>`;
 }
 
+// ---------- needle drop ----------
+// A clip plays and you name the song from four choices. Hits mode uses Gold and better songs;
+// deep cuts use any song in the crate and pay double. A quick answer pays half as much again,
+// a song already in your binder pays a little extra, and five out of five pays a bonus.
+const DROP_ROUND = 5, DROP_PAY = { hits: 6, deep: 12 }, DROP_OWNED = 2, DROP_FAST = 5, DROP_TIME = 20, DROP_PERFECT = 25;
+let D = null;
+const dropPick = { key: 'all', mode: 'hits' };
+const dropCounts = {};
+const playable = c => c.link && previewTrack(c);
+const dropPool = (key, mode) => CARDS.filter(c => inSet(c, key) && playable(c) && (mode === 'deep' || c.rarity >= 2));
+function dropCount(key, mode) { const k = key + '/' + mode; return dropCounts[k] ??= dropPool(key, mode).length; }
+function dropQuestion(answer, pool) {
+  const near = (c, span) => Math.abs((c.year || 0) - (answer.year || 0)) <= span;
+  const choices = [answer], titles = new Set([fold(answer.title)]), artists = new Set([answer.artist]);
+  for (const span of [6, 15, 999]) for (const c of shuffle(pool.filter(c => near(c, span))).slice(0, 60)) {
+    if (choices.length === 4) break;
+    if (titles.has(fold(c.title)) || artists.has(c.artist)) continue;
+    choices.push(c); titles.add(fold(c.title)); artists.add(c.artist);
+  }
+  return { card: answer, choices: shuffle(choices) };
+}
+function startDrop() {
+  const pool = dropPool(dropPick.key, dropPick.mode);
+  if (pool.length < 20) return toast('Not enough songs with previews in this crate.');
+  const answers = [], artists = new Set();
+  for (const c of shuffle(pool)) { if (answers.length === DROP_ROUND + 4) break; if (!artists.has(c.artist)) { answers.push(c); artists.add(c.artist); } }
+  // A few spares stand in for clips Deezer can't play.
+  D = { ...dropPick, pool, spares: answers.slice(DROP_ROUND), qs: answers.slice(0, DROP_ROUND).map(c => dropQuestion(c, pool)), i: 0, right: 0, coins: 0, picked: null, t0: 0, fast: false };
+  playDrop();
+}
+async function playDrop() {
+  const q = D.qs[D.i], round = D;
+  stopPreview(); clearInterval(D.timer);
+  D.picked = null; D.t0 = 0; D.loading = true;
+  renderDrop();
+  // Fetch the next clip's address while this one plays.
+  const next = D.qs[D.i + 1]; if (next) clipFor(next.card).catch(() => {});
+  try {
+    const url = await clipFor(q.card);
+    if (D !== round || D.qs[D.i] !== q) return;
+    player.src = url; nowPlaying = q.card.id;
+    await player.play();
+    D.loading = false; D.t0 = performance.now();
+    D.timer = setInterval(tickDrop, 100);
+    renderDrop();
+  } catch (e) {
+    if (D !== round) return;
+    if (e.message === 'blocked') { D = null; renderDrop(); return previewError(e); }
+    if (e.name === 'NotAllowedError') { D.loading = false; D.needTap = true; return renderDrop(); }
+    // No clip for this song: swap in a spare and try again.
+    const spare = D.spares.shift();
+    if (!spare) { D = null; renderDrop(); return toast("Deezer isn't answering. Try again in a moment."); }
+    D.qs[D.i] = dropQuestion(spare, D.pool);
+    playDrop();
+  }
+}
+function tickDrop() {
+  if (!D || !D.t0 || D.picked) return;
+  const left = DROP_TIME - (performance.now() - D.t0) / 1000;
+  const bar = $('#drop .dtimer i'); if (bar) bar.style.width = Math.max(0, left / DROP_TIME * 100) + '%';
+  if (left <= 0) answerDrop(-1);
+}
+function answerDrop(n) {
+  if (!D || D.picked || !D.t0) return;
+  clearInterval(D.timer);
+  const q = D.qs[D.i], c = q.choices[n], right = c === q.card;
+  const secs = (performance.now() - D.t0) / 1000;
+  D.picked = { n, right, fast: right && secs <= DROP_FAST, owned: !!copies(owned(q.card.id)) };
+  q.got = right ? 'w' : 'l';
+  if (right) {
+    const pay = Math.round(DROP_PAY[D.mode] * (D.picked.fast ? 1.5 : 1)) + (D.picked.owned ? DROP_OWNED : 0);
+    D.picked.pay = pay; D.right++; D.coins += pay; S.coins += pay;
+  }
+  if (D.i === DROP_ROUND - 1) {
+    S.drop.rounds++; S.drop.right += D.right; S.drop.best = Math.max(S.drop.best, D.right);
+    if (D.right === DROP_ROUND) { S.coins += DROP_PERFECT; D.coins += DROP_PERFECT; D.perfect = true; }
+  }
+  save(); renderWallet(); renderDrop();
+}
+function renderDrop() {
+  const r = S.drop;
+  $('#drop-record').textContent = r.rounds ? `Best ${r.best} of ${DROP_ROUND} · ${fmt(r.right)} named` : '';
+  const el = $('#drop');
+  if (!D) {
+    const { key, mode } = dropPick;
+    const chip = (k, name, color) => `<button class="set" style="--c:${esc(color)}" data-drop-set="${esc(k)}" aria-pressed="${k === key}"><b>${esc(name)}</b><small>${fmt(dropCount(k, mode))} songs</small></button>`;
+    el.innerHTML = `<div class="drop-setup">
+      <h2>Pick a crate</h2>
+      <div class="sets">${chip('all', 'All sets', 'var(--hot)')}${SET_LIST.map(s => chip(s.key, s.name, s.color)).join('')}</div>
+      <div class="seg" role="group" aria-label="Difficulty"><button data-drop-mode="hits" aria-pressed="${mode === 'hits'}">Hits</button><button data-drop-mode="deep" aria-pressed="${mode === 'deep'}">Deep cuts</button></div>
+      <p class="fine">${mode === 'hits' ? `Gold, Platinum and Diamond songs only. ${DROP_PAY.hits} coins` : `Any song in the crate, however obscure. ${DROP_PAY.deep} coins`} for each song you name, half as much again if you answer within ${DROP_FAST} seconds, ${DROP_OWNED} more if it's already in your binder, and ${DROP_PERFECT} for five out of five. You have ${DROP_TIME} seconds a clip. Sound plays even when crates are muted.</p>
+      <button class="btn" id="drop-start">Drop the needle</button></div>`;
+    $('#drop-start').addEventListener('click', startDrop);
+    return;
+  }
+  const q = D.qs[D.i], p = D.picked, last = D.i === DROP_ROUND - 1;
+  const pips = D.qs.map((x, i) => `<i class="${i < D.i || (i === D.i && p) ? x.got : ''}"></i>`).join('');
+  const color = D.key === 'all' ? 'var(--hot)' : SETS[D.key].color;
+  const verdict = !p ? '' : p.right
+    ? `<p class="result got"><b>Right!</b> +${p.pay} coins${p.fast ? ' · quick answer' : ''}${p.owned ? ' · in your binder' : ''}</p>`
+    : `<p class="result"><b>${p.n < 0 ? "Time's up." : 'Not this time.'}</b> It was ${esc(q.card.title)} by ${esc(q.card.artist)}.</p>`;
+  const reveal = !p ? '' : `<div class="drop-reveal">${cardHTML(q.card, { badge: copies(owned(q.card.id)) ? '<span class="badge dup">Yours</span>' : '' })}</div>`;
+  const end = p && last ? `<div class="empty drop-end"><h2>${D.right} of ${DROP_ROUND}${D.perfect ? ', a perfect round' : ''}</h2>
+      <p>You earned ${fmt(D.coins)} coins${D.perfect ? `, including the ${DROP_PERFECT}-coin bonus` : ''}.</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="drop-again">Play again</button><button class="btn ghost" id="drop-change">Change crate</button></div></div>` : '';
+  el.innerHTML = `<div class="drop-stage" style="--c:${esc(color)}">
+    <div class="stat-call">Clip ${D.i + 1} of ${DROP_ROUND} · <b>${D.key === 'all' ? 'All sets' : esc(SETS[D.key].name)}</b></div>
+    <div class="pips" aria-label="Clips">${pips}</div>
+    <div class="drop-deck"><div class="vinyl${D.t0 && !p ? ' spin' : ''}" aria-hidden="true"><i></i></div>
+      <div class="dtimer" aria-hidden="true"><i style="width:${p ? 0 : 100}%"></i></div>
+      <p class="fine" aria-live="polite">${D.needTap ? 'Your browser held back the sound.' : D.loading ? 'Cueing up the record…' : p ? '' : 'Which song is this?'}</p>
+      ${D.needTap ? '<button class="btn" id="drop-retry">Play the clip</button>' : ''}</div>
+    <div class="choices">${q.choices.map((c, i) => {
+      const cls = p ? (c === q.card ? 'right' : i === p.n ? 'wrong' : 'dim') : '';
+      return `<button class="choice ${cls}" data-choice="${i}" ${p || !D.t0 ? 'disabled' : ''}><b>${esc(c.title)}</b><span>${esc(c.artist)}</span></button>`;
+    }).join('')}</div>
+    ${verdict}
+    ${p && !last ? '<div class="row" style="justify-content:center"><button class="btn" id="drop-next">Next clip</button></div>' : ''}
+    ${end}${reveal}</div>`;
+  el.querySelectorAll('[data-choice]').forEach(b => b.addEventListener('click', () => answerDrop(+b.dataset.choice)));
+  $('#drop-next')?.addEventListener('click', () => { D.i++; playDrop(); });
+  $('#drop-retry')?.addEventListener('click', () => { D.needTap = false; playDrop(); });
+  $('#drop-again')?.addEventListener('click', startDrop);
+  $('#drop-change')?.addEventListener('click', () => { stopPreview(); D = null; renderDrop(); });
+  (p ? $('#drop-next') || $('#drop-again') : null)?.focus();
+}
+function leaveDrop() { if (!D) return; clearInterval(D.timer); stopPreview(); D = null; }
+
 // ---------- save dialog ----------
 function openSave() {
   const ov = $('#save'); ov.hidden = false;
@@ -656,12 +784,14 @@ function openSave() {
 
 // ---------- routing ----------
 function route(keepPage) {
-  const tab = ['dig', 'binder', 'clash'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dig';
+  const tab = ['dig', 'binder', 'clash', 'drop'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dig';
+  if (tab !== 'drop') leaveDrop();
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab === 'dig') renderDig();
   if (tab === 'binder') renderBinder(keepPage === true);
   if (tab === 'clash') renderClash();
+  if (tab === 'drop') renderDrop();
 }
 
 // ---------- boot ----------
@@ -734,6 +864,8 @@ document.addEventListener('click', e => {
     return $('#sound').focus();
   }
   const crate = t.closest('[data-crate]'); if (crate) return openCrate(crate.dataset.crate);
+  const dset = t.closest('[data-drop-set]'); if (dset) { dropPick.key = dset.dataset.dropSet; return renderDrop(); }
+  const dmode = t.closest('[data-drop-mode]'); if (dmode) { dropPick.mode = dmode.dataset.dropMode; return renderDrop(); }
   const set = t.closest('[data-set]'); if (set) { $('#f-set').value = set.dataset.set; return renderBinder(); }
   const pg = t.closest('[data-page]'); if (pg) { B.page += +pg.dataset.page; renderBinder(true); return $('#view-binder').scrollIntoView({ behavior: 'smooth' }); }
   const play = t.closest('[data-play]'); if (play) return playCard(+play.dataset.play);
