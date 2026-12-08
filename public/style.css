@@ -491,3 +491,14 @@ h2{font-family:var(--f);font-weight:800;font-size:20px;letter-spacing:-.01em;lin
 .chase-card .row{margin:0;flex-wrap:wrap}
 .chase-card .eyebrow{margin:0;color:var(--c);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
 @media (max-width:560px){.chase-card{grid-template-columns:72px 1fr;gap:12px}.chase-card h2{font-size:17px}}
+
+/* Opening several crates at once */
+.crate-ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.bulk-ctl{display:flex;gap:8px;align-items:center}
+.ctl-label{color:var(--mute);font-weight:700;font-size:14px}
+.bulk-cost{color:var(--mute);margin:-6px 0 14px;font-size:14px}
+.pack-count{margin:0;font-weight:800;font-size:18px}
+.bigpack.stack .sleeve{box-shadow:8px 8px 0 -2px rgb(255 255 255/.18),16px 16px 0 -4px rgb(255 255 255/.1),0 20px 40px -18px #000,inset 0 -40px 60px -30px rgb(0 0 0/.5)}
+.hand.bulk{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+@media(max-width:700px){.hand.bulk{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}}
+@media(max-width:560px){.bulk-ctl .ctl-label{display:none}}

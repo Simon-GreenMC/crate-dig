@@ -353,8 +353,21 @@ function renderChase() {
       <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div>
       <div class="row"><button class="btn small" data-crate="${esc(a.set)}">Dig the ${esc(SETS[a.set].name)} crate</button><button class="btn ghost small" data-chase="${esc(a.id)}">Stop chasing</button></div></div></div>`;
 }
+// Opening several crates at once: 1, 5, 10 or as many as you can pay for (free crates first,
+// then coins), up to MAX_BULK, dealt as one big pack.
+const MAX_BULK = 100, BULK_OPTS = [1, 5, 10, 'max'];
+const canOpen = () => Math.min(MAX_BULK, S.free + Math.floor(S.coins / PACK_PRICE));
+const bulkCount = () => Math.max(1, Math.min(S.bulk === 'max' ? MAX_BULK : S.bulk || 1, canOpen()));
+function costText(n) {
+  const free = Math.min(S.free, n), coins = (n - free) * PACK_PRICE;
+  return [free ? (free === n ? 'Free' : `${free} free`) : '', coins ? `${fmt(coins)} coins` : ''].filter(Boolean).join(' + ');
+}
 function renderCrates() {
-  const price = S.free > 0 ? 'Free' : `${PACK_PRICE} coins`;
+  // A tile says how many crates it opens; the line above the crates gives the cost.
+  const n = bulkCount(), price = n > 1 ? `×${n}${S.free >= n ? ' free' : ''}` : S.free > 0 ? 'Free' : `${PACK_PRICE} coins`;
+  const room = canOpen();
+  $('#bulk').innerHTML = BULK_OPTS.map(o => `<button data-bulk="${o}" aria-pressed="${(S.bulk || 1) === o}">${o === 'max' ? `Max${room > 1 ? ` (${room})` : ''}` : o}</button>`).join('');
+  $('#bulk-cost').textContent = room ? `${n > 1 ? `Opens ${n} crates as one pack` : 'Opens one crate'} · ${costText(n)}` : `Not enough coins for a crate`;
   const crate = key => {
     const pool = CARDS.filter(c => inSet(c, key));
     const got = pool.filter(c => copies(owned(c.id))).length;
@@ -391,12 +404,18 @@ function rollPack(key) {
   return out.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
 }
 
-function openCrate(key) {
+function openCrate(key, want = bulkCount()) {
   tickFree();
-  if (S.free > 0) { if (S.free >= FREE_MAX) S.freeAt = Date.now(); S.free--; }
-  else if (S.coins >= PACK_PRICE) S.coins -= PACK_PRICE;
-  else { toast('Not enough coins. Sell duplicates or win a Clash.'); return; }
-  const pulls = rollPack(key);
+  const n = Math.min(want, canOpen());
+  if (n < 1) { toast('Not enough coins. Sell duplicates or win a Clash.'); return; }
+  for (let i = 0; i < n; i++) {
+    if (S.free > 0) { if (S.free >= FREE_MAX) S.freeAt = Date.now(); S.free--; }
+    else S.coins -= PACK_PRICE;
+  }
+  // Each crate is rolled on its own (the fifth card and the pity count work per crate), then
+  // they're dealt together, rarest last.
+  const pulls = Array.from({ length: n }, () => rollPack(key)).flat();
+  if (n > 1) pulls.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
   for (const p of pulls) {
     const o = S.owned[p.card.id] || (S.owned[p.card.id] = { n: 0, f: 0, at: 0 });
     p.isNew = copies(o) === 0;
@@ -414,21 +433,21 @@ function openCrate(key) {
     const last = pulls.filter(p => p.card.album === aid && p.isNew).pop();
     if (last) last.completes = a;
   }
-  S.opened++;
+  S.opened += n;
   const st = S.stats ||= {};
   st.pulls ||= [0, 0, 0, 0, 0];
   for (const p of pulls) { st.pulls[p.card.rarity]++; if (p.foil) st.foils = (st.foils || 0) + 1; }
   save(); renderWallet();
   // Goals count each card when it's flipped, and the crate once every card is showing.
-  showPack(key, pulls);
+  showPack(key, pulls, n);
 }
 
-function showPack(key, pulls) {
-  const ov = $('#pack');
+function showPack(key, pulls, crates = 1) {
+  const ov = $('#pack'), bulk = crates > 1;
   let opened = 0;
   ov.hidden = false;
   ov.innerHTML = `<div class="pack-top">${fastButton()}${soundButton()}</div><div class="pack-stage"><p class="pack-hint" aria-live="polite">Tap the crate to tear it open</p>
-    <button class="bigpack" style="--c:${key === 'all' ? 'var(--hot)' : esc(SETS[key].color)}" aria-label="Tear the crate open">${sleeveHTML(key)}</button></div>`;
+    ${bulk ? `<p class="pack-count">${crates} crates · ${pulls.length} cards</p>` : ''}<button class="bigpack${bulk ? ' stack' : ''}" style="--c:${key === 'all' ? 'var(--hot)' : esc(SETS[key].color)}" aria-label="Tear the crate open">${sleeveHTML(key)}</button></div>`;
   const hint = ov.querySelector('.pack-hint');
   const pack = ov.querySelector('.bigpack');
   pack.focus();
@@ -447,7 +466,8 @@ function showPack(key, pulls) {
     if (best >= 3) stage.classList.add('rays');
     if (best === 4) hint.textContent = 'Something special in this one…';
     // Look up the clips now so each one can start the moment its card flips.
-    if (!S.muted) pulls.forEach(p => clipFor(p.card).catch(() => {}));
+    // (A big pack looks up only the rarest card's clip, which plays at the end.)
+    if (!S.muted) (bulk ? pulls.slice(-1) : pulls).forEach(p => clipFor(p.card).catch(() => {}));
     if (S.fast) { deal(); $('#reveal-all').click(); return; }
     setTimeout(() => { pack.classList.add('torn'); setTimeout(deal, calm ? 0 : 850); }, calm ? 0 : best >= 3 ? 900 : 450);
   });
@@ -456,19 +476,23 @@ function showPack(key, pulls) {
     hint.textContent = 'Tap each card to flip it';
     pack.remove();
     const stage = ov.querySelector('.pack-stage');
-    stage.insertAdjacentHTML('beforeend', `<div class="hand">${pulls.map((p, i) => `<button class="flip g${p.card.rarity}" style="--i:${i}" aria-label="Flip card ${i + 1}">
+    // A big pack puts the buttons above its cards, and its cards deal in quickly.
+    const summary = '<div class="summary"><button class="btn ghost" id="reveal-all">Reveal all</button></div>';
+    stage.insertAdjacentHTML('beforeend', `${bulk ? summary : ''}<div class="hand${bulk ? ' bulk' : ''}">${pulls.map((p, i) => `<button class="flip g${p.card.rarity}" style="--i:${bulk ? (Math.min(i, 40) * 0.2).toFixed(1) : i}" aria-label="Flip card ${i + 1}">
       <div class="in"><div class="back">Crate Dig</div><div class="face">${cardHTML(p.card, { foil: p.foil, badge: p.isNew ? '<span class="badge">New</span>' : `<span class="badge dup">×${p.count}</span>` })}</div></div></button>`).join('')}</div>
-      <div class="summary"><button class="btn ghost" id="reveal-all">Reveal all</button></div>`);
+      ${bulk ? '' : summary}`);
     stage.querySelectorAll('.flip').forEach((b, i) => b.addEventListener('click', () => flip(b, pulls[i])));
     $('#reveal-all').addEventListener('click', () => {
       const flips = [...stage.querySelectorAll('.flip')];
-      flips.filter(b => !b.classList.contains('open')).forEach((b, n) => setTimeout(() => flip(b, pulls[flips.indexOf(b)]), n * (S.fast ? 60 : 160)));
+      const step = Math.min(S.fast ? 60 : 160, 4000 / flips.length);
+      // A big pack's auto-reveal plays no clips on the way; the rarest card plays when it's done.
+      flips.filter(b => !b.classList.contains('open')).forEach((b, n) => setTimeout(() => flip(b, pulls[flips.indexOf(b)], bulk), n * step));
     });
   }
-  function flip(b, p) {
+  function flip(b, p, quiet) {
     if (b.classList.contains('open')) { if (opened === pulls.length) openDetail(p.card.id); return; }
     b.classList.add('open');
-    if (!S.muted && previewTrack(p.card)) playPreview(p.card);
+    if (!S.muted && !quiet && previewTrack(p.card)) playPreview(p.card);
     b.setAttribute('aria-label', `${p.card.title} by ${p.card.artist}, ${RAR[p.card.rarity]}${p.foil ? ' foil' : ''}`);
     if (p.card.rarity >= 3) {
       if (p.card.rarity === 4) { b.classList.add('big'); banner(p.foil ? 'Diamond foil!' : 'Diamond!'); }
@@ -486,15 +510,20 @@ function showPack(key, pulls) {
     if (++opened === pulls.length) finish();
   }
   function finish() {
-    track('crate');
+    track('crate', null, crates);
     const fresh = pulls.filter(p => p.isNew).length;
     const done = pulls.filter(p => p.completes).map(p => p.completes);
-    hint.textContent = done.length ? `Album${done.length > 1 ? 's' : ''} complete: ${done.map(a => a.title).join(', ')}`
-      : fresh ? `${fresh} new song${fresh > 1 ? 's' : ''} for your binder` : 'All repeats this time. Sell the spares in your binder.';
-    if (done.length) ov.querySelector('.pack-stage').insertAdjacentHTML('beforeend', `<div class="unlocks"><h2>Album unlocked</h2>
+    const plural = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
+    // A big pack sums up what came out of it.
+    const tally = bulk ? [fresh ? plural(fresh, 'new song') : 'no new songs', ...[4, 3].map(r => [r, pulls.filter(p => p.card.rarity === r).length]).filter(([, k]) => k).map(([r, k]) => `${k} ${RAR[r]}`),
+      ...(pulls.some(p => p.foil) ? [plural(pulls.filter(p => p.foil).length, 'foil')] : [])].join(' · ') : '';
+    hint.textContent = done.length ? `Album${done.length > 1 ? 's' : ''} complete: ${done.map(a => a.title).join(', ')}${bulk ? ` · ${tally}` : ''}`
+      : bulk ? `${crates} crates: ${tally}` : fresh ? `${fresh} new song${fresh > 1 ? 's' : ''} for your binder` : 'All repeats this time. Sell the spares in your binder.';
+    if (bulk && !S.muted) { const top = pulls[pulls.length - 1]; if (previewTrack(top.card)) playPreview(top.card); }
+    if (done.length) ov.querySelector(bulk ? '.hand' : '.pack-stage').insertAdjacentHTML(bulk ? 'beforebegin' : 'beforeend', `<div class="unlocks"><h2>Album unlocked</h2>
       <div class="unlock-row">${done.map(a => `<button class="unlock" data-open="${esc(a.id)}" aria-label="${esc(a.title)} album, +${ALBUM_BONUS[a.rarity]} coins">${cardHTML(a)}<span>+${ALBUM_BONUS[a.rarity]} coins</span></button>`).join('')}</div></div>`);
-    const canAgain = S.free > 0 || S.coins >= PACK_PRICE;
-    ov.querySelector('.summary').innerHTML = `<button class="btn" id="again" ${canAgain ? '' : 'disabled'}>Dig another (${S.free > 0 ? 'free' : PACK_PRICE + ' coins'})</button>
+    const more = bulkCount(), canAgain = canOpen() > 0;
+    ov.querySelector('.summary').innerHTML = `<button class="btn" id="again" ${canAgain ? '' : 'disabled'}>Dig ${more > 1 ? `${more} more` : 'another'} (${canAgain ? costText(more).replace(/^Free$/, 'free') : PACK_PRICE + ' coins'})</button>
       <button class="btn ghost" id="done">Done</button>`;
     $('#again').addEventListener('click', () => openCrate(key));
     $('#done').addEventListener('click', closePack);
@@ -1418,6 +1447,7 @@ document.addEventListener('click', e => {
     return renderChase();
   }
   const ctab = t.closest('[data-crates]'); if (ctab) { S.crateTab = ctab.dataset.crates; save(); return renderCrates(); }
+  const bk = t.closest('[data-bulk]'); if (bk) { S.bulk = bk.dataset.bulk === 'max' ? 'max' : +bk.dataset.bulk; save(); return renderCrates(); }
   const dset = t.closest('[data-drop-set]'); if (dset) { dropPick.key = dset.dataset.dropSet; return renderDrop(); }
   const dmode = t.closest('[data-drop-mode]'); if (dmode) { dropPick.mode = dmode.dataset.dropMode; return renderDrop(); }
   const set = t.closest('[data-set]'); if (set) { $('#f-set').value = set.dataset.set; return renderBinder(); }
