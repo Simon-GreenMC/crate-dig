@@ -820,8 +820,10 @@ async function main() {
     a.tracks = a.songs.length;
   }
   // Years set by hand where neither Deezer nor MusicBrainz has the first release (Past Masters).
-  const { years = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  const { years = {}, credits = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
   for (const [id, y] of Object.entries(years)) if (byId.has('a' + id)) byId.get('a' + id).year = y;
+  // Credits set by hand: Deezer credits some soundtrack songs to the characters, not the actors.
+  for (const [id, c] of Object.entries(credits)) if (id[0] !== "_") { const s = songById.get(id); if (s) Object.assign(s, c); else console.log(`  credit for ${id}: song not in the game`); }
   for (const s of songs) { const a = byId.get(s.album); Object.assign(s, { year: a.year, albumTitle: a.title }); }
 
   // Songs from the 500 greatest songs list: Diamond and always foil.

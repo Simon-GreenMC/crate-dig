@@ -210,5 +210,60 @@
   },
   "years": {
     "12047968": 1988
+  },
+  "credits": {
+    "_note": "Song credits set by hand, by song id. High School Musical credits come from the album's track listing on Wikipedia; Deezer credits the characters.",
+    "t4242706": {
+      "artist": "Zac Efron & Vanessa Hudgens"
+    },
+    "t4242707": {
+      "artist": "Zac Efron"
+    },
+    "t4242708": {
+      "artist": "Ashley Tisdale & Lucas Grabeel"
+    },
+    "t4242709": {
+      "artist": "Zac Efron & Vanessa Hudgens"
+    },
+    "t4242712": {
+      "artist": "Ashley Tisdale & Lucas Grabeel"
+    },
+    "t4242713": {
+      "artist": "Zac Efron & Vanessa Hudgens"
+    },
+    "t4242715": {
+      "artist": "High School Musical Cast"
+    },
+    "t3058861": {
+      "artist": "High School Musical Cast"
+    },
+    "t3058862": {
+      "artist": "Ashley Tisdale & Lucas Grabeel"
+    },
+    "t3058864": {
+      "artist": "Zac Efron & Vanessa Hudgens"
+    },
+    "t3058865": {
+      "artist": "Lucas Grabeel & Corbin Bleu"
+    },
+    "t3058866": {
+      "artist": "Ashley Tisdale & Zac Efron",
+      "title": "You Are the Music in Me (Sharpay Version)"
+    },
+    "t3058867": {
+      "artist": "Zac Efron & Vanessa Hudgens"
+    },
+    "t3058868": {
+      "artist": "Zac Efron"
+    },
+    "t3058869": {
+      "artist": "Zac Efron & Vanessa Hudgens"
+    },
+    "t3058871": {
+      "artist": "Ashley Tisdale & Lucas Grabeel"
+    },
+    "t7675413": {
+      "artist": "Alan Silvestri"
+    }
   }
 }
