@@ -507,11 +507,13 @@ const SORT_OPTS = {
   artists: [['no', 'Genre'], ['az', 'Name A to Z'], ['prog', 'Most collected'], ['year', 'Earliest album first']],
   colls: [],
 };
-function setView(view) {
+function setView(view, keepMenus) {
   B.view = view;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-  $('#f-own').innerHTML = OWN_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  $('#f-sort').innerHTML = SORT_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  if (!keepMenus) {
+    $('#f-own').innerHTML = OWN_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    $('#f-sort').innerHTML = SORT_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  }
   $('#q').placeholder = { songs: 'Search songs you own', albums: 'Search albums', artists: 'Search artists', colls: '' }[view];
   if (view === 'colls') B.coll = null;
   $('#f-rar').closest('label').style.display = view === 'artists' ? 'none' : '';
@@ -568,8 +570,28 @@ function renderArtists(q, set, own, sort) {
   $('#grid').innerHTML = list.length ? list.map(artistTile).join('') : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
   $('#pager').innerHTML = '';
 }
+// The binder's view, set, rarity, filter and sort come back after a reload.
+const VIEW_KEY = 'crate-dig-binder-v1';
+function rememberView() {
+  try { localStorage.setItem(VIEW_KEY, JSON.stringify({ view: B.view, set: $('#f-set').value, rar: $('#f-rar').value, own: $('#f-own').value, sort: $('#f-sort').value })); } catch { }
+}
+function restoreView() {
+  let v = {};
+  try { v = JSON.parse(localStorage.getItem(VIEW_KEY)) || {}; } catch { }
+  const view = SORT_OPTS[v.view] ? v.view : 'songs';
+  B.view = view;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+  $('#f-own').innerHTML = OWN_OPTS[view].map(([x, t]) => `<option value="${x}">${t}</option>`).join('');
+  $('#f-sort').innerHTML = SORT_OPTS[view].map(([x, t]) => `<option value="${x}">${t}</option>`).join('');
+  // A value the menus no longer offer (a set taken out of the game) falls back to the first option.
+  for (const [id, val] of [['#f-set', v.set], ['#f-rar', v.rar], ['#f-own', v.own], ['#f-sort', v.sort]]) {
+    const el = $(id); if (val != null && [...el.options].some(o => o.value === val)) el.value = val;
+  }
+  setView(view, true);
+}
 function renderBinder(keepPage) {
   if (!keepPage) B.page = 0;
+  rememberView();
   $('#view-binder').classList.toggle('in-colls', B.view === 'colls');
   $('.seg [data-view="colls"]').dataset.claim = collsToClaim() || '';
   if (B.view === 'colls') { renderCollections(); return renderSellButton(); }
@@ -1306,7 +1328,7 @@ async function boot() {
   $('#f-set').innerHTML = '<option value="">All sets</option>' + SET_LIST.map(s => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join('');
   $('#f-rar').innerHTML += RAR.map((r, i) => `<option value="${i}">${r}</option>`).join('');
   $('#loading').remove();
-  setView('songs');
+  restoreView();
   renderWallet();
   setInterval(renderWallet, 1000);
   route();
@@ -1360,6 +1382,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#rules').hidden) $('#rules').hidden = true;
   if (e.key === 'Escape' && !$('#dupes').hidden) $('#dupes').hidden = true;
   if (e.key === 'Escape' && !$('#pack').hidden && $('#done')) closePack();
+  // In a crate: Space flips the next card (or tears the crate open), R reveals the rest, D digs another.
+  if (!$('#pack').hidden && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const onButton = e.target.closest?.('button, a, input, select, textarea');
+    const key = e.key.toLowerCase();
+    if (key === ' ' && !onButton) {
+      const next = $('#pack .bigpack') || $('#pack .flip:not(.open)');
+      if (next) { e.preventDefault(); next.click(); }
+    }
+    if (key === 'r' && $('#reveal-all')) $('#reveal-all').click();
+    if (key === 'd' && $('#again') && !$('#again').disabled) $('#again').click();
+  }
 });
 ['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
 $('#sell-dupes').addEventListener('click', sellDupes);
@@ -1371,6 +1404,9 @@ $('#filter-btn').addEventListener('click', () => {
 });
 $('#filter-reset').addEventListener('click', () => { ['#f-rar', '#f-own', '#f-sort'].forEach(id => { $(id).selectedIndex = 0; }); renderBinder(); });
 $('#open-save').addEventListener('click', openSave);
+// Back to top shows once the page is scrolled a couple of screens down.
+addEventListener('scroll', () => { $('#to-top').hidden = scrollY < innerHeight * 2; }, { passive: true });
+$('#to-top').addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('#to-top').hidden = true; });
 $('#open-stats').addEventListener('click', openStats);
 $('#open-rules').addEventListener('click', () => { $('#rules').hidden = false; $('#rules [data-close]').focus(); });
 $('#copy-save').addEventListener('click', async () => {
