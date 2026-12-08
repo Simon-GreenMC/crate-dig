@@ -287,7 +287,7 @@ async function releaseGroup(a, all = false) {
     const late = r => a.year && (year(r['first-release-date']) || 0) > a.year + 2;
     return (res['release-groups'] || []).filter(r => r.score >= 90 && loose(r.title) === loose(a.title) && artistOk(r['artist-credit']) && !late(r));
   };
-  for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean))]) {
+  for (const artist of [...new Set([a.artist, a.dzArtist].filter(Boolean).flatMap(n => [n, ...(n.includes(' / ') ? n.split(' / ') : [])]))]) {
     let found = await search(artist, 10);
     if (!found.length && a.year) found = await search(artist, 100);
     if (!found.length) continue;
