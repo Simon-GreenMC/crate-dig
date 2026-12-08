@@ -196,7 +196,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     if (!a.mbBuilt) a.tracks.data = (await api(`/album/${a.id}/tracks?limit=300`)).data;
     // Without MusicBrainz's tracklist to go by, a deluxe edition keeps its first disc only.
     if (!a.rg && DELUXE.test(a.title) && a.tracks.data.some(t => t.disk_number > 1)) a.tracks.data = a.tracks.data.filter(t => t.disk_number === 1);
-    // Every playable song in album order, one version of each title across the artist. A listed
+    // Every playable song in album order, one version of each title across the artist (a listed
+    // song is kept on its listed album even when an earlier album had it as a bonus track). A listed
     // compilation, live album or various-artists album keeps all its songs, even ones the
     // artist's studio albums also have.
     const own = a.listed && (various || a.record_type === 'compile' || COMPILATION.test(a.title)
@@ -211,7 +212,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       const key = keyOf(t), isListed = listedHere.has(norm(t.title)) || listedHere.has(norm(t.title_short || t.title));
       // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
       const sid = t.mbOnly ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
-      if (t.readable === false || (extra(t) && !isListed && !liveOk(t)) || (!own && songTitles.has(key)) || seen.has(sid)) return;
+      if (t.readable === false || (extra(t) && !isListed && !liveOk(t)) || (!own && !isListed && songTitles.has(key)) || seen.has(sid)) return;
+      if (isListed && chosen.some(c => keyOf(c) === key)) return;
       if (!own) songTitles.add(key);
       seen.add(sid);
       chosen.push(Object.assign(t, { position: i + 1, sid }));
