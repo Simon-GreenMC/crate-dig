@@ -168,7 +168,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     a.listed = info;
     titles.add(norm(cleanTitle(a.title)));
     if (!info.onlyTrack && !a.rg) {
-      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : artist.name, year: info.year }); }
+      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : a.artist?.name || artist.name, year: info.year }); }
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
     }
     kept.push(a); playable(a).slice(0, 8).map(keyOf).forEach(k => keptTitles.add(k));
@@ -188,7 +188,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
     }
   }
-  kept.sort((a, b) => (a.release_date || '').localeCompare(b.release_date || ''));
+  // Listed albums first, so their songs are theirs rather than a compilation's; then oldest first.
+  kept.sort((a, b) => !!b.listed - !!a.listed || (a.release_date || '').localeCompare(b.release_date || ''));
 
   const albums = [], songs = [];
   const songTitles = new Set();
