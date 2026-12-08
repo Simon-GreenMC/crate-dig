@@ -32,7 +32,79 @@ let S;
 // ---------- save ----------
 const fresh = () => ({ v: 1, coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 }, drop: { rounds: 0, right: 0, best: 0 } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch {} return fresh(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+function save() { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue(); }
+
+// ---------- cloud save ----------
+// Opened as a Claude artifact by someone signed in, the save also goes to that person's private
+// storage there, so it follows them to other devices. The hosted site has no server, so it only
+// keeps the save in the browser (and the save code).
+const CLOUD = { doc: null, timer: 0, busy: false, again: false, last: '', at: 0, loadedAt: 0 };
+const plural = (n, w) => `${fmt(n)} ${w}${n === 1 ? '' : 's'}`;
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+async function cloudInit() {
+  if (!window.claude?.use) return;
+  const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  if (!db || !user) return;
+  const id = await user.id().catch(() => null);
+  if (!id) return;
+  const doc = db.collection('data/users/' + id).doc('save');
+  // Only a read from the server counts: a cached "nothing there" doesn't mean nothing is stored.
+  let snap = null;
+  for (let i = 0; i < 2 && !(snap && !snap.metadata?.fromCache); i++) {
+    try { snap = await withTimeout(doc.get(), 10000); } catch { snap = null; }
+    if (snap?.metadata?.fromCache) await new Promise(r => setTimeout(r, 3000));
+  }
+  if (!snap || snap.metadata?.fromCache) return;
+  CLOUD.doc = doc;
+  const remote = snap.exists ? snap.data() : null;
+  let r = null;
+  try { r = remote?.save ? JSON.parse(remote.save) : null; } catch {}
+  // Compare with this device's save as it was when the page opened: small saves since then
+  // (today's goals, a free crate refilling) don't make it the newer one.
+  const empty = !S.opened && !distinct().length, same = r && JSON.stringify(r.owned) === JSON.stringify(S.owned);
+  if (r?.v === 1 && !same && empty && (r.opened || Object.keys(r.owned || {}).length)) {
+    CLOUD.last = remote.save; adoptSave(r); toast(`Loaded your cloud save: ${fmt(remote.songs || 0)} songs.`); return;
+  }
+  if (r?.v === 1 && (remote.savedAt || 0) > CLOUD.loadedAt) {
+    CLOUD.last = remote.save;
+    if (same) adoptSave(r); else offerCloud(r, remote);
+    return;
+  }
+  cloudPush();
+}
+function adoptSave(r) { S = { ...fresh(), ...r }; save(); renderWallet(); route(); }
+function offerCloud(r, remote) {
+  const ov = $('#cloud');
+  ov.hidden = false;
+  $('#cloud-body').innerHTML = `<h2>Pick a save</h2>
+    <p>Your cloud save from ${esc(new Date(remote.savedAt).toLocaleString())} has ${plural(remote.songs || 0, 'song')} and ${fmt(r.coins || 0)} coins.
+      This device has ${plural(distinct().length, 'song')} and ${fmt(S.coins)} coins. Which one do you want to keep playing?</p>
+    <div class="row"><button class="btn" id="cloud-use">Use the cloud save</button><button class="btn ghost" id="cloud-keep">Keep this device's</button></div>
+    <p class="fine">The one you don't pick is replaced. You can copy this device's save code first from Save and restore.</p>`;
+  $('#cloud-use').onclick = () => { ov.hidden = true; adoptSave(r); toast('Loaded your cloud save.'); };
+  $('#cloud-keep').onclick = () => { ov.hidden = true; cloudPush(); toast('Kept this device. It is now your cloud save.'); };
+  $('#cloud-use').focus();
+}
+function cloudQueue() {
+  if (!CLOUD.doc || !$('#cloud')?.hidden) return;
+  clearTimeout(CLOUD.timer);
+  CLOUD.timer = setTimeout(cloudPush, 3000);
+}
+async function cloudPush() {
+  if (!CLOUD.doc || !$('#cloud').hidden) return;
+  clearTimeout(CLOUD.timer);
+  if (CLOUD.busy) { CLOUD.again = true; return; }
+  const body = JSON.stringify(S);
+  if (body === CLOUD.last) return;
+  CLOUD.busy = true;
+  try {
+    await CLOUD.doc.set({ save: body, savedAt: S.savedAt || Date.now(), songs: distinct().length, coins: S.coins });
+    CLOUD.last = body; CLOUD.at = Date.now();
+  } catch {}
+  CLOUD.busy = false;
+  if (CLOUD.again) { CLOUD.again = false; cloudPush(); }
+}
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudPush(); });
 const owned = id => S.owned[id];
 const copies = o => o ? o.n + o.f : 0;
 const distinct = () => Object.keys(S.owned).filter(id => BY_ID[id] && copies(S.owned[id]) > 0);
@@ -1049,7 +1121,7 @@ function leaveDrop() { if (!D) return; clearInterval(D.timer); stopPreview(); D 
 function openSave() {
   const ov = $('#save'); ov.hidden = false;
   $('#save-code').value = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  $('#save-msg').textContent = '';
+  $('#save-msg').textContent = CLOUD.doc ? `Cloud save is on for your Claude account${CLOUD.at ? `, last saved at ${new Date(CLOUD.at).toLocaleTimeString()}` : ''}.` : '';
   $('#copy-save').focus();
 }
 
@@ -1150,6 +1222,7 @@ async function boot() {
     CARDS.filter(c => inSet(c, key)).forEach(c => POOL[key][c.rarity].push(c));
   }
   S = load();
+  CLOUD.loadedAt = S.savedAt || 0;
   // Forget cards from older builds that are no longer in the game.
   for (const id of Object.keys(S.owned)) if (!BY_ID[id]) delete S.owned[id];
   S.claimed = S.claimed || {};
@@ -1161,6 +1234,7 @@ async function boot() {
   renderWallet();
   setInterval(renderWallet, 1000);
   route();
+  cloudInit().catch(() => {});
 }
 
 // events

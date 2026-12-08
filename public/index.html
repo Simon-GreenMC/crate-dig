@@ -111,7 +111,7 @@
 <div class="overlay" id="save" hidden aria-modal="true" role="dialog" aria-label="Save and restore">
   <div class="sheet">
     <h2>Save and restore</h2>
-    <p>Your collection lives in this browser. Copy the save code to move it to another device, or paste one here to load it.</p>
+    <p>Your collection lives in this browser. Played as a Claude artifact while signed in, it's also kept in your Claude account. Copy the save code to move it to another device, or paste one here to load it.</p>
     <textarea id="save-code" rows="5" aria-label="Save code" spellcheck="false"></textarea>
     <div class="row">
       <button class="btn" id="copy-save">Copy save code</button>
@@ -121,6 +121,9 @@
     </div>
     <p class="fine" id="save-msg" aria-live="polite"></p>
   </div>
+</div>
+<div class="overlay" id="cloud" hidden aria-modal="true" role="dialog" aria-label="Pick a save">
+  <div class="sheet" id="cloud-body"></div>
 </div>
 <div class="overlay" id="stats" hidden aria-modal="true" role="dialog" aria-label="Your stats">
   <div class="sheet stats-sheet" id="stats-body"></div>
