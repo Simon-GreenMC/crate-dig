@@ -418,3 +418,20 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .dupe-actions .btn{width:100%}
 .dupe-actions .fine{margin:8px 0 0}
 @media(max-width:600px){.filters input{flex:1 1 100%}.filters .btn{flex:1 1 0}}
+
+/* simpler cards in the binder grid: art, title, artist and rarity; the full card is on its page */
+.grid .card{aspect-ratio:auto}
+.grid .card .frame{position:relative;inset:auto}
+.grid .card .stats,.grid .card .kind,.grid .card .meta>span:first-child{display:none}
+.grid .card .info{gap:1.6cqw;padding:3.6cqw 4.4cqw}
+.grid .card .meta{border-top:0;padding-top:1cqw;justify-content:flex-start}
+.grid .card .ttl{font-size:7.6cqw}
+.grid .card .ttl{min-height:2.16em}
+.grid .card .art{width:100%}
+.grid .card.track .art img{inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.grid .card.track .art::after{display:none}
+.grid .card .lock{left:4cqw;right:4cqw;top:84cqw;border-radius:0 0 2.5cqw 2.5cqw;padding:2.4cqw 4cqw;box-shadow:none;display:flex;align-items:center;gap:3cqw;text-align:start;font-size:5cqw}
+.grid .card .lock b{display:inline;font-family:var(--f);font-weight:800;font-size:5.4cqw;white-space:nowrap}
+.grid .card .lock .bar{flex:1;margin:0}
+.grid .card.locked .frame{filter:grayscale(.85) brightness(.62)}
+.grid .card .lock span{display:none}

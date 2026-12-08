@@ -157,7 +157,7 @@ function cardHTML(c, { foil = false, badge = '', locked = false } = {}) {
   let lock = '';
   if (locked) {
     const p = progress(c);
-    lock = `<div class="lock"><b>${p.have} of ${p.total}</b>songs found<div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(0)}%"></i></div></div>`;
+    lock = `<div class="lock"><b>${p.have} of ${p.total}</b><span>songs found</span><div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(0)}%"></i></div></div>`;
   }
   return `<div class="card r${c.rarity} ${c.kind}${foil ? ' foil' : ''}${locked ? ' locked' : ''}" data-id="${esc(c.id)}">
   <div class="frame">
