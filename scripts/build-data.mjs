@@ -111,6 +111,9 @@ const DELUXE = /deluxe|expanded|anniversary|super|legacy|collector|edition|bonus
 // Artists Deezer files under one page (set name -> Deezer name). Both get albums from that page,
 // and each keeps only the albums MusicBrainz credits to it by name.
 const SHARED = { 'The Jimi Hendrix Experience': 'Jimi Hendrix' };
+// Deezer pages whose listed albums belong to a set artist (Deezer files the original Catch a Fire
+// under The Wailers).
+const ALSO = { 'Bob Marley & The Wailers': ['The Wailers'] };
 const shared = name => name in SHARED || Object.values(SHARED).includes(name);
 const COMPILATION = new RegExp([
   /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
@@ -640,9 +643,12 @@ async function main() {
   // Deezer page (Jimi Hendrix): the list's artist name decides.
   const claimed = new Set(), listedFor = new Map();
   for (const set of SETS) for (const name of set.artists) {
-    const id = (await dzArtist(name))?.id, r = lists.byArtist.get(id);
-    if (!r) continue;
-    claimed.add(id);
+    const id = (await dzArtist(name))?.id;
+    const ids = [id, ...await Promise.all((ALSO[name] || []).map(async n => (await dzArtist(n))?.id))].filter(x => lists.byArtist.has(x));
+    if (!ids.length) continue;
+    ids.forEach(x => claimed.add(x));
+    const parts = ids.map(x => lists.byArtist.get(x));
+    const r = parts.length === 1 ? parts[0] : { dzName: parts[0].dzName, albums: new Map(parts.flatMap(p => [...p.albums])), songs: parts.flatMap(p => p.songs) };
     const credited = i => akey(mainArtist(i.artist)) === akey(name)
       || (!(name in SHARED) && !Object.keys(SHARED).some(k => akey(mainArtist(i.artist)) === akey(k)));
     const mine = shared(name) ? { albums: new Map([...r.albums].filter(([, i]) => credited(i))), songs: r.songs } : r;
