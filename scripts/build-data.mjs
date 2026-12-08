@@ -228,7 +228,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
-      songs: chosen.map(t => t.sid), rg: a.rg, live,
+      songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
     };
     albums.push(album);
     const card = t => ({
@@ -270,7 +270,8 @@ const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, 
 // MusicBrainz: the album's release group gives its canonical title, original release
 // date and cover art; one of its official releases gives the original track titles.
 async function releaseGroup(a, all = false) {
-  const names = [a.artist, a.dzArtist].filter(Boolean).map(norm);
+  // "Yusuf / Cat Stevens" also matches releases credited to either name.
+  const names = [a.artist, a.dzArtist].filter(Boolean).flatMap(n => [n, ...n.split(' / ')]).map(norm);
   const artistOk = credit => (credit || []).some(x => names.includes(norm(x.name)) || names.includes(norm(x.artist?.name || '')));
   // A year from the lists (a.year) steers the match to the original release.
   const rank = r => (strict(r.title) === strict(a.title) ? 0 : 4) + (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0)
@@ -670,6 +671,18 @@ async function main() {
     const set = SETS.find(x => x.key === (GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
     await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack ? 0 : Math.max(0, 3 - r.albums.size) });
   }
+  // The same record under two artist names (The Wailers' Catch a Fire, and Bob Marley & The
+  // Wailers' deluxe edition of it): keep the listed one.
+  const nameWords = n => new Set(n.toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !['the', 'and'].includes(w)));
+  const overlap = (x, y) => { const [p, q] = [nameWords(x), nameWords(y)].sort((m, n) => m.size - n.size); return p.size > 0 && [...p].every(w => q.has(w)); };
+  const twins = new Set();
+  for (const keep of albums.filter(a => a.listed)) for (const a of albums) {
+    if (!a.listed && a.artist !== keep.artist && tkey(a.title) === tkey(keep.title) && overlap(a.artist, keep.artist)) { twins.add(a.id); console.log(`  ${a.artist} – ${a.title} is ${keep.artist}'s listed album; left out`); }
+  }
+  if (twins.size) {
+    albums.splice(0, albums.length, ...albums.filter(a => !twins.has(a.id)));
+    songs.splice(0, songs.length, ...songs.filter(s => !twins.has(s.album)));
+  }
   console.log('Matching albums to MusicBrainz…');
   const byId = new Map(albums.map(a => [a.id, a]));
   const songById = new Map(songs.map(s => [s.id, s]));
@@ -833,7 +846,7 @@ async function main() {
     }
     if (!got && !a.cover) a.cover = null;
     if (a.cover) keep.add(a.cover + '.jpg');
-    delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.spare; if (!a.live) delete a.live; delete a.dzTracks;
+    delete a.coverUrl; delete a.dzArtist; delete a.rg; delete a.spare; delete a.listed; if (!a.live) delete a.live; delete a.dzTracks;
   }
   // A side file for checking the matches by hand; the game does not use it.
   await writeFile(path.join(CACHE, 'albums-report.json'), JSON.stringify(outAlbums.map(a => ({
