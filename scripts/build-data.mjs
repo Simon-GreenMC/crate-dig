@@ -261,7 +261,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
       id: 'a' + a.id, kind: 'album', title: ost ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
-      set: ost && a.listed.set || set.key, ...(ost ? { also: ['soundtrack'] } : {}),
+      set: ost && a.listed.set || set.key, ...(ost && a.listed.set !== 'soundtrack' ? { also: ['soundtrack'] } : {}),
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
@@ -640,6 +640,13 @@ async function resolveLists() {
   for (const e of grammy) {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
     if (a) add(a, { ...e, floor: 3, aoty: e.grammy }); else missing.push(`grammy ${e.grammy}: ${e.artist} – ${e.title}`);
+  }
+  // Film, TV, musical and game soundtracks: in Soundtracks and the set their music belongs to.
+  const osts = JSON.parse(await readFile(path.join(LISTS, 'soundtracks.json'), 'utf8')).albums;
+  console.log('Finding the soundtracks…');
+  for (const e of osts) {
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e);
+    if (a) add(a, { ...e, soundtrack: true }); else missing.push(`soundtrack: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e0 of songsList) {

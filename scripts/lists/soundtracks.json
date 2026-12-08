@@ -1,0 +1,481 @@
+{
+ "source": "Film, TV, musical and game soundtracks picked for the game; each is also in the set its music belongs to ('soundtrack' for scores).",
+ "albums": [
+  {
+   "artist": "Various Artists",
+   "title": "Top Gun",
+   "year": 1986,
+   "set": "rock",
+   "deezer": 708670
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Footloose",
+   "year": 1984,
+   "set": "pop",
+   "deezer": 14282366
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Flashdance",
+   "year": 1983,
+   "set": "pop",
+   "deezer": 70486742
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Grease",
+   "year": 1978,
+   "set": "pop",
+   "deezer": 115882092
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Pulp Fiction",
+   "year": 1994,
+   "set": "rock",
+   "deezer": 89920242
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Guardians of the Galaxy Vol. 2: Awesome Mix Vol. 2",
+   "year": 2017,
+   "set": "rock",
+   "deezer": 66272332
+  },
+  {
+   "artist": "Kendrick Lamar",
+   "title": "Black Panther: The Album",
+   "year": 2018,
+   "set": "hiphop",
+   "deezer": 56202752
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Barbie The Album",
+   "year": 2023,
+   "set": "pop",
+   "deezer": 465972055
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Spider-Man: Into the Spider-Verse",
+   "year": 2018,
+   "set": "hiphop",
+   "deezer": 81457652
+  },
+  {
+   "artist": "Metro Boomin",
+   "title": "Spider-Man: Across the Spider-Verse",
+   "year": 2023,
+   "set": "hiphop",
+   "deezer": 448581475
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Space Jam",
+   "year": 1996,
+   "set": "hiphop",
+   "deezer": 14520710
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Juno",
+   "year": 2007,
+   "set": "indie",
+   "deezer": 86615
+  },
+  {
+   "artist": "Trent Reznor and Atticus Ross",
+   "title": "The Social Network",
+   "year": 2010,
+   "set": "electronic",
+   "deezer": 5604281
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Twilight",
+   "year": 2008,
+   "set": "indie",
+   "deezer": 467339
+  },
+  {
+   "artist": "Various Artists",
+   "title": "The Hunger Games: Songs from District 12 and Beyond",
+   "year": 2012,
+   "set": "indie",
+   "deezer": 1581882
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Fifty Shades of Grey",
+   "year": 2015,
+   "set": "pop",
+   "deezer": 138739522
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Suicide Squad: The Album",
+   "year": 2016,
+   "set": "hiphop",
+   "deezer": 13717022
+  },
+  {
+   "artist": "Various Artists",
+   "title": "The Great Gatsby",
+   "year": 2013,
+   "set": "pop",
+   "deezer": 1072733242
+  },
+  {
+   "artist": "Cast of Mamma Mia! The Movie",
+   "title": "Mamma Mia! The Movie Soundtrack",
+   "year": 2008,
+   "set": "pop",
+   "deezer": 161924
+  },
+  {
+   "artist": "Lady Gaga",
+   "title": "A Star Is Born",
+   "year": 2018,
+   "set": "pop",
+   "deezer": 74441042
+  },
+  {
+   "artist": "Lin-Manuel Miranda",
+   "title": "Encanto",
+   "year": 2021,
+   "set": "latin",
+   "deezer": 272207802
+  },
+  {
+   "artist": "Various Artists",
+   "title": "The Lion King (2019)",
+   "year": 2019,
+   "set": "pop",
+   "deezer": 103027012
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Aladdin",
+   "year": 1992,
+   "set": "pop",
+   "deezer": 12626032
+  },
+  {
+   "artist": "KPop Demon Hunters Cast",
+   "title": "KPop Demon Hunters",
+   "year": 2025,
+   "set": "kpop",
+   "deezer": 771853201
+  },
+  {
+   "artist": "Wicked Movie Cast",
+   "title": "Wicked: The Soundtrack",
+   "year": 2024,
+   "set": "pop",
+   "deezer": 679617111
+  },
+  {
+   "artist": "Lin-Manuel Miranda",
+   "title": "Hamilton",
+   "year": 2015,
+   "set": "hiphop",
+   "deezer": 11244086
+  },
+  {
+   "artist": "Andrew Lloyd Webber",
+   "title": "The Phantom of the Opera",
+   "year": 1987,
+   "set": "pop",
+   "deezer": 830961601
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Dear Evan Hansen",
+   "year": 2017,
+   "set": "pop",
+   "deezer": 15252159
+  },
+  {
+   "artist": "Rodgers & Hammerstein",
+   "title": "The Sound of Music",
+   "year": 1965,
+   "set": "pop",
+   "deezer": 201854802
+  },
+  {
+   "artist": "Various Artists",
+   "title": "West Side Story",
+   "year": 1961,
+   "set": "pop",
+   "deezer": 7047936
+  },
+  {
+   "artist": "The Rocky Horror Picture Show",
+   "title": "The Rocky Horror Picture Show",
+   "year": 1975,
+   "set": "rock",
+   "deezer": 1041088472
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Mary Poppins",
+   "year": 1964,
+   "set": "pop",
+   "deezer": 63040292
+  },
+  {
+   "artist": "Isaac Hayes",
+   "title": "Shaft",
+   "year": 1971,
+   "set": "rnb",
+   "deezer": 426924
+  },
+  {
+   "artist": "The Blues Brothers",
+   "title": "The Blues Brothers",
+   "year": 1980,
+   "set": "blues",
+   "deezer": 1202371
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Easy Rider",
+   "year": 1969,
+   "set": "rock",
+   "deezer": 83066142
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Waiting to Exhale",
+   "year": 1995,
+   "set": "rnb",
+   "deezer": 114002
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Boomerang",
+   "year": 1992,
+   "set": "rnb",
+   "deezer": 116321
+  },
+  {
+   "artist": "Various Artists",
+   "title": "Shrek",
+   "year": 2001,
+   "set": "pop",
+   "deezer": 160601
+  },
+  {
+   "artist": "John Williams",
+   "title": "Star Wars",
+   "year": 1977,
+   "set": "soundtrack",
+   "deezer": 20044821
+  },
+  {
+   "artist": "John Williams",
+   "title": "Jurassic Park",
+   "year": 1993,
+   "set": "soundtrack",
+   "deezer": 228943
+  },
+  {
+   "artist": "John Williams",
+   "title": "Harry Potter and the Sorcerer's Stone",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 80310
+  },
+  {
+   "artist": "Howard Shore",
+   "title": "The Lord of the Rings: The Fellowship of the Ring",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 1346734
+  },
+  {
+   "artist": "Klaus Badelt",
+   "title": "Pirates of the Caribbean: The Curse of the Black Pearl",
+   "year": 2003,
+   "set": "soundtrack",
+   "deezer": 2313131
+  },
+  {
+   "artist": "Hans Zimmer and Lisa Gerrard",
+   "title": "Gladiator",
+   "year": 2000,
+   "set": "soundtrack",
+   "deezer": 6439780
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Inception",
+   "year": 2010,
+   "set": "soundtrack",
+   "deezer": 601778
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Interstellar",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 185320622
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "The Dark Knight",
+   "year": 2008,
+   "set": "soundtrack",
+   "deezer": 102197
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Dune",
+   "year": 2021,
+   "set": "soundtrack",
+   "deezer": 255370592
+  },
+  {
+   "artist": "Ludwig Göransson",
+   "title": "Oppenheimer",
+   "year": 2023,
+   "set": "soundtrack",
+   "deezer": 463516585
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "The Good, the Bad and the Ugly",
+   "year": 1966,
+   "set": "soundtrack",
+   "deezer": 299178
+  },
+  {
+   "artist": "Nino Rota",
+   "title": "The Godfather",
+   "year": 1972,
+   "set": "soundtrack",
+   "deezer": 294596
+  },
+  {
+   "artist": "John Powell",
+   "title": "How to Train Your Dragon",
+   "year": 2010,
+   "set": "soundtrack",
+   "deezer": 12442548
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "Up",
+   "year": 2009,
+   "set": "soundtrack",
+   "deezer": 394031
+  },
+  {
+   "artist": "Angelo Badalamenti",
+   "title": "Twin Peaks",
+   "year": 1990,
+   "set": "soundtrack",
+   "deezer": 677360
+  },
+  {
+   "artist": "Vangelis",
+   "title": "Blade Runner",
+   "year": 1982,
+   "set": "electronic",
+   "deezer": 83207
+  },
+  {
+   "artist": "Vangelis",
+   "title": "Chariots of Fire",
+   "year": 1981,
+   "set": "electronic",
+   "deezer": 85823662
+  },
+  {
+   "artist": "Kyle Dixon & Michael Stein",
+   "title": "Stranger Things, Vol. 1",
+   "year": 2016,
+   "set": "electronic",
+   "deezer": 13892396
+  },
+  {
+   "artist": "Ramin Djawadi",
+   "title": "Game of Thrones",
+   "year": 2011,
+   "set": "soundtrack",
+   "deezer": 12224440
+  },
+  {
+   "artist": "Arcane",
+   "title": "Arcane League of Legends",
+   "year": 2021,
+   "set": "electronic",
+   "deezer": 591799552
+  },
+  {
+   "artist": "Labrinth",
+   "title": "Euphoria",
+   "year": 2019,
+   "set": "rnb",
+   "deezer": 112295182
+  },
+  {
+   "artist": "Jung Jae-il",
+   "title": "Squid Game",
+   "year": 2021,
+   "set": "soundtrack",
+   "deezer": 316908237
+  },
+  {
+   "artist": "Gustavo Santaolalla",
+   "title": "The Last of Us",
+   "year": 2013,
+   "set": "soundtrack",
+   "deezer": 6634408
+  },
+  {
+   "artist": "Hannah Montana",
+   "title": "Hannah Montana",
+   "year": 2006,
+   "set": "pop",
+   "deezer": 296550
+  },
+  {
+   "artist": "C418",
+   "title": "Minecraft - Volume Alpha",
+   "year": 2011,
+   "set": "electronic",
+   "deezer": 894481382
+  },
+  {
+   "artist": "Lena Raine",
+   "title": "Celeste",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 193375342
+  },
+  {
+   "artist": "Christopher Larkin",
+   "title": "Hollow Knight",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 800592941
+  },
+  {
+   "artist": "Darren Korb",
+   "title": "Hades",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 172938572
+  },
+  {
+   "artist": "Various Artists",
+   "title": "The Music of Red Dead Redemption 2",
+   "year": 2019,
+   "set": "country",
+   "deezer": 98724682
+  }
+ ]
+}
