@@ -494,7 +494,7 @@ function closePack() { stopPreview(); $('#pack').hidden = true; $('#pack').inner
 // ---------- binder ----------
 const B = { page: 0, list: [], view: 'songs' };
 const OWN_OPTS = {
-  songs: [['', 'Owned and missing'], ['own', 'Owned'], ['miss', 'Missing'], ['dupe', 'Duplicates']],
+  songs: [['own', 'Owned'], ['', 'Owned and missing'], ['miss', 'Missing'], ['dupe', 'Duplicates']],
   albums: [['', 'All albums'], ['done', 'Complete'], ['part', 'In progress'], ['none', 'Not started']],
   artists: [['', 'All artists'], ['part', 'Started'], ['none', 'Not started'], ['done', 'Every album complete']],
   colls: [],
@@ -615,14 +615,19 @@ function renderBinder(keepPage) {
     $('#b-count').textContent = list.length ? `${fmt(list.length)} albums, ${fmt(done)} complete. Collect every song on an album to unlock its card.` : '';
   } else {
     const have = list.filter(c => copies(owned(c.id))).length;
-    $('#b-count').textContent = list.length ? `${fmt(list.length)} songs, ${fmt(have)} collected${q ? '. Search only looks through songs you own.' : ''}` : '';
+    const inSetTotal = POOL[set || 'all'].reduce((n, l) => n + l.length, 0);
+    $('#b-count').textContent = !list.length ? ''
+      : own === 'own' ? `${fmt(have)} of ${fmt(inSetTotal)} songs collected. Show missing ones too from Filter and sort.`
+      : `${fmt(list.length)} songs, ${fmt(have)} collected${q ? '. Search only looks through songs you own.' : ''}`;
   }
   $('#grid').innerHTML = slice.length ? slice.map(c => {
     if (albums) return cardHTML(c, { locked: !complete(c) });
     const o = owned(c.id);
     if (!copies(o)) return `<div class="slot"><div><b>${pad(c.no)}</b>${esc(SHORT[c.set])} song<br>${RAR[c.rarity]}</div></div>`;
     return cardHTML(c, { foil: o.f > 0, badge: copies(o) > 1 ? `<span class="badge dup">×${copies(o)}</span>` : '' });
-  }).join('') : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
+  }).join('') : !albums && own === 'own' && !q && rar === ''
+    ? `<div class="empty"><h2>No songs here yet</h2><p>Songs you pull from crates show up here.</p><a class="btn" href="#dig">Dig a crate</a></div>`
+    : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
   $('#pager').innerHTML = pages > 1 ? `<button class="btn ghost small" data-page="-1" ${B.page ? '' : 'disabled'}>Previous</button>
     <span>Page ${B.page + 1} of ${pages}</span><button class="btn ghost small" data-page="1" ${B.page < pages - 1 ? '' : 'disabled'}>Next</button>` : '';
   renderSellButton();

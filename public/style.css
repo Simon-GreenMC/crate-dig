@@ -435,3 +435,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .grid .card .lock .bar{flex:1;margin:0}
 .grid .card.locked .frame{filter:grayscale(.85) brightness(.62)}
 .grid .card .lock span{display:none}
+
+/* quieter missing slots */
+.grid .slot{aspect-ratio:7/10;border:0;background:rgb(255 255 255/.035);font-size:12px;border-radius:12px}
+.grid .slot b{font-size:20px;color:rgb(255 255 255/.16)}
+.grid .empty{grid-column:1/-1;max-width:420px;margin:24px auto;text-align:center}
