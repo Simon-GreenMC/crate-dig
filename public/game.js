@@ -737,7 +737,8 @@ function renderDrop() {
       <div class="sets">${chip('all', 'All sets', 'var(--hot)')}${SET_LIST.map(s => chip(s.key, s.name, s.color)).join('')}</div>
       <div class="seg" role="group" aria-label="Difficulty"><button data-drop-mode="hits" aria-pressed="${mode === 'hits'}">Hits</button><button data-drop-mode="deep" aria-pressed="${mode === 'deep'}">Deep cuts</button></div>
       <p class="fine">${mode === 'hits' ? `Gold, Platinum and Diamond songs only. ${DROP_PAY.hits} coins` : `Any song in the crate, however obscure. ${DROP_PAY.deep} coins`} for each song you name, half as much again if you answer within ${DROP_FAST} seconds, ${DROP_OWNED} more if it's already in your binder, and ${DROP_PERFECT} for five out of five. You have ${DROP_TIME} seconds a clip. Sound plays even when crates are muted.</p>
-      <button class="btn" id="drop-start">Drop the needle</button></div>`;
+      ${previewsBlocked ? `<p class="result">Needle Drop needs Deezer's previews, which this page can't reach. Play it on <a href="https://simon-greenmc.github.io/crate-dig/#drop" target="_blank" rel="noopener">the hosted game</a>.</p>` : ''}
+      <button class="btn" id="drop-start" ${previewsBlocked ? 'disabled' : ''}>Drop the needle</button></div>`;
     $('#drop-start').addEventListener('click', startDrop);
     return;
   }
