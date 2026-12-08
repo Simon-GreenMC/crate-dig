@@ -537,14 +537,17 @@ function setChips() {
   };
   $('#sets').innerHTML = chip('', 'All sets', 'var(--hot)') + SET_LIST.map(s => chip(s.key, s.name, s.color)).join('');
 }
-const artistSongs = r => r.albums.flatMap(a => a.songs);
+// A performer on a soundtrack or various-artists album has just their own songs from it.
+const artistAlbumSongs = (r, a) => r.only?.[a.id] || a.songs;
+const artistSongs = r => r.albums.flatMap(a => artistAlbumSongs(r, a));
+const artistAlbumDone = (r, a) => r.only?.[a.id] ? r.only[a.id].every(id => copies(owned(id))) : complete(a);
 const artistProgress = r => { const ids = artistSongs(r); return { have: ids.filter(id => copies(owned(id))).length, total: ids.length }; };
 function artistTile(r) {
-  const p = artistProgress(r), done = r.albums.filter(complete).length;
+  const p = artistProgress(r), done = r.albums.filter(a => artistAlbumDone(r, a)).length;
   return `<button class="artist-tile" data-artist="${esc(r.id)}" style="--c:${esc(SETS[r.set].color)}">
     <div class="stack">${r.albums.slice(0, 3).map(a => coverImg(a.cover, ' loading="lazy" decoding="async"')).join('')}</div>
     <b>${esc(r.name)}</b><small>${esc(SETS[r.set].name)} · ${r.albums.length} album${r.albums.length > 1 ? 's' : ''}</small>
-    <small>${p.have} of ${p.total} songs${done ? ` · ${done} complete` : ''}</small>
+    <small>${p.have} of ${p.total} song${p.total > 1 ? 's' : ''}${done ? ` · ${done} complete` : ''}</small>
     <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div></button>`;
 }
 function renderArtists(q, set, own, sort) {
@@ -555,7 +558,7 @@ function renderArtists(q, set, own, sort) {
     const p = artistProgress(r);
     if (own === 'part' && !p.have) return false;
     if (own === 'none' && p.have) return false;
-    if (own === 'done' && !r.albums.every(complete)) return false;
+    if (own === 'done' && !r.albums.every(a => artistAlbumDone(r, a))) return false;
     return !q || fold(r.name).includes(q);
   });
   const sorts = {
@@ -1004,11 +1007,12 @@ function openArtist(id) {
       <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div></div>
       <button class="btn ghost" data-close>Close</button></div>
     ${r.albums.map(a => {
-      const ap = progress(a), songs = a.songs.map(sid => BY_ID[sid]).filter(Boolean);
+      const guest = r.only?.[a.id], songs = artistAlbumSongs(r, a).map(sid => BY_ID[sid]).filter(Boolean);
+      const ap = guest ? { have: guest.filter(id => copies(owned(id))).length, total: guest.length } : progress(a);
       return `<section class="artist-album">
         <button class="cover" data-open="${esc(a.id)}" aria-label="Open ${esc(a.title)}">${coverImg(a.cover, ' loading="lazy" decoding="async"')}</button>
         <div><h3><button class="link" data-open="${esc(a.id)}">${esc(a.title)}</button></h3>
-          <p class="sub">${esc(a.year || 'Unknown year')} · ${RAR[a.rarity]} album · ${ap.have} of ${ap.total} songs${complete(a) ? ' · complete' : ''}</p>
+          <p class="sub">${esc(a.year || 'Unknown year')} · ${guest ? `On ${a.artist === 'Soundtrack' ? 'a soundtrack' : `a ${esc(a.artist)} album`}` : `${RAR[a.rarity]} album`} · ${ap.have} of ${ap.total} song${ap.total > 1 ? 's' : ''}${artistAlbumDone(r, a) ? ' · complete' : ''}</p>
           ${tracklistHTML(songs)}</div></section>`;
     }).join('')}</div>`;
   ov.querySelector('[data-close]').focus();
@@ -1233,7 +1237,7 @@ function openStats() {
   const allCopies = ids.reduce((n, id) => n + copies(S.owned[id]), 0);
   const foils = ids.filter(id => S.owned[id].f > 0).length;
   const started = ARTISTS.filter(r => artistProgress(r).have).length;
-  const allDone = ARTISTS.filter(r => r.albums.every(complete)).length;
+  const allDone = ARTISTS.filter(r => r.albums.every(a => artistAlbumDone(r, a))).length;
   const games = S.clash.w + S.clash.l + S.clash.d;
   const d = S.daily || {}, streak = d.lastDone === today() || d.lastDone === yesterday() ? d.streak || 0 : 0;
   const claimed = Object.values(S.colls || {}).reduce((a, b) => a + b, 0);
@@ -1307,13 +1311,37 @@ async function boot() {
   SET_LIST.forEach(s => { SETS[s.key] = s; });
   DECADES.forEach(d => { SETS[d.key] = d; });
   // Artists, each with their albums oldest first and songs in tracklist order.
+  const artistFor = (name, a) => { const id = 'artist:' + name; if (!ARTIST[id]) ARTISTS.push(ARTIST[id] = { id, kind: 'artist', name, set: a.set, also: [], albums: [] }); return ARTIST[id]; };
   for (const a of ALBUMS) {
     a.songs.sort((x, y) => (BY_ID[x]?.track || 0) - (BY_ID[y]?.track || 0));
-    const id = 'artist:' + a.artist;
-    if (!ARTIST[id]) ARTISTS.push(ARTIST[id] = { id, kind: 'artist', name: a.artist, set: a.set, also: [], albums: [] });
-    ARTIST[id].albums.push(a);
-    for (const k of a.also || []) if (!ARTIST[id].also.includes(k)) ARTIST[id].also.push(k);
+    const r = artistFor(a.artist, a);
+    r.albums.push(a);
+    for (const k of a.also || []) if (!r.also.includes(k)) r.also.push(k);
   }
+  // Performers on soundtracks and various-artists albums are artists too, with just their own
+  // songs there. A shared credit ("Zac Efron & Vanessa Hudgens") counts for each performer
+  // named in it who is a performer of their own (the credit keeps its own entry as well when
+  // some names in it are not, and a band's name is never split).
+  const guests = CARDS.filter(c => c.artist !== ALBUM[c.album].artist), bands = new Set(ARTISTS.map(r => r.name)), known = new Set([...bands, ...guests.map(c => c.artist)]);
+  const performers = credit => {
+    const parts = credit.split(/\s*(?:,|&|\/|\bfeat\.?|\bx\b)\s*/i).filter(Boolean);
+    if (bands.has(credit) || parts.length < 2) return [credit];
+    const named = parts.filter(p => known.has(p));
+    return named.length === parts.length ? named : [credit, ...named];
+  };
+  for (const c of guests) {
+    const a = ALBUM[c.album], names = performers(c.artist).filter(n => n !== a.artist);
+    for (const name of names) {
+      const r = artistFor(name, a);
+      r.only ??= {};
+      if (!r.only[a.id]) { if (r.albums.includes(a)) continue; r.only[a.id] = []; r.albums.push(a); }
+      r.only[a.id].push(c.id);
+      for (const k of [a.set, ...(a.also || [])]) if (k !== r.set && !r.also.includes(k)) r.also.push(k);
+    }
+    // The song's Artist link goes to the first performer in a shared credit.
+    if (names.length && !ARTIST['artist:' + c.artist]) ARTIST['artist:' + c.artist] = ARTIST['artist:' + names[0]];
+  }
+  for (const r of ARTISTS) for (const ids of Object.values(r.only || {})) ids.sort((x, y) => BY_ID[x].track - BY_ID[y].track);
   ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
   buildCollections();
   for (const key of ['all', ...SET_LIST.map(s => s.key), ...DECADES.map(d => d.key)]) {
