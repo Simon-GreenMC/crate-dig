@@ -357,10 +357,12 @@
       "album": "Ike and Tina Turner – Nutbush City Limits (2012 compilation)"
     },
     "252330": {
-      "album": "Ike and Tina Turner – The Sensational Ike & Tina Turner CD1"
+      "album": "Ike and Tina Turner – The Sensational Ike & Tina Turner CD1 (re-recordings)",
+      "remove": true
     },
     "348552": {
-      "album": "Ike and Tina Turner – The Sensational Ike & Tina Turner CD2"
+      "album": "Ike and Tina Turner – The Sensational Ike & Tina Turner CD2 (re-recordings)",
+      "remove": true
     },
     "223393": {
       "album": "Bob Marley & The Wailers – Chant Down Babylon (remixes)"
