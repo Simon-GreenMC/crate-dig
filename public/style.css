@@ -440,3 +440,12 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .grid .slot{aspect-ratio:7/10;border:0;background:rgb(255 255 255/.035);font-size:12px;border-radius:12px}
 .grid .slot b{font-size:20px;color:rgb(255 255 255/.16)}
 .grid .empty{grid-column:1/-1;max-width:420px;margin:24px auto;text-align:center}
+
+/* type: the display face for page titles, crate names and card names; everything else in Archivo */
+h1{font-size:clamp(26px,3.4vw,38px)}
+h2{font-family:var(--f);font-weight:800;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.artist-head h2{font-family:var(--d);font-weight:400;font-size:clamp(28px,4.5vw,44px)}
+.tally dd,.odds-row b,.slot b,.streak b,.record{font-family:var(--f);font-weight:800}
+.odds-row b{font-size:17px}.streak b{font-size:18px}
+.detail h2,.drop-end h2,.unlocks h2{font-family:var(--d);font-weight:400;letter-spacing:0}
+.detail h2{font-size:clamp(24px,3vw,32px)}.drop-end h2{font-size:28px}.unlocks h2{font-size:26px}
