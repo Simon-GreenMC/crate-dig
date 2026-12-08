@@ -341,8 +341,9 @@ function renderCrates() {
     return `<button class="crate${key === 'all' ? ' mixed' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}
       <div class="price"><span>${price}</span><span>${got}/${pool.length} found</span></div></button>`;
   };
-  $('#crates').innerHTML = crate('all') + SET_LIST.map(s => crate(s.key)).join('')
-    + `<h2 class="crate-head">Dig by decade</h2>` + DECADES.map(d => crate(d.key)).join('');
+  const tab = S.crateTab === 'decade' ? 'decade' : 'genre';
+  document.querySelectorAll('[data-crates]').forEach(b => b.setAttribute('aria-pressed', b.dataset.crates === tab));
+  $('#crates').innerHTML = crate('all') + (tab === 'decade' ? DECADES.map(d => crate(d.key)) : SET_LIST.map(s => crate(s.key))).join('');
 }
 
 function rollRarity(min) {
@@ -1311,6 +1312,7 @@ document.addEventListener('click', e => {
     return $('#sound').focus();
   }
   const crate = t.closest('[data-crate]'); if (crate) return openCrate(crate.dataset.crate);
+  const ctab = t.closest('[data-crates]'); if (ctab) { S.crateTab = ctab.dataset.crates; save(); return renderCrates(); }
   const dset = t.closest('[data-drop-set]'); if (dset) { dropPick.key = dset.dataset.dropSet; return renderDrop(); }
   const dmode = t.closest('[data-drop-mode]'); if (dmode) { dropPick.mode = dmode.dataset.dropMode; return renderDrop(); }
   const set = t.closest('[data-set]'); if (set) { $('#f-set').value = set.dataset.set; return renderBinder(); }
@@ -1330,7 +1332,7 @@ document.addEventListener('click', e => {
   const card = t.closest('#grid .card'); if (card) return openDetail(card.dataset.id);
   if (t.classList.contains('overlay') && t.id === 'detail') return closeDetail();
   if (t.classList.contains('overlay') && t.id === 'save') return (t.hidden = true);
-  if (t.classList.contains('overlay') && t.id === 'stats') return (t.hidden = true);
+  if (t.classList.contains('overlay') && (t.id === 'stats' || t.id === 'rules')) return (t.hidden = true);
   if (t.classList.contains('overlay') && t.id === 'tradein') return (t.hidden = true);
 });
 document.addEventListener('keydown', e => {
@@ -1343,6 +1345,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape' && !$('#save').hidden) $('#save').hidden = true;
   if (e.key === 'Escape' && !$('#stats').hidden) $('#stats').hidden = true;
+  if (e.key === 'Escape' && !$('#rules').hidden) $('#rules').hidden = true;
   if (e.key === 'Escape' && !$('#pack').hidden && $('#done')) closePack();
 });
 ['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
@@ -1350,6 +1353,7 @@ $('#sell-dupes').addEventListener('click', sellDupes);
 $('#trade').addEventListener('click', () => openTrade());
 $('#open-save').addEventListener('click', openSave);
 $('#open-stats').addEventListener('click', openStats);
+$('#open-rules').addEventListener('click', () => { $('#rules').hidden = false; $('#rules [data-close]').focus(); });
 $('#copy-save').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#save-code').value); $('#save-msg').textContent = 'Copied.'; }
   catch { $('#save-code').select(); $('#save-msg').textContent = "Couldn't reach the clipboard. The code is selected, so copy it from the box."; }

@@ -348,7 +348,6 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
   text-shadow:0 0 24px var(--r4),0 0 60px var(--r4),0 5px 0 rgb(0 0 0/.5);animation:banner 1.7s ease-out forwards}
 @keyframes banner{0%{opacity:0;transform:translateX(-50%) scale(.3)}14%{opacity:1;transform:translateX(-50%) scale(1.12)}24%{transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-24px)}}
 @media (prefers-reduced-motion: reduce){.burst{display:none}.flip.big .in{animation:none}.pack-stage.rays::before{animation:none}.bigpack.charge .sleeve{animation:none}}
-.crate-head{grid-column:1/-1;margin:14px 0 -6px;font-size:22px}
 .stats-tally dd small{white-space:normal}
 
 /* trade-ins */
@@ -380,3 +379,15 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .spares .rar.r0{color:var(--r0)}.spares .rar.r1{color:var(--r1)}.spares .rar.r2{color:var(--r2)}.spares .rar.r3{color:var(--r3)}.spares .rar.r4{color:var(--r4)}
 .spares .n{font-weight:800;color:var(--mute);font-size:13px}
 .trade-filters .seg{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+
+/* cleaner dig page */
+.crates-band{padding-top:clamp(16px,2.5vw,28px)}
+.crates-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.crates-top h2{margin:0}
+.rules-sheet{max-width:720px}.rules-sheet h2{margin-top:0}.rules-sheet h3{margin:18px 0 10px;font-size:16px}
+.intro p .link{color:var(--ink)}
+@media(max-width:760px){
+  .goal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}
+  .goal b{font-size:15px}.goal .bar{grid-column:1/-1;grid-row:2}.goal small{grid-row:1;grid-column:2;white-space:nowrap}
+  .intro{gap:16px}.intro h1{margin-bottom:8px}
+}

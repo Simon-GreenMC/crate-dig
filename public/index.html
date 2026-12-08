@@ -43,16 +43,15 @@
     <div class="band intro">
       <div>
         <h1>Dig a crate, pull a classic</h1>
-        <p>Each crate holds five song cards. How rare a song is depends on how much people stream it on Deezer, so the biggest hits are the hardest to find. Collect every song from an album to complete it and unlock its album card.</p>
+        <p>Five song cards a crate. The bigger the hit, the rarer the card. Find every song on an album to complete it. <button class="link" id="open-rules">How it works</button></p>
       </div>
       <div class="tally-wrap"><dl class="tally" id="tally"></dl><button class="btn ghost small" id="open-stats">All your stats</button></div>
     </div>
     <div class="band goals" id="goals"></div>
-    <div class="band crates" id="crates"></div>
-    <div class="band odds">
-      <h2>What's in a crate</h2>
-      <div class="odds-row" id="odds"></div>
-      <p class="fine">The fifth card is always Hit or better. After 14 crates in a row without a Platinum or Diamond, the 15th has one. About one card in 24 comes out foil. Completing an album pays a coin bonus the first time, from 50 coins for a Demo album up to 400 for a Diamond. Free crates refill one every minute, and you can hold up to ten. Cards play a 30-second preview from Deezer when they flip; use the sound button to mute it.</p>
+    <div class="band crates-band">
+      <div class="crates-top"><h2>Crates</h2>
+        <div class="seg" role="group" aria-label="Crates by"><button data-crates="genre" aria-pressed="true">Genres</button><button data-crates="decade" aria-pressed="false">Decades</button></div></div>
+      <div class="crates" id="crates"></div>
     </div>
   </section>
 
@@ -127,6 +126,16 @@
 </div>
 <div class="overlay" id="stats" hidden aria-modal="true" role="dialog" aria-label="Your stats">
   <div class="sheet stats-sheet" id="stats-body"></div>
+</div>
+<div class="overlay" id="rules" hidden aria-modal="true" role="dialog" aria-label="How it works">
+  <div class="sheet rules-sheet">
+    <h2>How it works</h2>
+    <p>Each crate holds five song cards. How rare a song is depends on how much people stream it on Deezer, so the biggest hits are the hardest to find. Collect every song from an album to complete it and unlock its album card.</p>
+    <h3>What's in a crate</h3>
+    <div class="odds-row" id="odds"></div>
+    <p class="fine">The fifth card is always Hit or better. After 14 crates in a row without a Platinum or Diamond, the 15th has one. About one card in 24 comes out foil. Completing an album pays a coin bonus the first time, from 50 coins for a Demo album up to 400 for a Diamond. Free crates refill one every minute, and you can hold up to ten. Cards play a 30-second preview from Deezer when they flip; use the sound button to mute it.</p>
+    <div class="row"><button class="btn ghost" data-close>Close</button></div>
+  </div>
 </div>
 <div class="overlay" id="tradein" hidden aria-modal="true" role="dialog" aria-label="Trade in duplicates">
   <div class="sheet trade-sheet"></div>
