@@ -673,7 +673,8 @@ async function main() {
   // A song from the 500 greatest songs list stays on its album even when the original edition
   // did not have it (Super Bass came out on the deluxe Pink Friday).
   const sameSong = (got, want) => { const g = norm(got), w = norm(want);
-    return songKey(got) === songKey(want) || loose(got) === loose(want) || (w.length >= 4 && (g.startsWith(w) || g.endsWith(w))); };
+    return songKey(got) === songKey(want) || loose(got) === loose(want) || songKey(noArticle(got)) === songKey(noArticle(want))
+      || (w.length >= 4 && (g.startsWith(w) || g.endsWith(w))); };
   const listedOn = new Map();
   for (const [, r] of lists.byArtist) for (const x of r.songs) listedOn.set('a' + x.album, [...(listedOn.get('a' + x.album) || []), x.title]);
   const isListed = (a, s) => (listedOn.get(a.id) || []).some(t => sameSong(s.title, t));
@@ -708,9 +709,10 @@ async function main() {
         }
         Object.assign(a.report, { mbTitle: rg.title, mbYear: rg['first-release-date'], mbTypes: [rg['primary-type'], ...(rg['secondary-types'] || [])], mbTracks: tracks.length, mbReleases: rg.count });
         // Match on the song key first, then on the looser title when that is unambiguous.
-        const byKey = new Map(), byPart = new Map(), byLoose = new Map();
+        const byKey = new Map(), byPart = new Map(), byLoose = new Map(), byBare = new Map();
         tracks.forEach((t, i) => {
           if (!byKey.has(songKey(t))) byKey.set(songKey(t), i);
+          if (!byBare.has(songKey(noArticle(t)))) byBare.set(songKey(noArticle(t)), i);
           if (!byPart.has(partKey(t))) byPart.set(partKey(t), i);
           byLoose.set(loose(t), [...(byLoose.get(loose(t)) || []), i]);
         });
@@ -721,6 +723,8 @@ async function main() {
           if (i === undefined || used.has(i)) i = byPart.get(partKey(s.title));
           // Same loose title more than once (Part 1, Part 2): take them in tracklist order.
           if (i === undefined || used.has(i)) i = (byLoose.get(loose(s.title)) || []).find(j => !used.has(j));
+          // Deezer can drop a leading article (House Of The Rising Sun).
+          if (i === undefined || used.has(i)) i = byBare.get(songKey(noArticle(s.title)));
           if (i !== undefined && !used.has(i)) { used.add(i); pos.set(s, i); }
         }
         const hits = mine.filter(s => pos.has(s));
