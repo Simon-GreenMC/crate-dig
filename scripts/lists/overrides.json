@@ -211,7 +211,9 @@
   "years": {
     "12047968": 1988,
     "7846723": 2004,
-    "293433": 2000
+    "293433": 2000,
+    "72049332": 1990,
+    "13726728": 1991
   },
   "credits": {
     "_note": "Song credits set by hand, by song id. High School Musical credits come from the album's track listing on Wikipedia; Deezer credits the characters.",
@@ -274,11 +276,124 @@
     "12047962": "With the Beatles"
   },
   "trimRepeats": {
-    "_note": "Box sets that keep only the songs no other album of the artist has. drop: more songs to leave out that the title check misses.",
+    "_note": "Box sets and compilations that keep only the songs no other album of the artist has. drop: more songs to leave out that the title check misses. remove: leave the album out altogether.",
     "293433": {
       "drop": [
         "t3068889"
-      ]
+      ],
+      "album": "The Supremes – The Supremes (Box Set)"
+    },
+    "211859822": {
+      "album": "Madvillain – Madvillainy Instrumentals",
+      "remove": true
+    },
+    "211861122": {
+      "album": "Madvillain – Money Folder / America's Most Blunted (remixes and instrumentals)",
+      "remove": true
+    },
+    "7856934": {
+      "album": "Romeo Santos – Fórmula, Vol. 2: Track by Track (commentary)",
+      "remove": true
+    },
+    "961097241": {
+      "album": "Anitta – EQUILIBRIVM (all on EQUILIBRIVM II)",
+      "remove": true
+    },
+    "133106672": {
+      "album": "Disclosure – Ecstasy (all on ENERGY)",
+      "remove": true
+    },
+    "7573595": {
+      "album": "Gregory Isaacs – Dub Versions",
+      "remove": true
+    },
+    "113019512": {
+      "album": "Patsy Cline – Sweet Dreams soundtrack",
+      "remove": true
+    },
+    "72049332": {
+      "album": "Bee Gees – Tales From The Brothers Gibb (box set)"
+    },
+    "13726728": {
+      "album": "Fats Domino – They Call Me The Fat Man (box set)"
+    },
+    "301315": {
+      "album": "Fats Domino – Legends Of Rock n' Roll"
+    },
+    "1443897": {
+      "album": "Waylon Jennings – Nashville Rebel (box set)"
+    },
+    "162300602": {
+      "album": "Elvis Presley – Jailhouse Rock: 50 Greatest Hits"
+    },
+    "1108497": {
+      "album": "The Five Satins – For Collectors Only"
+    },
+    "648791": {
+      "album": "Robyn – Body Talk, Pt 2 (most of it is on Body Talk)"
+    },
+    "190824922": {
+      "album": "Selena – Selena: The Series Soundtrack"
+    },
+    "312911": {
+      "album": "Selena – Todos Mis Exitos (Vol. 2)"
+    },
+    "121158912": {
+      "album": "Don Omar – King Of Kings (En Directo)"
+    },
+    "248673": {
+      "album": "Wes Montgomery – Verve Jazz Masters 14"
+    },
+    "960495": {
+      "album": "Albert King – The Definitive Albert King"
+    },
+    "648747": {
+      "album": "The Drifters – Definitive Soul"
+    },
+    "83221": {
+      "album": "The Everly Brothers – Definitive Pop"
+    },
+    "7040596": {
+      "album": "Ike and Tina Turner – Nutbush City Limits (2012 compilation)"
+    },
+    "252330": {
+      "album": "Ike and Tina Turner – The Sensational Ike & Tina Turner CD1"
+    },
+    "348552": {
+      "album": "Ike and Tina Turner – The Sensational Ike & Tina Turner CD2"
+    },
+    "223393": {
+      "album": "Bob Marley & The Wailers – Chant Down Babylon (remixes)"
+    },
+    "1408730": {
+      "album": "Robert Johnson – Martin Scorsese Presents The Blues"
+    },
+    "1475639": {
+      "album": "Sex Pistols – C'mon Everybody"
+    },
+    "78216": {
+      "album": "Shabba Ranks – Shabba Ranks and Friends"
+    },
+    "366721": {
+      "album": "The Sugarhill Gang – The Showdown"
+    },
+    "15318759": {
+      "album": "Kris Kristofferson – The Austin Sessions (re-recordings)"
+    },
+    "118058": {
+      "album": "Dionne Warwick – My Friends & Me (re-recordings)"
+    },
+    "516350632": {
+      "album": "Inner Circle – Blazzin' Fire"
+    },
+    "231728442": {
+      "album": "Moby – Reprise (re-recordings)"
+    },
+    "437759107": {
+      "album": "Moby – Resound NYC (re-recordings)"
+    },
+    "840869932": {
+      "album": "KISS OF LIFE – TOKYO MISSION START (Japanese versions)"
     }
   },
   "artistSets": {

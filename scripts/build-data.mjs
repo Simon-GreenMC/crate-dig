@@ -843,27 +843,33 @@ async function main() {
     if (hit) hit.star = true; else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
   }
   console.log(`  ${songs.filter(s => s.star).length} listed songs marked; not found: ${unmarked.length}`);
-  // Box sets keep only the songs no other album of the artist has (The Supremes' box set repeats
-  // Anthology, which Deezer credits to Diana Ross & The Supremes). A listed song moves to the other copy.
+  // Box sets and compilations keep only the songs no other album of the artist has (The Supremes'
+  // box set repeats Anthology, which Deezer credits to Diana Ross & The Supremes). A listed song
+  // moves to the other copy. remove: the album goes altogether (instrumentals, commentary, an
+  // edition another album holds in full). An album with nothing left goes too.
   const { trimRepeats = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
-  for (const [id, extra] of Object.entries(trimRepeats)) if (id[0] !== "_") {
+  const nameSet = n => new Set(n.toLowerCase().split(/[^a-z0-9]+/).filter(w => w && !['the', 'and'].includes(w)));
+  const kin = (x, y) => { const [p, q] = [nameSet(x), nameSet(y)].sort((m, n) => m.size - n.size); return p.size > 0 && [...p].every(w => q.has(w)); };
+  const goneAlbums = new Set();
+  for (const [id, extra] of Object.entries(trimRepeats)) if (id[0] !== '_') {
     const box = byId.get('a' + id);
     if (!box) { console.log(`  trim: album ${id} not in the game`); continue; }
-    const word = box.artist.toLowerCase().replace(/^the /, '');
-    const others = songs.filter(s => s.album !== box.id && byId.get(s.album).artist.toLowerCase().includes(word));
-    const gone = new Set(extra.drop || []);
+    const others = songs.filter(s => s.album !== box.id && !goneAlbums.has(s.album) && kin(box.artist, byId.get(s.album).artist));
+    const gone = new Set(extra.remove ? box.songs : extra.drop || []);
     for (const sid of box.songs) {
       const s = songById.get(sid), twin = others.find(o => norm(o.title) === norm(s.title) || songKey(o.title) === songKey(s.title) || loose(o.title) === loose(s.title));
       if (!twin && !gone.has(sid)) continue;
-      if (s.star && twin) twin.star = true;
+      if (s.star && twin) twin.star = true; else if (s.star) { gone.delete(sid); continue; }
       gone.add(sid);
     }
     box.songs = box.songs.filter(sid => !gone.has(sid));
     box.songs.map(sid => songById.get(sid)).sort((x, y) => x.track - y.track).forEach((s, i) => { s.track = i + 1; });
     box.tracks = box.songs.length;
     songs.splice(0, songs.length, ...songs.filter(s => !gone.has(s.id)));
-    console.log(`  ${box.artist} – ${box.title}: ${gone.size} songs other albums have left out, ${box.songs.length} kept`);
+    if (!box.songs.length) goneAlbums.add(box.id);
+    console.log(`  ${box.artist} – ${box.title}: ${gone.size} songs other albums have left out, ${box.songs.length ? box.songs.length + ' kept' : 'album left out'}`);
   }
+  if (goneAlbums.size) { albums.splice(0, albums.length, ...albums.filter(a => !goneAlbums.has(a.id))); for (const id of goneAlbums) byId.delete(id); }
   await writeFile(path.join(CACHE, 'lists-report.json'), JSON.stringify({ notOnDeezer: lists.missing, unmarked }, null, 1));
 
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
