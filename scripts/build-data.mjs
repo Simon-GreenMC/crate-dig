@@ -129,6 +129,14 @@ const COMPILATION = new RegExp([
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
 const DZ_IDS = { 'Diljit Dosanjh': 1199677, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429 };
+// Streaming playlists posing as albums, mostly on Bollywood singers' pages (the real albums are
+// film soundtracks). Classic singers' anthologies (The Legend Forever) stay.
+const SET_SKIP = {
+  desi: /\btop (\d+|[A-Z])|hit ?songs|hitlist|\b(odia|kannada|malayalam|bangla|bengali)\b|bhajan|aarti|devotional|mantra|vibes|special|republic day|lofi|love songs|sad songs|heartbreak songs|duets|jodi|bouncers|straight drives|\bhub\b|mast songs|love stories|musical duo|nightout|favourite|bollywood legends|sufi legends|magical voice|melody queen|queen of melody|frolic|all rounder|ek aur baar|qawwali night|qawwali ke|romance with|udit narayan songs|songs \d{4}/i,
+};
+// Albums by someone else on a set artist's page (other Divines), a translated edition of an
+// album, a reordered copy under its Japanese title, and budget reissues.
+const SKIP_ALBUMS = new Set([897547722, 731568241, 661324351, 731634991, 46535902, 688153661, 196470602, 14673718, 1057055, 113649762, 131234762]);
 async function dzArtist(name) {
   if (DZ_IDS[name]) return api(`/artist/${DZ_IDS[name]}`);
   const dzName = SHARED[name] || name;
@@ -157,6 +165,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       const a = await api(`/album/${id}`);
       if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
       if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
+      if (SKIP_ALBUMS.has(a.id) || SET_SKIP[set.key]?.test(a.title)) continue;
       if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
       const t = norm(cleanTitle(a.title));
       if (titles.has(t)) continue;
