@@ -4,7 +4,9 @@ const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', soundtrack: 'OST' };
+// A card is in its own set and any it is also in (a soundtrack is in Soundtracks and its genre).
+const inSet = (c, key) => !key || key === 'all' || c.set === key || (c.also || []).includes(key);
 const STATS = { hype: 'Hype', length: 'Length', legacy: 'Legacy' };
 const KEY = 'crate-dig-save-v1';
 const PAGE = 48;
@@ -104,7 +106,7 @@ function sleeveHTML(key) {
     <div class="mosaic">${covers.filter(Boolean).map(c => coverImg(c.cover)).join('')}</div>
     <div class="name">${esc(name)}</div></div>`;
 }
-const topAlbums = key => ALBUMS.filter(a => a.set === key).sort((a, b) => b.pop - a.pop);
+const topAlbums = key => ALBUMS.filter(a => inSet(a, key)).sort((a, b) => b.pop - a.pop);
 
 // ---------- previews ----------
 // Previews stream from Deezer: the track lookup goes through JSONP (Deezer's API sends no CORS
@@ -189,7 +191,7 @@ function renderDig() {
 function renderCrates() {
   const price = S.free > 0 ? 'Free' : `${PACK_PRICE} coins`;
   const crate = key => {
-    const pool = key === 'all' ? CARDS : CARDS.filter(c => c.set === key);
+    const pool = CARDS.filter(c => inSet(c, key));
     const got = pool.filter(c => copies(owned(c.id))).length;
     return `<button class="crate${key === 'all' ? ' mixed' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}
       <div class="price"><span>${price}</span><span>${got}/${pool.length} found</span></div></button>`;
@@ -335,7 +337,7 @@ function setChips() {
   const cur = $('#f-set').value, albums = B.view === 'albums';
   if (B.view === 'artists') {
     const chip = (key, name, color) => {
-      const pool = ARTISTS.filter(r => !key || r.set === key);
+      const pool = ARTISTS.filter(r => inSet(r, key));
       const got = pool.filter(r => artistProgress(r).have).length;
       return `<button class="set" style="--c:${esc(color)}" data-set="${esc(key)}" aria-pressed="${cur === key}"><b>${esc(name)}</b><small>${got} of ${pool.length} artists started</small><div class="bar"><i style="width:${(got / pool.length * 100).toFixed(1)}%"></i></div></button>`;
     };
@@ -343,7 +345,7 @@ function setChips() {
     return;
   }
   const chip = (key, name, color) => {
-    const pool = (albums ? ALBUMS : CARDS).filter(c => !key || c.set === key);
+    const pool = (albums ? ALBUMS : CARDS).filter(c => inSet(c, key));
     const got = pool.filter(c => albums ? complete(c) : copies(owned(c.id))).length;
     return `<button class="set" style="--c:${esc(color)}" data-set="${esc(key)}" aria-pressed="${cur === key}"><b>${esc(name)}</b><small>${got} of ${pool.length}${albums ? ' complete' : ''}</small><div class="bar"><i style="width:${(got / pool.length * 100).toFixed(1)}%"></i></div></button>`;
   };
@@ -363,7 +365,7 @@ function renderArtists(q, set, own, sort) {
   const setIdx = Object.fromEntries(SET_LIST.map((s, i) => [s.key, i]));
   const pct = r => { const p = artistProgress(r); return p.have / p.total; };
   const list = ARTISTS.filter(r => {
-    if (set && r.set !== set) return false;
+    if (!inSet(r, set)) return false;
     const p = artistProgress(r);
     if (own === 'part' && !p.have) return false;
     if (own === 'none' && p.have) return false;
@@ -394,7 +396,7 @@ function renderBinder(keepPage) {
   const setIdx = Object.fromEntries(SET_LIST.map((s, i) => [s.key, i]));
   const pct = a => { const p = progress(a); return p.have / p.total; };
   let list = (albums ? ALBUMS : CARDS).filter(c => {
-    if (set && c.set !== set) return false;
+    if (!inSet(c, set)) return false;
     if (rar !== '' && c.rarity !== +rar) return false;
     if (albums) {
       const p = progress(c);
@@ -688,7 +690,7 @@ async function boot() {
     c.kind = 'track';
     if (c.link === undefined) c.link = previewTrack(c) ? 'https://www.deezer.com/track/' + previewTrack(c) : null;
     c.explicit = !!c.explicit;
-    c.artist ??= a.artist; c.set ??= a.set; c.albumTitle ??= a.title; c.cover ??= a.cover; c.year ??= a.year;
+    c.artist ??= a.artist; c.set ??= a.set; c.also ??= a.also; c.albumTitle ??= a.title; c.cover ??= a.cover; c.year ??= a.year;
     BY_ID[c.id] = c;
   });
   SET_LIST = data.sets;
@@ -698,13 +700,14 @@ async function boot() {
   for (const a of ALBUMS) {
     a.songs.sort((x, y) => (BY_ID[x]?.track || 0) - (BY_ID[y]?.track || 0));
     const id = 'artist:' + a.artist;
-    if (!ARTIST[id]) ARTISTS.push(ARTIST[id] = { id, kind: 'artist', name: a.artist, set: a.set, albums: [] });
+    if (!ARTIST[id]) ARTISTS.push(ARTIST[id] = { id, kind: 'artist', name: a.artist, set: a.set, also: [], albums: [] });
     ARTIST[id].albums.push(a);
+    for (const k of a.also || []) if (!ARTIST[id].also.includes(k)) ARTIST[id].also.push(k);
   }
   ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
   for (const key of ['all', ...SET_LIST.map(s => s.key)]) {
     POOL[key] = [[], [], [], [], []];
-    CARDS.filter(c => key === 'all' || c.set === key).forEach(c => POOL[key][c.rarity].push(c));
+    CARDS.filter(c => inSet(c, key)).forEach(c => POOL[key][c.rarity].push(c));
   }
   S = load();
   // Forget cards from older builds that are no longer in the game.

@@ -27,6 +27,8 @@ export const SETS = [
   { key: 'kpop', name: 'K-Pop', color: '#8f9bff', artists: ['BTS', 'BLACKPINK', 'TWICE', 'Stray Kids', 'NewJeans', 'SEVENTEEN', 'aespa', 'IVE', 'LE SSERAFIM', 'i-dle', 'EXO', 'BIGBANG', 'Red Velvet', 'ENHYPEN', 'NCT 127', 'TOMORROW X TOGETHER', 'ATEEZ', 'ITZY', 'SHINee', "Girls' Generation", 'MAMAMOO', 'MONSTA X', 'ZEROBASEONE', 'BABYMONSTER', 'ILLIT', 'KISS OF LIFE', 'Jung Kook', 'JENNIE', 'IU', 'PSY'] },
   { key: 'jazz', name: 'Jazz', color: '#f2e3c6', artists: ['Miles Davis', 'John Coltrane', 'Louis Armstrong', 'Ella Fitzgerald', 'Nina Simone', 'Billie Holiday', 'Duke Ellington', 'The Dave Brubeck Quartet', 'Herbie Hancock', 'Thelonious Monk', 'Chet Baker', 'Norah Jones', 'Kamasi Washington', 'Frank Sinatra', 'Charles Mingus', 'Sonny Rollins', 'Art Blakey & The Jazz Messengers', 'Bill Evans', 'Cannonball Adderley', 'Wes Montgomery', 'Stan Getz', 'Dizzy Gillespie', 'Charlie Parker', 'Sarah Vaughan', 'Count Basie', 'Ornette Coleman', 'Wayne Shorter', 'Esperanza Spalding', 'Robert Glasper', 'Diana Krall'] },
   { key: 'reggae', name: 'Reggae and Dancehall', color: '#3ecf6e', artists: ['Bob Marley & The Wailers', 'Peter Tosh', 'Jimmy Cliff', 'Toots & The Maytals', 'Burning Spear', 'Damian Marley', 'Sean Paul', 'Shaggy', 'UB40', 'Steel Pulse', 'Chronixx', 'Koffee', 'Protoje', 'Gregory Isaacs', 'Dennis Brown', 'Lee "Scratch" Perry', 'Black Uhuru', 'Third World', 'Inner Circle', 'Ziggy Marley', 'Beenie Man', 'Buju Banton', 'Shabba Ranks', 'Vybz Kartel', 'Popcaan', 'Spice', 'Stephen Marley', 'Alborosie', 'Skip Marley', 'Jah Cure'] },
+  // Soundtracks from the lists: each is also in the set its music belongs to (best-selling.json).
+  { key: 'soundtrack', name: 'Soundtracks', color: '#a3e635', artists: [] },
 ];
 
 // Deezer allows 50 requests per 5 seconds; stay well under it.
@@ -100,7 +102,7 @@ const NOT_STUDIO = ['Compilation', 'Live', 'Remix', 'DJ-mix', 'Demo'];
 // and bonus discs come after disc 1.
 const EXTRA = /\b(demos?|live|b-sides?|remix(es)?|mix|instrumental|acoustic|alternate|alt|rough|sessions?|rehearsals?|outtakes?|takes?|radio|bbc|karaoke|a ?cappella|commentary|interview|early|unreleased|bonus|work ?tape|home recording)\b/i;
 // Remasters, dated mixes ("2009 Mix"), plain mono or stereo and "Taylor's Version" are the album songs.
-const KEEP_VERSION = /\b(album|lp|original|main) (version|mix)\b|\w['’]s version|remaster|\b(19|20)\d\d (stereo )?(re)?mix\b|^\W*(stereo|mono)( version| mix)?\W*$/i;
+const KEEP_VERSION = /\b(album|lp|original|main) (version|mix)\b|\bradio edit\b|\w['’]s version|remaster|\b(19|20)\d\d (stereo )?(re)?mix\b|^\W*(stereo|mono)( version| mix)?\W*$/i;
 // Releases that are not the original recordings, unless the list asks for one.
 const NOT_ORIGINAL = /sped up|slowed|nightcore|karaoke|instrumentals?\b|remix(es)?\b|\blive\b|acoustic|re-?recorded|tribute|in the style of|\b(19|20)\d\d version\b/i;
 const extra = t => { const v = t.title_version || t.title.slice((t.title_short || '').length); return EXTRA.test(v) && !KEEP_VERSION.test(v); };
@@ -204,7 +206,10 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // song is kept on its listed album even when an earlier album had it as a bonus track). A listed
     // compilation, live album or various-artists album keeps all its songs, even ones the
     // artist's studio albums also have.
-    const own = a.listed && (various || a.record_type === 'compile' || COMPILATION.test(a.title)
+    // A soundtrack from the lists is credited to Soundtrack, keeps every track with its performer,
+    // and goes in the Soundtracks set as well as its own.
+    const ost = !!a.listed?.soundtrack;
+    const own = a.listed && (various || ost || a.record_type === 'compile' || COMPILATION.test(a.title)
       || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
     // A live album keeps its live recordings, and its songs say Live in their titles later on.
     const live = (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
@@ -215,8 +220,12 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
       const key = keyOf(t), isListed = listedHere.some(x => songMatch(t, x));
       // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
-      const sid = t.mbOnly ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
-      if (t.readable === false || (extra(t) && !isListed && !liveOk(t)) || seen.has(sid)) return;
+      // A listed album keeps a track Deezer cannot play, without its preview or link.
+      const mute = t.readable === false && a.listed && !a.mbBuilt;
+      if (mute) Object.assign(t, { link: null, rank: 0 });
+      const sid = t.mbOnly || mute ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
+      if ((t.readable === false && !mute) || (extra(t) && !isListed && !liveOk(t)) || seen.has(sid)) return;
+      if (mute && chosen.some(c => keyOf(c) === key)) return;
       // A title an earlier album already has waits in reserve: if this album's original tracklist
       // has it and the earlier album turns out to have had it only as a bonus track, it comes back.
       if (!own && !isListed && songTitles.has(key)) { spare.push(Object.assign(t, { position: i + 1, sid })); return; }
@@ -229,14 +238,15 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // A song kept from a compilation becomes its own single.
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
-      id: 'a' + a.id, kind: 'album', title: cleanTitle(a.title), artist: name, dzArtist: artist.name, set: set.key,
+      id: 'a' + a.id, kind: 'album', title: ost ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
+      set: ost && a.listed.set || set.key, ...(ost ? { also: ['soundtrack'] } : {}),
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
     };
     albums.push(album);
     const card = t => ({
-      id: t.sid, ...(a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various ? t.artist?.name || name : name, set: set.key,
+      id: t.sid, ...(a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various || ost ? t.artist?.name || name : name, set: album.set,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link || null, explicit: !!t.explicit_lyrics,
     });
@@ -578,7 +588,8 @@ async function resolveLists() {
     const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
     if (entry.soundtrack) r.soundtrack = true;
     if (same) { same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0); return { r, id: same[0] }; }
-    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor });
+    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
+      soundtrack: entry.soundtrack, set: entry.set });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -874,7 +885,10 @@ async function main() {
 
   const data = {
     source: 'Deezer API, MusicBrainz and the Cover Art Archive', built: new Date().toISOString().slice(0, 10),
-    sets: SETS.map(({ key, name, color }) => ({ key, name, color, size: outSongs.filter(c => c.set === key).length, albums: outAlbums.filter(c => c.set === key).length })),
+    sets: SETS.map(({ key, name, color }) => {
+      const inSet = c => c.set === key || (byId.get(c.album || c.id)?.also || []).includes(key);
+      return { key, name, color, size: outSongs.filter(inSet).length, albums: outAlbums.filter(inSet).length };
+    }),
     // Songs leave out what their album already says; game.js fills it back in at load.
     cards: outSongs.map(c => {
       const a = byId.get(c.album), o = { ...c };
