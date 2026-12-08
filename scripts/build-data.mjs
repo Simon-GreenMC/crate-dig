@@ -130,7 +130,7 @@ const COMPILATION = new RegExp([
 ].map(r => r.source).join('|'), 'i');
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
-const DZ_IDS = { 'Diljit Dosanjh': 1199677, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429 };
+const DZ_IDS = { 'Diljit Dosanjh': 1199677, BABYMONSTER: 244386532, 'Art Blakey & The Jazz Messengers': 3636, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429 };
 // Streaming playlists posing as albums, mostly on Bollywood singers' pages (the real albums are
 // film soundtracks). Classic singers' anthologies (The Legend Forever) stay.
 const SET_SKIP = {
