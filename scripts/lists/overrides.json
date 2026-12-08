@@ -402,6 +402,9 @@
   },
   "artistSets": {
     "_note": "Sets chosen by hand for artists the lists bring in, where Deezer's genre for their album is wrong (it calls Alice Cooper pop).",
+    "Franz Ferdinand": "indie",
+    "Jodeci": "rnb",
+    "The Bangles": "rock",
     "Afrika Bambaataa": "hiphop",
     "Alanis Morissette": "indie",
     "Alice Cooper": "rock",

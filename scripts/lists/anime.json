@@ -322,7 +322,9 @@
   {
    "artist": "Aimer",
    "title": "Zankyosanka",
-   "anime": "Demon Slayer"
+   "anime": "Demon Slayer",
+   "album": 458517995,
+   "year": 2023
   },
   {
    "artist": "Aimer",
@@ -336,7 +338,7 @@
   },
   {
    "artist": "YOASOBI",
-   "title": "Yuusha",
+   "title": "The Brave",
    "anime": "Frieren"
   },
   {
@@ -377,12 +379,16 @@
   {
    "artist": "King Gnu",
    "title": "SPECIALZ",
-   "anime": "Jujutsu Kaisen"
+   "anime": "Jujutsu Kaisen",
+   "album": 512424071,
+   "year": 2023
   },
   {
    "artist": "King Gnu",
    "title": "Ichizu",
-   "anime": "Jujutsu Kaisen 0"
+   "anime": "Jujutsu Kaisen 0",
+   "album": 512424071,
+   "year": 2023
   },
   {
    "artist": "Official HIGE DANdism",
@@ -422,7 +428,9 @@
   {
    "artist": "Ikimonogakari",
    "title": "Blue Bird",
-   "anime": "Naruto Shippuden"
+   "anime": "Naruto Shippuden",
+   "album": 151866942,
+   "year": 2008
   },
   {
    "artist": "KANA-BOON",
@@ -432,12 +440,16 @@
   {
    "artist": "SiM",
    "title": "The Rumbling",
-   "anime": "Attack on Titan"
+   "anime": "Attack on Titan",
+   "album": 351436227,
+   "year": 2022
   },
   {
    "artist": "MAN WITH A MISSION",
    "title": "Kizuna no Kiseki",
-   "anime": "Demon Slayer"
+   "anime": "Demon Slayer",
+   "album": 441684287,
+   "year": 2023
   },
   {
    "artist": "TK from Ling tosite sigure",
