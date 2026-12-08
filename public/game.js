@@ -179,7 +179,7 @@ function sleeveHTML(key) {
   const name = mixed ? 'Mixed crate' : `${SETS[key].name} crate`;
   const covers = mixed
     ? SET_LIST.slice(0, 4).map(s => topAlbums(s.key)[0])
-    : topAlbums(key).filter(function (a) { return !this.has(a.artist) && this.add(a.artist); }, new Set()).slice(0, 4);
+    : topAlbums(key).filter(function (a) { const who = a.artist === 'Soundtrack' ? a.id : a.artist; return !this.has(who) && this.add(who); }, new Set()).slice(0, 4);
   return `<div class="sleeve" style="--c:${mixed ? 'var(--hot)' : esc(SETS[key].color)}"><div class="crimp"></div>
     <div class="mosaic">${covers.filter(Boolean).map(c => coverImg(c.cover)).join('')}</div>
     <div class="name">${esc(name)}</div></div>`;
