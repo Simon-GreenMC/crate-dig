@@ -4,7 +4,7 @@ const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', soundtrack: 'OST' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', holiday: 'Holiday', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', soundtrack: 'OST' };
 // A card is in its own set and any it is also in (a soundtrack is in Soundtracks and its genre).
 // A key is a genre set, or a decade (dec1960 for the 1960s, dec0 for everything before 1960).
 const inDecade = (c, from) => !!c.year && (from ? c.year >= from && c.year < from + 10 : c.year < 1960);
@@ -257,6 +257,8 @@ function soundButton() {
   const on = !S.muted;
   return `<button class="btn ghost small sound" id="sound" aria-pressed="${on}">${SPEAKER(on)}<span>${on ? 'Sound on' : 'Sound off'}</span></button>`;
 }
+// Fast open skips the tear and turns every card over at once.
+const fastButton = () => `<button class="btn ghost small" id="fast" aria-pressed="${!!S.fast}">Fast open</button>`;
 
 // ---------- daily goals ----------
 // Three goals a day, the same for everyone on a given date. Each pays coins; all three add a
@@ -384,6 +386,7 @@ function openCrate(key) {
     p.isNew = copies(o) === 0;
     p.foil ? o.f++ : o.n++;
     o.at = ++S.seq;
+    if (p.isNew) o.got = o.at;
     p.count = copies(o);
   }
   // Pay the bonus the first time each album is completed, and tag the pull that finished it.
@@ -408,11 +411,15 @@ function showPack(key, pulls) {
   const ov = $('#pack');
   let opened = 0;
   ov.hidden = false;
-  ov.innerHTML = `<div class="pack-top">${soundButton()}</div><div class="pack-stage"><p class="pack-hint" aria-live="polite">Tap the crate to tear it open</p>
+  ov.innerHTML = `<div class="pack-top">${fastButton()}${soundButton()}</div><div class="pack-stage"><p class="pack-hint" aria-live="polite">Tap the crate to tear it open</p>
     <button class="bigpack" style="--c:${key === 'all' ? 'var(--hot)' : esc(SETS[key].color)}" aria-label="Tear the crate open">${sleeveHTML(key)}</button></div>`;
   const hint = ov.querySelector('.pack-hint');
   const pack = ov.querySelector('.bigpack');
   pack.focus();
+  ov.querySelector('#fast').addEventListener('click', e => {
+    S.fast = !S.fast; save(); e.currentTarget.setAttribute('aria-pressed', S.fast);
+    if (S.fast && ov.contains(pack)) pack.click();
+  });
   pack.addEventListener('click', () => {
     if (pack.classList.contains('charge')) return;
     // The crate shakes and glows in the colour of the rarest card inside, with light rays behind it
@@ -425,8 +432,10 @@ function showPack(key, pulls) {
     if (best === 4) hint.textContent = 'Something special in this one…';
     // Look up the clips now so each one can start the moment its card flips.
     if (!S.muted) pulls.forEach(p => clipFor(p.card).catch(() => {}));
+    if (S.fast) { deal(); $('#reveal-all').click(); return; }
     setTimeout(() => { pack.classList.add('torn'); setTimeout(deal, calm ? 0 : 850); }, calm ? 0 : best >= 3 ? 900 : 450);
   });
+  if (S.fast) pack.click();
   function deal() {
     hint.textContent = 'Tap each card to flip it';
     pack.remove();
@@ -437,7 +446,7 @@ function showPack(key, pulls) {
     stage.querySelectorAll('.flip').forEach((b, i) => b.addEventListener('click', () => flip(b, pulls[i])));
     $('#reveal-all').addEventListener('click', () => {
       const flips = [...stage.querySelectorAll('.flip')];
-      flips.filter(b => !b.classList.contains('open')).forEach((b, n) => setTimeout(() => flip(b, pulls[flips.indexOf(b)]), n * 160));
+      flips.filter(b => !b.classList.contains('open')).forEach((b, n) => setTimeout(() => flip(b, pulls[flips.indexOf(b)]), n * (S.fast ? 60 : 160)));
     });
   }
   function flip(b, p) {
@@ -496,7 +505,7 @@ function closePack() { stopPreview(); $('#pack').hidden = true; $('#pack').inner
 // ---------- binder ----------
 const B = { page: 0, list: [], view: 'songs' };
 const OWN_OPTS = {
-  songs: [['own', 'Owned'], ['', 'Owned and missing'], ['miss', 'Missing'], ['dupe', 'Duplicates']],
+  songs: [['own', 'Owned'], ['', 'Owned and missing'], ['miss', 'Missing'], ['dupe', 'Duplicates'], ['new', 'New since last visit']],
   albums: [['', 'All albums'], ['done', 'Complete'], ['part', 'In progress'], ['none', 'Not started']],
   artists: [['', 'All artists'], ['part', 'Started'], ['none', 'Not started'], ['done', 'Every album complete']],
   colls: [],
@@ -592,6 +601,8 @@ function restoreView() {
   }
   setView(view, true);
 }
+// Songs that came in since the binder was last opened from another tab wear a New badge.
+const isNewSong = id => { const o = S.owned[id]; return !!o && copies(o) > 0 && (o.got || 0) > (B.newSince ?? Infinity); };
 function renderBinder(keepPage) {
   if (!keepPage) B.page = 0;
   rememberView();
@@ -621,6 +632,7 @@ function renderBinder(keepPage) {
     if (own === 'own' && !o) return false;
     if (own === 'miss' && o) return false;
     if (own === 'dupe' && o < 2) return false;
+    if (own === 'new' && !isNewSong(c.id)) return false;
     return !q || (o && fold(c.title + ' ' + c.artist + ' ' + c.albumTitle).includes(q));
   });
   const bySet = (a, b) => setIdx[a.set] - setIdx[b.set] || a.no - b.no;
@@ -651,7 +663,7 @@ function renderBinder(keepPage) {
     if (albums) return cardHTML(c, { locked: !complete(c) });
     const o = owned(c.id);
     if (!copies(o)) return `<div class="slot"><div><b>${pad(c.no)}</b>${esc(SHORT[c.set])} song<br>${RAR[c.rarity]}</div></div>`;
-    return cardHTML(c, { foil: o.f > 0, badge: copies(o) > 1 ? `<span class="badge dup">×${copies(o)}</span>` : '' });
+    return cardHTML(c, { foil: o.f > 0, badge: isNewSong(c.id) ? '<span class="badge">New</span>' : copies(o) > 1 ? `<span class="badge dup">×${copies(o)}</span>` : '' });
   }).join('') : !albums && own === 'own' && !q && rar === ''
     ? `<div class="empty"><h2>No songs here yet</h2><p>Songs you pull from crates show up here.</p><a class="btn" href="#dig">Dig a crate</a></div>`
     : `<div class="empty"><p>Nothing matches these filters.</p></div>`;
@@ -720,7 +732,9 @@ function spareGroups() {
 }
 function giveCard(card) {
   const o = S.owned[card.id] || (S.owned[card.id] = { n: 0, f: 0, at: 0 });
+  const first = !copies(o);
   o.n++; o.at = ++S.seq;
+  if (first) o.got = o.at;
   const a = ALBUM[card.album];
   let bonus = 0;
   if (a && !S.claimed[a.id] && complete(a)) { S.claimed[a.id] = 1; bonus = ALBUM_BONUS[a.rarity]; S.coins += bonus; }
@@ -1272,6 +1286,8 @@ function route(keepPage) {
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab === 'dig') renderDig();
+  if (tab === 'binder' && B.tab !== 'binder') { B.newSince = S.binderSeen ?? S.seq; S.binderSeen = S.seq; save(); }
+  B.tab = tab;
   if (tab === 'binder') renderBinder(keepPage === true);
   if (tab === 'clash') renderClash();
   if (tab === 'drop') renderDrop();
