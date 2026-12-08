@@ -796,6 +796,9 @@ async function main() {
   }
   console.log(`  matched ${matched} of ${albums.length} albums; ${ordered} use the original tracklist, ${retitled} song titles updated, ${dropped.size} bonus or alternate tracks left out, ${refilled} gaps filled`);
   if (dropped.size) songs.splice(0, songs.length, ...songs.filter(s => !dropped.has(s.id)));
+  // Years set by hand where neither Deezer nor MusicBrainz has the first release (Past Masters).
+  const { years = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  for (const [id, y] of Object.entries(years)) if (byId.has('a' + id)) byId.get('a' + id).year = y;
   for (const s of songs) { const a = byId.get(s.album); Object.assign(s, { year: a.year, albumTitle: a.title }); }
 
   // Songs from the 500 greatest songs list: Diamond and always foil.
