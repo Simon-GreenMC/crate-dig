@@ -247,6 +247,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
+      // Places on the lists: rs is the Rolling Stone 500 albums rank, sold 4 (30 million or more) or 3.
+      ...(a.listed?.rs ? { rs: a.listed.rs } : {}), ...(a.listed?.sold ? { sold: a.listed.sold } : {}),
     };
     albums.push(album);
     const card = t => ({
@@ -593,23 +595,25 @@ async function resolveLists() {
     if (entry.soundtrack) r.soundtrack = true;
     if (same) {
       same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0);
+      if (entry.rs) same[1].rs = Math.min(same[1].rs || 999, entry.rs);
+      if (entry.sold) same[1].sold = Math.max(same[1].sold || 0, entry.sold);
       if (entry.soundtrack) Object.assign(same[1], { soundtrack: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, set: entry.set });
+      soundtrack: entry.soundtrack, set: entry.set, rs: entry.rs, sold: entry.sold });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
   for (const e of albumsList) {
     const f = fix.albums[e.rank];
     const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e) || await mbAlbum(e);
-    if (a) add(a, e); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
+    if (a) add(a, { ...e, rs: e.rank }); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the best-selling albums…');
   for (const e of salesList) {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
-    if (a) add(a, e); else missing.push(`best-selling: ${e.artist} – ${e.title}`);
+    if (a) add(a, { ...e, sold: e.floor }); else missing.push(`best-selling: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e0 of songsList) {
@@ -650,7 +654,7 @@ async function resolveLists() {
     }
     if (!a) { missing.push(`song ${e.rank}: ${e.artist} – ${e.title}`); continue; }
     const { r, id } = add(a, entry);
-    r.songs.push({ album: id, title: f?.title || e.title, artist: e.artist });
+    r.songs.push({ album: id, title: f?.title || e.title, artist: e.artist, rank: e0.rank });
   }
   console.log(`  ${missing.length} not found on Deezer`);
   return { byArtist, missing };
@@ -840,7 +844,7 @@ async function main() {
     let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || pool.find(s => sameSong(s.title, x.title)) || (pool.length === 1 ? pool[0] : null);
     // The song can sit on another album of the same artist.
     if (!hit) hit = songs.find(s => (home ? byId.get(s.album)?.artist === home.artist : artistLike(x.artist, s.artist)) && same(s));
-    if (hit) hit.star = true; else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
+    if (hit) hit.star = Math.min(hit.star || 999, x.rank); else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
   }
   console.log(`  ${songs.filter(s => s.star).length} listed songs marked; not found: ${unmarked.length}`);
   // Box sets and compilations keep only the songs no other album of the artist has (The Supremes'
@@ -859,7 +863,7 @@ async function main() {
     for (const sid of box.songs) {
       const s = songById.get(sid), twin = others.find(o => norm(o.title) === norm(s.title) || songKey(o.title) === songKey(s.title) || loose(o.title) === loose(s.title));
       if (!twin && !gone.has(sid)) continue;
-      if (s.star && twin) twin.star = true; else if (s.star) { gone.delete(sid); continue; }
+      if (s.star && twin) twin.star = s.star; else if (s.star) { gone.delete(sid); continue; }
       gone.add(sid);
     }
     box.songs = box.songs.filter(sid => !gone.has(sid));
@@ -939,6 +943,7 @@ async function main() {
     cards: outSongs.map(c => {
       const a = byId.get(c.album), o = { ...c };
       delete o.kind; delete o.star;
+      if (c.star) o.rs = c.star; // Rolling Stone 500 songs rank
       if (o.link === `https://www.deezer.com/track/${o.dz || o.id.slice(1)}`) delete o.link;
       if (!o.explicit) delete o.explicit;
       if (!o.foil) delete o.foil;

@@ -389,18 +389,21 @@ const OWN_OPTS = {
   songs: [['', 'Owned and missing'], ['own', 'Owned'], ['miss', 'Missing'], ['dupe', 'Duplicates']],
   albums: [['', 'All albums'], ['done', 'Complete'], ['part', 'In progress'], ['none', 'Not started']],
   artists: [['', 'All artists'], ['part', 'Started'], ['none', 'Not started'], ['done', 'Every album complete']],
+  colls: [],
 };
 const SORT_OPTS = {
   songs: [['no', 'Set number'], ['rar', 'Rarity'], ['new', 'Recently pulled'], ['az', 'Title A to Z'], ['year', 'Oldest first']],
   albums: [['no', 'Set number'], ['rar', 'Rarity'], ['prog', 'Closest to complete'], ['az', 'Title A to Z'], ['year', 'Oldest first']],
   artists: [['no', 'Genre'], ['az', 'Name A to Z'], ['prog', 'Most collected'], ['year', 'Earliest album first']],
+  colls: [],
 };
 function setView(view) {
   B.view = view;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
   $('#f-own').innerHTML = OWN_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   $('#f-sort').innerHTML = SORT_OPTS[view].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  $('#q').placeholder = { songs: 'Search songs you own', albums: 'Search albums', artists: 'Search artists' }[view];
+  $('#q').placeholder = { songs: 'Search songs you own', albums: 'Search albums', artists: 'Search artists', colls: '' }[view];
+  if (view === 'colls') B.coll = null;
   $('#f-rar').style.display = view === 'artists' ? 'none' : '';
   renderBinder();
 }
@@ -457,6 +460,9 @@ function renderArtists(q, set, own, sort) {
 }
 function renderBinder(keepPage) {
   if (!keepPage) B.page = 0;
+  $('#view-binder').classList.toggle('in-colls', B.view === 'colls');
+  $('.seg [data-view="colls"]').dataset.claim = collsToClaim() || '';
+  if (B.view === 'colls') { renderCollections(); return renderSellButton(); }
   setChips();
   if (B.view === 'artists') {
     renderArtists(fold($('#q').value.trim()), $('#f-set').value, $('#f-own').value, $('#f-sort').value);
@@ -596,6 +602,85 @@ function renderTradeButton() {
   btn.textContent = `Trade ${TRADE_SET} duplicates for a new ${key ? SHORT[key] + ' ' : ''}song`;
   btn.disabled = n < TRADE_SET;
   btn.title = n < TRADE_SET ? `You have ${n} duplicate${n === 1 ? '' : 's'}` : 'Uses your lowest-value duplicates first';
+}
+
+// ---------- collections ----------
+// Lists that cut across the sets. Each pays coins at a quarter, half, three quarters and all
+// of the way; claim them from the collection's tile. Album collections count complete albums.
+const COLL_STEPS = [0.25, 0.5, 0.75, 1];
+const COLL_PAY = { songs: [150, 300, 600, 1500], albums: [250, 500, 1000, 2500] };
+let COLLS = [], COLL = {};
+function buildCollections() {
+  const decade = (from, to, name) => ({ key: 'dec' + from, name, kind: 'songs', color: 'var(--r2)',
+    blurb: `Every song in the game released ${from < 1950 ? 'before 1960' : `from ${from} to ${to}`}.`,
+    items: CARDS.filter(c => c.year && c.year >= from && c.year <= to).sort((a, b) => a.year - b.year || b.pop - a.pop) });
+  COLLS = [
+    { key: 'rs-songs', name: 'Rolling Stone 500 Songs', kind: 'songs', color: '#e8213a', num: c => c.rs,
+      blurb: "Rolling Stone's 500 Greatest Songs of All Time. Every one is a Diamond foil.", items: CARDS.filter(c => c.rs).sort((a, b) => a.rs - b.rs) },
+    { key: 'rs-albums', name: 'Rolling Stone 500 Albums', kind: 'albums', color: '#e8213a', num: a => a.rs,
+      blurb: "Rolling Stone's 500 Greatest Albums of All Time. An album counts once you've found every song on it.", items: ALBUMS.filter(a => a.rs).sort((a, b) => a.rs - b.rs) },
+    { key: 'sold', name: 'Best-Selling Albums', kind: 'albums', color: 'var(--r4)',
+      blurb: 'The best-selling albums ever: Diamond for 30 million copies or more, Platinum for 20 million or more. An album counts once you\'ve found every song on it.',
+      items: ALBUMS.filter(a => a.sold).sort((a, b) => b.sold - a.sold || (a.year || 0) - (b.year || 0)) },
+    decade(0, 1959, 'Before 1960'),
+    ...[1960, 1970, 1980, 1990, 2000, 2010, 2020].map(y => decade(y, y + 9, `The ${y}s`)),
+  ].filter(c => c.items.length);
+  COLLS.forEach(c => { COLL[c.key] = c; });
+}
+const collHave = c => c.items.filter(x => c.kind === 'albums' ? complete(x) : copies(owned(x.id))).length;
+// How many steps are reached, and how many are paid.
+function collState(c) {
+  const have = collHave(c), total = c.items.length;
+  const reached = COLL_STEPS.filter(f => have >= Math.ceil(total * f)).length;
+  return { have, total, reached, paid: (S.colls || {})[c.key] || 0 };
+}
+function claimColl(key) {
+  const c = COLL[key], st = collState(c);
+  if (st.paid >= st.reached) return;
+  let pay = 0;
+  for (let i = st.paid; i < st.reached; i++) pay += COLL_PAY[c.kind][i];
+  (S.colls ||= {})[key] = st.reached;
+  S.coins += pay; save(); renderWallet(); renderBinder(true);
+  toast(st.reached === 4 ? `${c.name} complete! +${fmt(pay)} coins` : `${c.name}: ${COLL_STEPS[st.reached - 1] * 100}% collected. +${fmt(pay)} coins`);
+}
+const collsToClaim = () => COLLS.filter(c => { const st = collState(c); return st.reached > st.paid; }).length;
+function collTile(c) {
+  const st = collState(c), pays = COLL_PAY[c.kind];
+  const next = st.paid < st.reached ? null : st.reached < 4 ? Math.ceil(st.total * COLL_STEPS[st.reached]) : null;
+  const claim = st.paid < st.reached ? pays.slice(st.paid, st.reached).reduce((a, b) => a + b) : 0;
+  return `<div class="coll-tile" style="--c:${c.color}">
+    <button class="coll-open" data-coll="${esc(c.key)}"><b>${esc(c.name)}</b>
+      <small>${fmt(st.have)} of ${fmt(st.total)} ${c.kind === 'albums' ? 'albums complete' : 'songs'}</small>
+      <div class="bar steps">${COLL_STEPS.slice(0, 3).map(f => `<span style="left:${f * 100}%"></span>`).join('')}<i style="width:${(st.have / st.total * 100).toFixed(1)}%"></i></div>
+      <small class="coll-next">${st.paid === 4 ? 'Complete. Every reward paid' : next ? `${fmt(next - st.have)} more for +${fmt(pays[st.reached])} coins` : ''}</small></button>
+    ${claim ? `<button class="btn small" data-claim="${esc(c.key)}">Claim ${fmt(claim)} coins</button>` : ''}</div>`;
+}
+function renderCollections() {
+  const c = COLL[B.coll];
+  $('#trade').hidden = true;
+  if (!c) {
+    B.list = [];
+    const n = collsToClaim();
+    $('#b-count').textContent = `Lists that cut across the sets. Each pays coins at 25%, 50%, 75% and 100%.${n ? ` ${n} reward${n > 1 ? 's' : ''} to claim.` : ''}`;
+    $('#grid').innerHTML = `<div class="colls">${COLLS.map(collTile).join('')}</div>`;
+    $('#pager').innerHTML = '';
+    return;
+  }
+  const st = collState(c), albums = c.kind === 'albums';
+  const list = c.items;
+  B.list = list;
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  B.page = Math.min(B.page, pages - 1);
+  const slice = list.slice(B.page * PAGE, (B.page + 1) * PAGE);
+  $('#b-count').innerHTML = `<button class="btn ghost small" data-coll="">All collections</button> <b>${esc(c.name)}</b>: ${fmt(st.have)} of ${fmt(st.total)}${albums ? ' complete' : ''}. ${esc(c.blurb)}`;
+  $('#grid').innerHTML = `${st.reached > st.paid ? `<div class="colls">${collTile(c)}</div>` : ''}` + slice.map(x => {
+    if (albums) return cardHTML(x, { locked: !complete(x) });
+    const o = owned(x.id), no = c.num ? `No. ${c.num(x)}` : x.year;
+    if (!copies(o)) return `<div class="slot"><div><b>${c.num ? pad(c.num(x)) : esc(x.year)}</b>${esc(SHORT[x.set])} song<br>${RAR[x.rarity]}</div></div>`;
+    return cardHTML(x, { foil: o.f > 0, badge: `<span class="badge">${esc(no)}</span>` });
+  }).join('');
+  $('#pager').innerHTML = pages > 1 ? `<button class="btn ghost small" data-page="-1" ${B.page ? '' : 'disabled'}>Previous</button>
+    <span>Page ${B.page + 1} of ${pages}</span><button class="btn ghost small" data-page="1" ${B.page < pages - 1 ? '' : 'disabled'}>Next</button>` : '';
 }
 
 // ---------- detail ----------
@@ -969,6 +1054,7 @@ async function boot() {
     for (const k of a.also || []) if (!ARTIST[id].also.includes(k)) ARTIST[id].also.push(k);
   }
   ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
+  buildCollections();
   for (const key of ['all', ...SET_LIST.map(s => s.key)]) {
     POOL[key] = [[], [], [], [], []];
     CARDS.filter(c => inSet(c, key)).forEach(c => POOL[key][c.rarity].push(c));
@@ -1006,6 +1092,8 @@ document.addEventListener('click', e => {
   const trade = t.closest('[data-trade]'); if (trade) { if (detailId?.startsWith('artist:')) detailBack = detailId; return tradeForSong(trade.dataset.trade); }
   if (t.closest('[data-close]')) { const ov = t.closest('.overlay'); if (ov?.id === 'detail') return closeDetail(); if (ov) ov.hidden = true; return; }
   const view = t.closest('[data-view]'); if (view) return setView(view.dataset.view);
+  const claim = t.closest('[data-claim]'); if (claim) return claimColl(claim.dataset.claim);
+  const coll = t.closest('[data-coll]'); if (coll) { B.coll = coll.dataset.coll || null; renderBinder(); return $('#view-binder').scrollIntoView({ behavior: 'smooth' }); }
   const open = t.closest('[data-open]');
   if (open) { if (detailId?.startsWith('artist:')) detailBack = detailId; return openDetail(open.dataset.open); }
   const artist = t.closest('[data-artist]'); if (artist) return openArtist(artist.dataset.artist);

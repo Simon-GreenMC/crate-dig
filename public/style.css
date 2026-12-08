@@ -297,3 +297,19 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .tracklist .trade{border:0;border-radius:99px;padding:2px 10px;background:var(--gold);color:#1a0b0b;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
 .tracklist .trade:hover{filter:brightness(1.08)}
 .tracklist .trade:disabled{background:none;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);cursor:help}
+
+/* collections */
+.in-colls .filters,.in-colls .sets{display:none}
+.seg button[data-claim]:not([data-claim=""])::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+.colls{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.coll-tile{display:flex;flex-direction:column;gap:10px;background:var(--panel);border-radius:14px;padding:14px;border-top:4px solid var(--c)}
+.coll-open{display:flex;flex-direction:column;gap:4px;text-align:start;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;font:inherit}
+.coll-open b{font-size:18px;line-height:1.2}
+.coll-open small{color:var(--mute);font-size:13px}
+.coll-open:hover b,.coll-open:focus-visible b{color:var(--c)}
+.coll-open .coll-next{color:var(--gold)}
+.bar.steps{position:relative;height:8px}
+.bar.steps span{position:absolute;top:0;bottom:0;width:2px;background:var(--bg);z-index:1}
+.count .btn.small{margin-right:8px;vertical-align:middle}
+.seg button{white-space:nowrap}
+@media (max-width:560px){.seg button{padding:6px 10px;font-size:14px}.seg button[data-claim]:not([data-claim=""])::after{margin-left:4px}}
