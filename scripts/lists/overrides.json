@@ -1,5 +1,5 @@
 {
-  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer. artists: names the list uses that Deezer has under another name.",
+  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer. All Killer No Filler! and Back to Mono are not on Deezer, so the closest Deezer compilations of the same hits stand in for them. artists: names the list uses that Deezer has under another name.",
   "albums": {
     "29": {
       "deezer": 12047934
@@ -56,7 +56,7 @@
       "deezer": 602896532
     },
     "325": {
-      "musicbrainz": true
+      "deezer": 9515634
     },
     "340": {
       "deezer": 415485177
@@ -92,7 +92,7 @@
       "musicbrainz": true
     },
     "489": {
-      "musicbrainz": true
+      "deezer": 1175285
     },
     "140": {
       "deezer": 162220
@@ -404,6 +404,17 @@
     "840869932": {
       "album": "KISS OF LIFE – TOKYO MISSION START (Japanese versions)"
     }
+  },
+  "capCompilations": {
+    "_note": "Big compilations, not on the Rolling Stone list, that keep only their most-played songs (Deezer album id -> songs kept), so one box set doesn't flood its crate.",
+    "13726728": 30,
+    "1443897": 30,
+    "72049332": 30,
+    "10049408": 30,
+    "72165472": 30,
+    "293433": 30,
+    "12509490": 30,
+    "51234602": 30
   },
   "albumSets": {
     "_note": "Deezer album id -> set, for an album whose set differs from the rest of its artist's.",

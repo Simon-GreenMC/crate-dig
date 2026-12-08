@@ -4,7 +4,7 @@ const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', games: 'Games', holiday: 'Holiday', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', soundtrack: 'OST' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', games: 'Games', musicals: 'Musicals', classical: 'Classical', holiday: 'Holiday', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', soundtrack: 'OST' };
 // A card is in its own set and any it is also in (a soundtrack is in Soundtracks and its genre).
 // A key is a genre set, or a decade (dec1960 for the 1960s, dec0 for everything before 1960).
 const inDecade = (c, from) => !!c.year && (from ? c.year >= from && c.year < from + 10 : c.year < 1960);
@@ -32,7 +32,7 @@ let S;
 // ---------- save ----------
 const fresh = () => ({ v: 1, coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 }, drop: { rounds: 0, right: 0, best: 0 } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch {} return fresh(); }
-function save() { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue(); }
+function save() { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue(); scheduleRewards(); }
 
 // ---------- cloud save ----------
 // Opened as a Claude artifact by someone signed in, the save also goes to that person's private
@@ -353,26 +353,79 @@ function renderChase() {
       <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div>
       <div class="row"><button class="btn small" data-crate="${esc(a.set)}">Dig the ${esc(SETS[a.set].name)} crate</button><button class="btn ghost small" data-chase="${esc(a.id)}">Stop chasing</button></div></div></div>`;
 }
-// Opening several crates at once: 1, 5, 10 or as many as you can pay for (free crates first,
-// then coins), up to MAX_BULK, dealt as one big pack.
+// ---------- crate economy ----------
+// This week's featured crate: half price, and its fifth card is Gold or better. It changes every
+// Monday, the same crate for everyone that week.
+const FEATURED_MIN = 2;
+const weekNo = (t = Date.now()) => Math.floor((t / 864e5 + 3) / 7); // weeks since a Monday
+function featuredKey() {
+  const keys = SET_LIST.map(s => s.key).filter(k => k !== 'holiday' || new Date().getMonth() === 11);
+  // Spread the sets across the weeks so neighbours don't repeat (a fixed stride through the list).
+  return keys[(weekNo() * 7) % keys.length];
+}
+const priceOf = key => key === featuredKey() ? PACK_PRICE / 2 : PACK_PRICE;
+// Platinum crates: rewards for collecting a genre crate. Each opens that crate free with a
+// Platinum or better fifth card. Milestones at 10%, 25%, 50%, 75% and all of the crate; the last
+// one also gilds the crate's sleeve.
+const CRATE_STEPS = [[0.1, 1], [0.25, 2], [0.5, 3], [0.75, 5], [1, 10]];
+const platOf = key => (S.plat || {})[key] || 0;
+// Opening several crates at once: 1, 5, 10 or as many as you can pay for, up to MAX_BULK, dealt
+// as one big pack. Platinum crates go first, then free crates, then coins.
 const MAX_BULK = 100, BULK_OPTS = [1, 5, 10, 'max'];
-const canOpen = () => Math.min(MAX_BULK, S.free + Math.floor(S.coins / PACK_PRICE));
-const bulkCount = () => Math.max(1, Math.min(S.bulk === 'max' ? MAX_BULK : S.bulk || 1, canOpen()));
-function costText(n) {
-  const free = Math.min(S.free, n), coins = (n - free) * PACK_PRICE;
-  return [free ? (free === n ? 'Free' : `${free} free`) : '', coins ? `${fmt(coins)} coins` : ''].filter(Boolean).join(' + ');
+const canOpen = (key = 'all') => Math.min(MAX_BULK, platOf(key) + S.free + Math.floor(S.coins / priceOf(key)));
+const bulkCount = key => Math.max(1, Math.min(S.bulk === 'max' ? MAX_BULK : S.bulk || 1, canOpen(key)));
+function payPlan(key, n) {
+  const plat = Math.min(platOf(key), n), free = Math.min(S.free, n - plat);
+  return { plat, free, coins: (n - plat - free) * priceOf(key) };
+}
+function costText(n, key = 'all') {
+  const { plat, free, coins } = payPlan(key, n);
+  return [plat ? `${plat} Platinum` : '', free ? (free === n ? 'Free' : `${free} free`) : '', coins ? `${fmt(coins)} coins` : ''].filter(Boolean).join(' + ');
+}
+// How much of each crate you have, counted in one pass.
+function crateCounts() {
+  const keys = ['all', ...SET_LIST.map(s => s.key), ...DECADES.map(d => d.key)], have = {}, total = {};
+  for (const k of keys) { have[k] = 0; total[k] = POOL[k] ? POOL[k].reduce((n, l) => n + l.length, 0) : 0; }
+  for (const id of distinct()) { const c = BY_ID[id]; for (const k of keys) if (inSet(c, k)) have[k]++; }
+  return { have, total };
+}
+// Pays any crate milestones reached; returns the messages.
+function payCrateSteps(counts = crateCounts()) {
+  const msgs = [];
+  for (const s of SET_LIST) {
+    const have = counts.have[s.key], total = counts.total[s.key];
+    const reached = CRATE_STEPS.filter(([f]) => total && have >= Math.ceil(total * f)).length;
+    const paid = (S.crateSteps ||= {})[s.key] || 0;
+    if (reached <= paid) continue;
+    let gift = 0;
+    for (let i = paid; i < reached; i++) gift += CRATE_STEPS[i][1];
+    S.crateSteps[s.key] = reached;
+    (S.plat ||= {})[s.key] = platOf(s.key) + gift;
+    msgs.push(`${s.name} crate ${CRATE_STEPS[reached - 1][0] * 100}% found: ${gift} Platinum crate${gift > 1 ? 's' : ''}${reached === CRATE_STEPS.length ? ' and a gold sleeve' : ''}`);
+  }
+  return msgs;
 }
 function renderCrates() {
-  // A tile says how many crates it opens; the line above the crates gives the cost.
-  const n = bulkCount(), price = n > 1 ? `×${n}${S.free >= n ? ' free' : ''}` : S.free > 0 ? 'Free' : `${PACK_PRICE} coins`;
-  const room = canOpen();
+  const counts = crateCounts(), feat = featuredKey(), room = canOpen(), n = bulkCount();
   $('#bulk').innerHTML = BULK_OPTS.map(o => `<button data-bulk="${o}" aria-pressed="${(S.bulk || 1) === o}">${o === 'max' ? `Max${room > 1 ? ` (${room})` : ''}` : o}</button>`).join('');
   $('#bulk-cost').textContent = room ? `${n > 1 ? `Opens ${n} crates as one pack` : 'Opens one crate'} · ${costText(n)}` : `Not enough coins for a crate`;
+  const left = 7 - Math.floor((Date.now() / 864e5 + 3) % 7);
+  $('#featured').innerHTML = SETS[feat] ? `<button class="feat-card" data-crate="${esc(feat)}" style="--c:${esc(SETS[feat].color)}"><span class="eyebrow">Featured this week</span>
+    <b>${esc(SETS[feat].name)} crate</b><span>Half price (${PACK_PRICE / 2} coins) and the fifth card is ${RAR[FEATURED_MIN]} or better. ${left === 1 ? 'Last day' : `${left} days left`}.</span></button>` : '';
+  // A tile says what opening it costs, how much of it you've found and how far to its next reward.
   const crate = key => {
-    const pool = CARDS.filter(c => inSet(c, key));
-    const got = pool.filter(c => copies(owned(c.id))).length;
-    return `<button class="crate${key === 'all' ? ' mixed' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}
-      <div class="price"><span>${price}</span><span>${got}/${pool.length} found</span></div></button>`;
+    const k = bulkCount(key), plat = platOf(key), plan = payPlan(key, k);
+    const price = plan.plat === k ? `${k > 1 ? `×${k} ` : ''}Platinum` : k > 1 ? `×${k}${plan.coins ? '' : ' free'}`
+      : plan.free ? 'Free' : `${priceOf(key)} coins`;
+    const have = counts.have[key], total = counts.total[key];
+    const genre = !!SETS[key] && !key.startsWith('dec') && key !== 'all';
+    const steps = genre ? (S.crateSteps || {})[key] || 0 : 0, next = genre && CRATE_STEPS[steps];
+    const gold = genre && steps === CRATE_STEPS.length;
+    const flags = [key === feat ? '<span class="flag feat">Featured · half price</span>' : '', plat ? `<span class="flag plat">${plat} Platinum crate${plat > 1 ? 's' : ''}</span>` : ''].join('');
+    return `<button class="crate${key === 'all' ? ' mixed' : ''}${gold ? ' gold' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}${flags ? `<div class="flags">${flags}</div>` : ''}
+      <div class="price"><span>${price}</span><span>${fmt(have)}/${fmt(total)} found</span></div>
+      ${genre ? `<div class="bar steps" title="${next ? `${fmt(Math.ceil(total * next[0]) - have)} more for ${next[1]} Platinum crate${next[1] > 1 ? 's' : ''}` : 'Every reward collected'}">${CRATE_STEPS.slice(0, -1).map(([f]) => `<span style="left:${f * 100}%"></span>`).join('')}<i style="width:${(total ? have / total * 100 : 0).toFixed(1)}%"></i></div>
+      <small class="next">${next ? `${fmt(Math.ceil(total * next[0]) - have)} more for ${next[1]} Platinum crate${next[1] > 1 ? 's' : ''}` : 'Complete · gold sleeve'}</small>` : ''}</button>`;
   };
   const tab = S.crateTab === 'decade' ? 'decade' : 'genre';
   document.querySelectorAll('[data-crates]').forEach(b => b.setAttribute('aria-pressed', b.dataset.crates === tab));
@@ -391,10 +444,12 @@ function pickFrom(pool, r, used) {
     if (list.length) return rand(list);
   }
 }
-function rollPack(key) {
+// floor: the lowest rarity for the fifth card (Hit, Gold in the featured crate, Platinum in a
+// Platinum crate, and Platinum when the pity count runs out).
+function rollPack(key, floor = 1) {
   const pool = POOL[key], used = new Set(), out = [];
   for (let i = 0; i < 5; i++) {
-    const min = i === 4 ? (S.pity >= PITY - 1 ? 3 : 1) : 0;
+    const min = i === 4 ? Math.max(floor, S.pity >= PITY - 1 ? 3 : 1) : 0;
     const card = pickFrom(pool, rollRarity(min), used);
     used.add(card.id);
     // Some songs always come out foil.
@@ -404,17 +459,17 @@ function rollPack(key) {
   return out.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
 }
 
-function openCrate(key, want = bulkCount()) {
+function openCrate(key, want = bulkCount(key)) {
   tickFree();
-  const n = Math.min(want, canOpen());
+  const n = Math.min(want, canOpen(key));
   if (n < 1) { toast('Not enough coins. Sell duplicates or win a Clash.'); return; }
-  for (let i = 0; i < n; i++) {
-    if (S.free > 0) { if (S.free >= FREE_MAX) S.freeAt = Date.now(); S.free--; }
-    else S.coins -= PACK_PRICE;
-  }
+  const plan = payPlan(key, n), feat = key === featuredKey();
+  if (plan.plat) S.plat[key] -= plan.plat;
+  if (plan.free) { if (S.free >= FREE_MAX) S.freeAt = Date.now(); S.free -= plan.free; }
+  S.coins -= plan.coins;
   // Each crate is rolled on its own (the fifth card and the pity count work per crate), then
   // they're dealt together, rarest last.
-  const pulls = Array.from({ length: n }, () => rollPack(key)).flat();
+  const pulls = Array.from({ length: n }, (_, i) => rollPack(key, i < plan.plat ? 3 : feat ? FEATURED_MIN : 1)).flat();
   if (n > 1) pulls.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
   for (const p of pulls) {
     const o = S.owned[p.card.id] || (S.owned[p.card.id] = { n: 0, f: 0, at: 0 });
@@ -522,8 +577,8 @@ function showPack(key, pulls, crates = 1) {
     if (bulk && !S.muted) { const top = pulls[pulls.length - 1]; if (previewTrack(top.card)) playPreview(top.card); }
     if (done.length) ov.querySelector(bulk ? '.hand' : '.pack-stage').insertAdjacentHTML(bulk ? 'beforebegin' : 'beforeend', `<div class="unlocks"><h2>Album unlocked</h2>
       <div class="unlock-row">${done.map(a => `<button class="unlock" data-open="${esc(a.id)}" aria-label="${esc(a.title)} album, +${ALBUM_BONUS[a.rarity]} coins">${cardHTML(a)}<span>+${ALBUM_BONUS[a.rarity]} coins</span></button>`).join('')}</div></div>`);
-    const more = bulkCount(), canAgain = canOpen() > 0;
-    ov.querySelector('.summary').innerHTML = `<button class="btn" id="again" ${canAgain ? '' : 'disabled'}>Dig ${more > 1 ? `${more} more` : 'another'} (${canAgain ? costText(more).replace(/^Free$/, 'free') : PACK_PRICE + ' coins'})</button>
+    const more = bulkCount(key), canAgain = canOpen(key) > 0;
+    ov.querySelector('.summary').innerHTML = `<button class="btn" id="again" ${canAgain ? '' : 'disabled'}>Dig ${more > 1 ? `${more} more` : 'another'} (${canAgain ? costText(more, key).replace(/^Free$/, 'free') : priceOf(key) + ' coins'})</button>
       <button class="btn ghost" id="done">Done</button>`;
     $('#again').addEventListener('click', () => openCrate(key));
     $('#done').addEventListener('click', closePack);
@@ -725,6 +780,9 @@ function renderSellButton() {
   $('#dupes-sum').textContent = d.count ? `You have ${fmt(d.count)} spare cop${d.count > 1 ? 'ies' : 'y'}, worth ${fmt(d.value)} coins if you sell them.` : 'No spare copies yet. Pull a song you already have and the extra copy shows up here.';
   const fn = ['#f-rar', '#f-own', '#f-sort'].filter(id => $(id).selectedIndex > 0).length;
   $('#filter-btn').textContent = fn ? `Filter and sort · ${fn}` : 'Filter and sort';
+  const cr = craftable().length, cb = $('#craft-all');
+  cb.textContent = cr ? `Make ${fmt(cr)} foil${cr > 1 ? 's' : ''}` : 'Make foils';
+  cb.disabled = !cr;
   const btn = $('#sell-dupes');
   btn.dataset.armed = '';
   btn.textContent = d.count ? `Sell all for ${fmt(d.value)} coins` : "Nothing to sell";
@@ -860,6 +918,7 @@ function doTrade() {
   }
   for (const k of T.pick) { const o = S.owned[k.replace('*', '')]; k.endsWith('*') ? o.f-- : o.n--; }
   T.pick = [];
+  (S.stats ||= {}).trades = (S.stats.trades || 0) + 1;
   $('#tradein').hidden = true;
   giveCard(card);
   if (!$('#view-binder').hidden) renderBinder(true);
@@ -1010,8 +1069,14 @@ function openDetail(id) {
       honours(c),
     ])}
     <div class="row">${c.link ? `<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
+    ${o.n >= FOIL_CRAFT ? `<button class="btn ghost" id="craft-one" title="Turns ${FOIL_CRAFT} regular copies into one foil copy">Make a foil (uses ${FOIL_CRAFT} copies)</button>` : ''}
     <button class="btn ghost" id="sell-one">${last ? 'Sell your last copy' : 'Sell one'} (+${o.n ? value : value * 3})</button>
     <button class="btn ghost" data-close>Close</button></div>`);
+  $('#craft-one')?.addEventListener('click', () => {
+    craftFoil(o, 1); save(); toast(`${c.title} is now foil`);
+    if (!$('#view-binder').hidden) renderBinder(true);
+    openDetail(id);
+  });
   $('#sell-one').addEventListener('click', e => {
     const b = e.currentTarget;
     if (last && !b.dataset.armed) { b.dataset.armed = '1'; b.textContent = breaks ? `Tap again: this breaks ${a.title}` : 'Tap again to sell it'; return; }
@@ -1319,11 +1384,87 @@ function openStats() {
     <h3>By rarity</h3>
     <div class="stat-bars">${RAR.map((r, i) => statBar(r, ids.filter(id => BY_ID[id].rarity === i).length, POOL.all[i].length, `var(--r${i})`)).join('')}</div>
     <p class="fine">Pulled from crates since stats began: ${RAR.map((r, i) => `${fmt(pulls[i])} ${r}`).join(', ')}${st.foils ? `, ${fmt(st.foils)} foil` : ''}.</p>
+    ${achievementsHTML()}
     <h3>By set</h3>
     <div class="stat-bars">${SET_LIST.map(s => statBar(esc(s.name), CARDS.filter(c => inSet(c, s.key) && copies(owned(c.id))).length, s.size, esc(s.color))).join('')}</div>
     <div class="row"><button class="btn ghost" data-close>Close</button></div>`;
   $('#stats').hidden = false;
   $('#stats [data-close]').focus();
+}
+
+// ---------- foil crafting ----------
+// FOIL_CRAFT regular copies of a song make one foil copy of it.
+const FOIL_CRAFT = 3;
+function craftFoil(o, times) {
+  const k = Math.min(times, Math.floor(o.n / FOIL_CRAFT));
+  o.n -= k * FOIL_CRAFT; o.f += k;
+  (S.stats ||= {}).crafted = (S.stats.crafted || 0) + k;
+  return k;
+}
+// Songs with no foil yet and enough regular copies to make one.
+const craftable = () => distinct().filter(id => !S.owned[id].f && S.owned[id].n >= FOIL_CRAFT);
+function craftAll() {
+  const ids = craftable();
+  for (const id of ids) craftFoil(S.owned[id], 1);
+  save(); renderBinder(true); $('#dupes').hidden = true;
+  toast(ids.length ? `Made ${ids.length} foil${ids.length > 1 ? 's' : ''}` : 'No song has three regular copies and no foil yet');
+}
+
+// ---------- achievements ----------
+// Long-term goals. Each pays coins once, the moment it's reached.
+const ACH_TIERS = (key, name, text, get, steps) => steps.map(([n, pay], i) => ({ key: `${key}${n}`, group: key, name: `${name} ${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}`, text: text(n), n, pay, get }));
+const genresHad = () => { const c = crateCounts(); return SET_LIST.filter(s => c.have[s.key] > 0).length; };
+const artistsDone = () => ARTISTS.filter(r => r.albums.length && r.albums.every(a => artistAlbumDone(r, a))).length;
+// Built at boot, once the sets are known.
+let ACHS = [];
+const buildAchs = () => ACHS = [
+  ...ACH_TIERS('songs', 'Crate Digger', n => `Collect ${fmt(n)} different songs`, () => distinct().length, [[100, 100], [500, 250], [1000, 500], [2500, 1000], [5000, 2500], [10000, 5000]]),
+  ...ACH_TIERS('albums', 'Completist', n => `Complete ${fmt(n)} album${n > 1 ? 's' : ''}`, () => albumsDone().length, [[1, 100], [10, 300], [25, 600], [50, 1200], [100, 2500], [250, 6000]]),
+  ...ACH_TIERS('crates', 'Regular', n => `Open ${fmt(n)} crates`, () => S.opened, [[10, 100], [100, 400], [500, 1500], [1000, 3000]]),
+  ...ACH_TIERS('diamonds', 'Diamond Hands', n => `Pull ${fmt(n)} Diamond card${n > 1 ? 's' : ''}`, () => (S.stats?.pulls || [])[4] || 0, [[1, 200], [10, 800], [50, 3000]]),
+  ...ACH_TIERS('foils', 'Shiny', n => `Own ${fmt(n)} foil songs`, () => distinct().filter(id => S.owned[id].f > 0).length, [[10, 150], [50, 500], [200, 2000]]),
+  ...ACH_TIERS('clash', 'Chart Topper', n => `Win ${fmt(n)} Chart Clash game${n > 1 ? 's' : ''}`, () => S.clash.w, [[1, 100], [10, 400], [50, 1500]]),
+  ...ACH_TIERS('drop', 'Golden Ears', n => `Name ${fmt(n)} songs right in Needle Drop`, () => S.drop?.right || 0, [[10, 150], [100, 600], [500, 2500]]),
+  ...ACH_TIERS('streak', 'Every Day', n => `Finish every daily goal ${n} days running`, () => S.stats?.bestStreak || 0, [[3, 200], [7, 600], [30, 3000]]),
+  ...ACH_TIERS('artists', 'Discography', n => `Complete every album of ${n} artist${n > 1 ? 's' : ''}`, artistsDone, [[1, 300], [10, 1500], [50, 6000]]),
+  ...ACH_TIERS('genres', 'Eclectic', n => n >= SET_LIST.length ? 'Own a song from every crate' : `Own songs from ${n} different crates`, genresHad, [[10, 200], [SET_LIST.length, 800]]),
+  ...ACH_TIERS('trades', 'Wheeler-Dealer', n => `Trade in duplicates ${n} time${n > 1 ? 's' : ''}`, () => S.stats?.trades || 0, [[1, 100], [25, 600]]),
+  ...ACH_TIERS('crafted', 'Polisher', n => `Make ${n} foil${n > 1 ? 's' : ''} from duplicates`, () => S.stats?.crafted || 0, [[1, 100], [25, 600]]),
+];
+// Achievements and crate milestones are checked a moment after the save changes, and not while a
+// crate is being opened, so nothing gives away a card before it flips.
+let rewardTimer = null;
+function scheduleRewards() { clearTimeout(rewardTimer); rewardTimer = setTimeout(checkRewards, 500); }
+function checkRewards() {
+  if (!ARTISTS.length || !$('#pack').hidden) return;
+  const got = [];
+  const done = S.ach ||= {};
+  // Achievements counting things you already had when they arrived are paid too.
+  const cache = new Map();
+  for (const a of ACHS) {
+    if (done[a.key]) continue;
+    if (!cache.has(a.group)) cache.set(a.group, a.get());
+    if (cache.get(a.group) >= a.n) { done[a.key] = Date.now(); S.coins += a.pay; got.push(a); }
+  }
+  const steps = payCrateSteps();
+  if (!got.length && !steps.length) return;
+  S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue();
+  renderWallet();
+  const pay = got.reduce((n, a) => n + a.pay, 0);
+  const msg = [got.length === 1 ? `Achievement: ${got[0].name}. +${fmt(pay)} coins` : got.length ? `${got.length} achievements: ${got.map(a => a.name).join(', ')}. +${fmt(pay)} coins` : '', ...steps].filter(Boolean).join(' · ');
+  toast(msg);
+  if (!$('#view-dig').hidden) renderCrates();
+}
+function achievementsHTML() {
+  const done = S.ach || {}, groups = [...new Set(ACHS.map(a => a.group))];
+  const total = ACHS.length, got = ACHS.filter(a => done[a.key]).length;
+  return `<h3>Achievements <small class="dim">${got} of ${total}</small></h3><div class="achs">${groups.map(g => {
+    const tiers = ACHS.filter(a => a.group === g), next = tiers.find(a => !done[a.key]), have = tiers[0].get();
+    const shown = next || tiers[tiers.length - 1], count = tiers.filter(a => done[a.key]).length;
+    return `<div class="ach${next ? '' : ' done'}"><b>${esc(shown.name)}</b><span>${esc(shown.text)}</span>
+      <div class="bar"><i style="width:${Math.min(100, have / shown.n * 100).toFixed(1)}%"></i></div>
+      <small>${next ? `${fmt(Math.min(have, next.n))} of ${fmt(next.n)} · +${fmt(next.pay)} coins` : 'All done'} · ${count} of ${tiers.length}</small></div>`;
+  }).join('')}</div>`;
 }
 
 // ---------- routing ----------
@@ -1333,6 +1474,7 @@ function route(keepPage) {
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab === 'dig') renderDig();
+  scheduleRewards();
   if (tab === 'binder' && B.tab !== 'binder') { B.newSince = S.binderSeen ?? S.seq; S.binderSeen = S.seq; save(); }
   B.tab = tab;
   if (tab === 'binder') renderBinder(keepPage === true);
@@ -1407,6 +1549,7 @@ async function boot() {
   for (const r of ARTISTS) for (const ids of Object.values(r.only || {})) ids.sort((x, y) => BY_ID[x].track - BY_ID[y].track);
   ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
   buildCollections();
+  buildAchs();
   for (const key of ['all', ...SET_LIST.map(s => s.key), ...DECADES.map(d => d.key)]) {
     POOL[key] = [[], [], [], [], []];
     CARDS.filter(c => inSet(c, key)).forEach(c => POOL[key][c.rarity].push(c));
@@ -1498,6 +1641,7 @@ document.addEventListener('keydown', e => {
 ['#q', '#f-set', '#f-rar', '#f-own', '#f-sort'].forEach(s => $(s).addEventListener('input', () => renderBinder()));
 $('#sell-dupes').addEventListener('click', sellDupes);
 $('#trade').addEventListener('click', () => { $('#dupes').hidden = true; openTrade(); });
+$('#craft-all').addEventListener('click', craftAll);
 $('#dupes-btn').addEventListener('click', () => { renderSellButton(); $('#dupes').hidden = false; $('#trade').focus(); });
 $('#filter-btn').addEventListener('click', () => {
   const panel = $('#filter-panel'); panel.hidden = !panel.hidden;

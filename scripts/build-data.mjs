@@ -34,12 +34,16 @@ export const SETS = [
   { key: 'gospel', name: 'Gospel and Christian', color: '#9d4edd', artists: ['Mahalia Jackson', 'Sister Rosetta Tharpe', 'Kirk Franklin', 'CeCe Winans', 'The Clark Sisters', 'Yolanda Adams', 'Shirley Caesar', 'Andraé Crouch', 'Maverick City Music', 'Elevation Worship', 'Hillsong Worship', 'Lauren Daigle', 'for KING & COUNTRY', 'Tasha Cobbs Leonard', 'Marvin Sapp', 'Fred Hammond', 'Donnie McClurkin', 'Tye Tribbett', 'Hezekiah Walker', 'The Blind Boys Of Alabama', 'Bethel Music', 'Chris Tomlin', 'MercyMe', 'Hillsong UNITED', 'Phil Wickham', 'Brandon Lake', 'TobyMac', 'The Edwin Hawkins Singers', 'Sunday Service Choir', 'Mary Mary'] },
   { key: 'disco', name: 'Disco and Funk', color: '#d946ef', artists: ['Bee Gees', 'Donna Summer', 'Chic', 'Earth, Wind & Fire', 'Kool & The Gang', 'Gloria Gaynor', 'Sister Sledge', 'Village People', 'Parliament', 'Funkadelic', 'Rick James', 'Zapp', 'Cameo', 'The Gap Band', 'Ohio Players', 'KC & The Sunshine Band', 'Boney M.', 'Sylvester', 'Bootsy Collins', 'Commodores', 'Average White Band', 'Tower of Power', 'The Meters', 'War', 'Rose Royce', 'Teena Marie', 'Shalamar', 'Jamiroquai', 'Vulfpeck', 'Chromeo'] },
   { key: 'brazil', name: 'Brazilian', color: '#009c3b', artists: ['Caetano Veloso', 'Gilberto Gil', 'Antônio Carlos Jobim', 'João Gilberto', 'Elis Regina', 'Tim Maia', 'Chico Buarque', 'Milton Nascimento', 'Gal Costa', 'Os Mutantes', 'Jorge Ben Jor', 'Marisa Monte', 'Seu Jorge', 'Astrud Gilberto', 'Sérgio Mendes', 'Djavan', 'Maria Bethânia', 'Rita Lee', 'Ivete Sangalo', 'Ludmilla', 'Pabllo Vittar', 'Marília Mendonça', 'Henrique & Juliano', 'Gusttavo Lima', "Racionais MC's", 'Emicida', 'Legião Urbana', 'Cazuza', 'Vinicius de Moraes', 'Luiz Gonzaga'] },
+  // Classical and modern classical recordings from the lists (classical.json), each keeping its performer.
+  { key: 'classical', name: 'Classical', color: '#c8a96a', artists: [] },
   // Soundtracks from the lists: each is also in the set its music belongs to (best-selling.json).
   // Anime soundtracks and theme songs from the lists (anime.json), whatever their style.
   { key: 'anime', name: 'Anime', color: '#00b4d8', artists: [] },
   // Christmas and holiday albums, singles and songs from the lists (holiday.json).
   // Video game soundtracks and game theme songs from the lists (games.json), whatever their style.
   { key: 'games', name: 'Video Games', color: '#7c3aed', artists: [] },
+  // Stage and film musicals from the lists (musicals.json).
+  { key: 'musicals', name: 'Musicals', color: '#f4a261', artists: [] },
   { key: 'holiday', name: 'Holiday', color: '#e63946', artists: [] },
   { key: 'soundtrack', name: 'Soundtracks', color: '#a3e635', artists: [] },
 ];
@@ -236,8 +240,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // A soundtrack from the lists is credited to Soundtrack, keeps every track with its performer,
     // and goes in the Soundtracks set as well as its own.
     const ost = !!a.listed?.soundtrack;
-    // A holiday album from the lists keeps its artist and goes in the Holiday set.
-    const pinned = ost || !!a.listed?.holiday;
+    // A curated album from the lists (holiday, classical) keeps its artist and goes in its list's set.
+    const pinned = ost || !!a.listed?.curated;
     const own = a.listed && (various || ost || a.record_type === 'compile' || COMPILATION.test(a.title)
       || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
     // A live album keeps its live recordings, and its songs say Live in their titles later on.
@@ -270,7 +274,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
       id: 'a' + a.id, kind: 'album', title: pinned ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
-      set: pinned && a.listed.set || set.key, ...(ost && !['soundtrack', 'anime', 'games'].includes(a.listed.set) ? { also: ['soundtrack'] } : {}),
+      set: pinned && a.listed.set || set.key, ...(ost && !['soundtrack', 'anime', 'games', 'musicals'].includes(a.listed.set) ? { also: ['soundtrack'] } : {}),
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
@@ -620,18 +624,18 @@ async function resolveLists() {
     const r = byArtist.get(aid);
     const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
     if (entry.soundtrack) r.soundtrack = true;
-    if (entry.holiday) r.holiday = true;
+    if (entry.curated) r.curated = true;
     if (same) {
       same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0);
       if (entry.rs) same[1].rs = Math.min(same[1].rs || 999, entry.rs);
       if (entry.sold) same[1].sold = Math.max(same[1].sold || 0, entry.sold);
       if (entry.aoty) same[1].aoty = entry.aoty;
       if (entry.soundtrack) Object.assign(same[1], { soundtrack: true, set: entry.set, title: entry.title });
-      if (entry.holiday) Object.assign(same[1], { holiday: true, set: entry.set, title: entry.title });
+      if (entry.curated) Object.assign(same[1], { curated: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, holiday: entry.holiday, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
+      soundtrack: entry.soundtrack, curated: entry.curated, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -655,18 +659,21 @@ async function resolveLists() {
   // Film, TV, musical and game soundtracks: in Soundtracks and the set their music belongs to.
   const osts = [...JSON.parse(await readFile(path.join(LISTS, 'soundtracks.json'), 'utf8')).albums,
     ...JSON.parse(await readFile(path.join(LISTS, 'anime.json'), 'utf8')).albums,
-    ...JSON.parse(await readFile(path.join(LISTS, 'games.json'), 'utf8')).albums];
+    ...JSON.parse(await readFile(path.join(LISTS, 'games.json'), 'utf8')).albums,
+    ...JSON.parse(await readFile(path.join(LISTS, 'musicals.json'), 'utf8')).albums];
   console.log('Finding the soundtracks…');
   for (const e of osts) {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e);
     if (a) add(a, { ...e, soundtrack: true }); else missing.push(`soundtrack: ${e.artist} – ${e.title}`);
   }
-  // Christmas and holiday albums and singles: each keeps its artist and goes in the Holiday set.
+  // Christmas and holiday albums and singles, and classical recordings: each keeps its artist and
+  // goes in its list's set (Holiday, Classical).
   const holiday = JSON.parse(await readFile(path.join(LISTS, 'holiday.json'), 'utf8'));
-  console.log('Finding the holiday albums…');
-  for (const e of holiday.albums) {
+  const classical = JSON.parse(await readFile(path.join(LISTS, 'classical.json'), 'utf8'));
+  console.log('Finding the holiday and classical albums…');
+  for (const e of [...holiday.albums, ...classical.albums]) {
     const a = await api(`/album/${e.deezer}`);
-    if (a?.id) add(a, { ...e, holiday: true }); else missing.push(`holiday: ${e.artist} – ${e.title}`);
+    if (a?.id) add(a, { ...e, curated: true }); else missing.push(`${e.set}: ${e.artist} – ${e.title}`);
   }
   // The albums some tagged songs are on, in their own genre sets (Fragile has JoJo's Roundabout,
   // If I Should Fall from Grace with God has Fairytale of New York).
@@ -768,7 +775,7 @@ async function main() {
     if (!info0.built) genre = (await api(`/album/${firstId}`)).genre_id;
     else if (!String(id).startsWith('mb:')) genre = ((await api(`/artist/${id}/albums?limit=5`)).data || [])[0]?.genre_id;
     const set = SETS.find(x => x.key === (artistSets[r.dzName] || GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
-    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack || r.holiday ? 0 : Math.max(0, 3 - r.albums.size) });
+    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack || r.curated ? 0 : Math.max(0, 3 - r.albums.size) });
   }
   // Albums whose set differs from the rest of their artist's (Various Artists covers 8 Mile and
   // The Indestructible Beat of Soweto).
@@ -948,6 +955,22 @@ async function main() {
     console.log(`  ${box.artist} – ${box.title}: ${gone.size} songs other albums have left out, ${box.songs.length ? box.songs.length + ' kept' : 'album left out'}`);
   }
   if (goneAlbums.size) { albums.splice(0, albums.length, ...albums.filter(a => !goneAlbums.has(a.id))); for (const id of goneAlbums) byId.delete(id); }
+  // Big compilations (a 71-song box of Fats Domino's Imperial singles) keep their most-played songs,
+  // in album order, and any song from the 500 greatest songs list.
+  const { capCompilations = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
+  for (const [id, cap] of Object.entries(capCompilations)) if (id[0] !== '_') {
+    const box = byId.get('a' + id);
+    if (!box) { console.log(`  cap: album ${id} not in the game`); continue; }
+    const list = box.songs.map(sid => songById.get(sid));
+    const keep = new Set(list.filter(x => x.star).map(x => x.id));
+    for (const x of [...list].sort((m, n) => n.pop - m.pop)) if (keep.size < cap) keep.add(x.id);
+    const gone = new Set(box.songs.filter(sid => !keep.has(sid)));
+    box.songs = box.songs.filter(sid => keep.has(sid));
+    box.songs.map(sid => songById.get(sid)).sort((x, y) => x.track - y.track).forEach((x, i) => { x.track = i + 1; });
+    box.tracks = box.songs.length;
+    songs.splice(0, songs.length, ...songs.filter(x => !gone.has(x.id)));
+    console.log(`  ${box.artist} – ${box.title}: capped at ${box.songs.length} songs (${gone.size} left out)`);
+  }
   // Billboard Hot 100 No. 1 hits already in the game: at least Platinum, Diamond after 10 weeks at
   // No. 1. When an artist has the song on more than one album, the studio album that came out first gets it.
   const no1 = JSON.parse(await readFile(path.join(LISTS, 'billboard-no1.json'), 'utf8')).songs;

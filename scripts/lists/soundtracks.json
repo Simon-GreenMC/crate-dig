@@ -1,5 +1,5 @@
 {
- "source": "Film, TV and musical soundtracks picked for the game; each is also in the set its music belongs to ('soundtrack' for scores). Game soundtracks are in games.json.",
+ "source": "Film, TV and musical soundtracks picked for the game; each is also in the set its music belongs to ('soundtrack' for scores). Game soundtracks are in games.json and musicals in musicals.json.",
  "albums": [
   {
    "artist": "Various Artists",
@@ -21,13 +21,6 @@
    "year": 1983,
    "set": "pop",
    "deezer": 70486742
-  },
-  {
-   "artist": "Various Artists",
-   "title": "Grease",
-   "year": 1978,
-   "set": "pop",
-   "deezer": 115882092
   },
   {
    "artist": "Various Artists",
@@ -128,39 +121,11 @@
    "deezer": 1072733242
   },
   {
-   "artist": "Cast of Mamma Mia! The Movie",
-   "title": "Mamma Mia! The Movie Soundtrack",
-   "year": 2008,
-   "set": "pop",
-   "deezer": 161924
-  },
-  {
    "artist": "Lady Gaga",
    "title": "A Star Is Born",
    "year": 2018,
    "set": "pop",
    "deezer": 74441042
-  },
-  {
-   "artist": "Lin-Manuel Miranda",
-   "title": "Encanto",
-   "year": 2021,
-   "set": "latin",
-   "deezer": 272207802
-  },
-  {
-   "artist": "Various Artists",
-   "title": "The Lion King (2019)",
-   "year": 2019,
-   "set": "pop",
-   "deezer": 103027012
-  },
-  {
-   "artist": "Various Artists",
-   "title": "Aladdin",
-   "year": 1992,
-   "set": "pop",
-   "deezer": 12626032
   },
   {
    "artist": "KPop Demon Hunters Cast",
@@ -169,62 +134,6 @@
    "set": "kpop",
    "deezer": 771853201,
    "floor": 4
-  },
-  {
-   "artist": "Wicked Movie Cast",
-   "title": "Wicked: The Soundtrack",
-   "year": 2024,
-   "set": "pop",
-   "deezer": 679617111
-  },
-  {
-   "artist": "Lin-Manuel Miranda",
-   "title": "Hamilton",
-   "year": 2015,
-   "set": "hiphop",
-   "deezer": 11244086
-  },
-  {
-   "artist": "Andrew Lloyd Webber",
-   "title": "The Phantom of the Opera",
-   "year": 1987,
-   "set": "pop",
-   "deezer": 830961601
-  },
-  {
-   "artist": "Various Artists",
-   "title": "Dear Evan Hansen",
-   "year": 2017,
-   "set": "pop",
-   "deezer": 15252159
-  },
-  {
-   "artist": "Rodgers & Hammerstein",
-   "title": "The Sound of Music",
-   "year": 1965,
-   "set": "pop",
-   "deezer": 201854802
-  },
-  {
-   "artist": "Various Artists",
-   "title": "West Side Story",
-   "year": 1961,
-   "set": "pop",
-   "deezer": 7047936
-  },
-  {
-   "artist": "The Rocky Horror Picture Show",
-   "title": "The Rocky Horror Picture Show",
-   "year": 1975,
-   "set": "rock",
-   "deezer": 1041088472
-  },
-  {
-   "artist": "Various Artists",
-   "title": "Mary Poppins",
-   "year": 1964,
-   "set": "pop",
-   "deezer": 63040292
   },
   {
    "artist": "Isaac Hayes",
