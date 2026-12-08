@@ -18,6 +18,9 @@ for f in ('index.html', 'style.css', 'game.js'):
 # The artifact can't be installed, so it leaves out the home screen manifest and icons.
 html = open(os.path.join(OUT, 'index.html'), encoding='utf-8').read()
 html = re.sub(r'<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>\n', '', html)
+# Pages that use storage get no automatic preview picture, so the artifact brings its own.
+html = html.replace('</title>', '</title>\n<link rel="artifact-thumbnail" href="thumb.png">', 1)
+shutil.copy(os.path.join(ROOT, 'scripts', 'thumb.png'), os.path.join(OUT, 'thumb.png'))
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 data = json.load(open(os.path.join(SRC, 'data', 'cards.json')))

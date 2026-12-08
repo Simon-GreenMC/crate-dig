@@ -24,9 +24,10 @@ export const SETS = [
   { key: 'country', name: 'Country and Folk', color: '#e8c872', artists: ['Johnny Cash', 'Dolly Parton', 'Kacey Musgraves', 'Chris Stapleton', 'Zach Bryan', 'Shania Twain', 'Willie Nelson', 'Morgan Wallen', 'Luke Combs', 'Joni Mitchell', 'Bob Dylan', 'Simon & Garfunkel', 'Noah Kahan', 'Brandi Carlile', 'Merle Haggard', 'Fleet Foxes', 'Tyler Childers', 'Lainey Wilson', 'The Chicks', 'Sturgill Simpson', 'Patsy Cline', 'Hank Williams', 'Emmylou Harris', 'John Prine', 'Waylon Jennings', 'Reba McEntire', 'George Strait', 'Jason Isbell', 'Carrie Underwood', 'Neil Young'] },
   { key: 'heavy', name: 'Metal and Punk', color: '#b8c0cc', artists: ['Metallica', 'Black Sabbath', 'Iron Maiden', 'Slipknot', 'System Of A Down', 'Linkin Park', 'Green Day', 'Ramones', 'Rage Against The Machine', 'Tool', 'Ghost', 'Bring Me The Horizon', 'Paramore', 'My Chemical Romance', 'Megadeth', 'Judas Priest', 'Motörhead', 'blink-182', 'The Offspring', 'Deftones', 'Slayer', 'Pantera', 'Korn', 'Avenged Sevenfold', 'Gojira', 'Sex Pistols', 'The Clash', 'Misfits', 'Bad Religion', 'Sleep Token'] },
   { key: 'latin', name: 'Latin', color: '#ff7849', artists: ['Bad Bunny', 'Shakira', 'Karol G', 'J Balvin', 'ROSALÍA', 'Daddy Yankee', 'Peso Pluma', 'Feid', 'Selena', 'Rauw Alejandro', 'Ricky Martin', 'Juanes', 'Marc Anthony', 'Gloria Estefan', 'Maluma', 'Ozuna', 'Anitta', 'Wisin & Yandel', 'Don Omar', 'Romeo Santos', 'Aventura', 'Juan Gabriel', 'Vicente Fernández', 'Luis Miguel', 'Carlos Vives', 'Natanael Cano', 'Grupo Frontera', 'Becky G', 'Celia Cruz', 'Calle 13'] },
-  { key: 'kpop', name: 'K-Pop', color: '#8f9bff', artists: ['BTS', 'BLACKPINK', 'TWICE', 'Stray Kids', 'NewJeans', 'SEVENTEEN', 'aespa', 'IVE', 'LE SSERAFIM', 'i-dle', 'EXO', 'BIGBANG', 'Red Velvet', 'ENHYPEN', 'NCT 127', 'TOMORROW X TOGETHER', 'ATEEZ', 'ITZY', 'SHINee', "Girls' Generation", 'MAMAMOO', 'MONSTA X', 'ZEROBASEONE', 'BABYMONSTER', 'ILLIT', 'KISS OF LIFE', 'Jung Kook', 'JENNIE', 'IU', 'PSY'] },
-  { key: 'jazz', name: 'Jazz', color: '#f2e3c6', artists: ['Miles Davis', 'John Coltrane', 'Louis Armstrong', 'Ella Fitzgerald', 'Nina Simone', 'Billie Holiday', 'Duke Ellington', 'The Dave Brubeck Quartet', 'Herbie Hancock', 'Thelonious Monk', 'Chet Baker', 'Norah Jones', 'Kamasi Washington', 'Frank Sinatra', 'Charles Mingus', 'Sonny Rollins', 'Art Blakey & The Jazz Messengers', 'Bill Evans', 'Cannonball Adderley', 'Wes Montgomery', 'Stan Getz', 'Dizzy Gillespie', 'Charlie Parker', 'Sarah Vaughan', 'Count Basie', 'Ornette Coleman', 'Wayne Shorter', 'Esperanza Spalding', 'Robert Glasper', 'Diana Krall'] },
+  { key: 'kpop', name: 'K-Pop', color: '#8f9bff', artists: ['BTS', 'BLACKPINK', 'TWICE', 'Stray Kids', 'NewJeans', 'SEVENTEEN', 'aespa', 'IVE', 'LE SSERAFIM', 'i-dle', 'EXO', 'BIGBANG', 'Red Velvet', 'ENHYPEN', 'NCT 127', 'TOMORROW X TOGETHER', 'ATEEZ', 'ITZY', 'SHINee', "Girls' Generation", 'MAMAMOO', 'MONSTA X', 'ZEROBASEONE', 'BABYMONSTER', 'ILLIT', 'KISS OF LIFE', 'Jung Kook', 'JENNIE', 'IU', 'PSY', 'TVXQ!', 'SUPER JUNIOR', '2NE1', 'Wonder Girls', 'GOT7', 'NMIXX', 'RIIZE', 'TREASURE', 'BOYNEXTDOOR', 'DAY6', 'TAEYEON', 'ROSÉ', 'LISA', 'Jimin', 'G-DRAGON', 'Epik High', 'SUNMI'] },
+  { key: 'jazz', name: 'Jazz', color: '#f2e3c6', artists: ['Miles Davis', 'John Coltrane', 'Louis Armstrong', 'Ella Fitzgerald', 'Nina Simone', 'Billie Holiday', 'Duke Ellington', 'The Dave Brubeck Quartet', 'Herbie Hancock', 'Thelonious Monk', 'Chet Baker', 'Norah Jones', 'Kamasi Washington', 'Frank Sinatra', 'Charles Mingus', 'Sonny Rollins', 'Art Blakey & The Jazz Messengers', 'Bill Evans', 'Cannonball Adderley', 'Wes Montgomery', 'Stan Getz', 'Dizzy Gillespie', 'Charlie Parker', 'Sarah Vaughan', 'Count Basie', 'Ornette Coleman', 'Wayne Shorter', 'Esperanza Spalding', 'Robert Glasper', 'Diana Krall', 'Oscar Peterson', 'Dexter Gordon', 'Django Reinhardt', 'Benny Goodman', 'Lee Morgan', 'Horace Silver', 'Chick Corea', 'Weather Report', 'Keith Jarrett', 'Pat Metheny', 'Ahmad Jamal', 'Max Roach', 'Pharoah Sanders', 'Sun Ra', 'Tony Bennett', 'Gregory Porter', 'Dinah Washington'] },
   { key: 'reggae', name: 'Reggae and Dancehall', color: '#3ecf6e', artists: ['Bob Marley & The Wailers', 'Peter Tosh', 'Jimmy Cliff', 'Toots & The Maytals', 'Burning Spear', 'Damian Marley', 'Sean Paul', 'Shaggy', 'UB40', 'Steel Pulse', 'Chronixx', 'Koffee', 'Protoje', 'Gregory Isaacs', 'Dennis Brown', 'Lee "Scratch" Perry', 'Black Uhuru', 'Third World', 'Inner Circle', 'Ziggy Marley', 'Beenie Man', 'Buju Banton', 'Shabba Ranks', 'Vybz Kartel', 'Popcaan', 'Spice', 'Stephen Marley', 'Alborosie', 'Skip Marley', 'Jah Cure'] },
+  { key: 'afro', name: 'Afrobeats', color: '#ffd60a', artists: ['Burna Boy', 'Wizkid', 'Davido', 'Tems', 'Rema', 'Fela Kuti', 'King Sunny Adé', 'Asake', 'Ayra Starr', 'Tiwa Savage', 'Tyla', 'CKay', 'Fireboy DML', 'Omah Lay', 'Olamide', 'Yemi Alade', 'Mr Eazi', 'Kizz Daniel', 'P-Square', '2Baba', 'Angélique Kidjo', "Youssou N'Dour", 'Miriam Makeba', 'Hugh Masekela', 'Tony Allen', 'Ebo Taylor', 'Black Coffee', 'Diamond Platnumz', 'Sarkodie', 'Amaarae'] },
   // Soundtracks from the lists: each is also in the set its music belongs to (best-selling.json).
   { key: 'soundtrack', name: 'Soundtracks', color: '#a3e635', artists: [] },
 ];
@@ -248,7 +249,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
       // Places on the lists: rs is the Rolling Stone 500 albums rank, sold 4 (30 million or more) or 3.
-      ...(a.listed?.rs ? { rs: a.listed.rs } : {}), ...(a.listed?.sold ? { sold: a.listed.sold } : {}),
+      ...(a.listed?.rs ? { rs: a.listed.rs } : {}), ...(a.listed?.sold ? { sold: a.listed.sold } : {}), ...(a.listed?.aoty ? { aoty: a.listed.aoty } : {}),
     };
     albums.push(album);
     const card = t => ({
@@ -397,13 +398,13 @@ function score(group, popOf) {
 const LISTS = path.join(ROOT, 'scripts', 'lists');
 // Deezer genre -> set, for artists who come in from the lists. Anything else goes to Pop.
 const GENRE_SET = {
-  132: 'pop', 116: 'hiphop', 152: 'rock', 113: 'electronic', 106: 'electronic', 165: 'rnb', 169: 'rnb', 2: 'rnb',
+  132: 'pop', 116: 'hiphop', 152: 'rock', 113: 'electronic', 106: 'electronic', 165: 'rnb', 169: 'rnb', 2: 'afro',
   85: 'indie', 466: 'country', 84: 'country', 144: 'reggae', 129: 'jazz', 464: 'heavy', 197: 'latin', 75: 'latin',
   16: 'kpop', 153: 'blues',
 };
 const VARIOUS = 5080; // Deezer's "Various Artists"
 // MusicBrainz tags -> set, for artists Deezer does not have. First matching tag, most used first.
-const TAG_SET = [[/hip ?hop|rap\b/, 'hiphop'], [/reggae|dancehall|\bska\b|\bdub\b/, 'reggae'], [/jazz|bebop|swing/, 'jazz'],
+const TAG_SET = [[/afrobeat|afropop|highlife|j[uù]j[uù]|african/, 'afro'], [/hip ?hop|rap\b/, 'hiphop'], [/reggae|dancehall|\bska\b|\bdub\b/, 'reggae'], [/jazz|bebop|swing/, 'jazz'],
   [/blues|rock and roll|rock & roll|rockabilly|doo-?wop/, 'blues'], [/funk|soul|r&b|rhythm and blues|disco|motown|gospel/, 'rnb'],
   [/metal|punk|hardcore/, 'heavy'], [/country|folk|bluegrass|americana/, 'country'], [/electronic|house|techno|dance|synth/, 'electronic'],
   [/latin|salsa|reggaet|bossa|samba|mpb|cumbia/, 'latin'], [/k-?pop/, 'kpop'], [/indie|alternative/, 'indie'], [/rock/, 'rock'], [/pop/, 'pop']];
@@ -597,11 +598,12 @@ async function resolveLists() {
       same[1].floor = Math.max(same[1].floor || 0, entry.floor || 0);
       if (entry.rs) same[1].rs = Math.min(same[1].rs || 999, entry.rs);
       if (entry.sold) same[1].sold = Math.max(same[1].sold || 0, entry.sold);
+      if (entry.aoty) same[1].aoty = entry.aoty;
       if (entry.soundtrack) Object.assign(same[1], { soundtrack: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, set: entry.set, rs: entry.rs, sold: entry.sold });
+      soundtrack: entry.soundtrack, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -614,6 +616,13 @@ async function resolveLists() {
   for (const e of salesList) {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
     if (a) add(a, { ...e, sold: e.floor }); else missing.push(`best-selling: ${e.artist} – ${e.title}`);
+  }
+  // Grammy Album of the Year winners: at least Platinum.
+  const grammy = JSON.parse(await readFile(path.join(LISTS, 'grammy-aoty.json'), 'utf8')).albums;
+  console.log('Finding the Grammy Albums of the Year…');
+  for (const e of grammy) {
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
+    if (a) add(a, { ...e, floor: 3, aoty: e.grammy }); else missing.push(`grammy ${e.grammy}: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the 500 greatest songs and their albums…');
   for (const e0 of songsList) {
@@ -874,12 +883,26 @@ async function main() {
     console.log(`  ${box.artist} – ${box.title}: ${gone.size} songs other albums have left out, ${box.songs.length ? box.songs.length + ' kept' : 'album left out'}`);
   }
   if (goneAlbums.size) { albums.splice(0, albums.length, ...albums.filter(a => !goneAlbums.has(a.id))); for (const id of goneAlbums) byId.delete(id); }
+  // Billboard Hot 100 No. 1 hits already in the game: at least Platinum, Diamond after 10 weeks at
+  // No. 1. When an artist has the song on more than one album, the studio album that came out first gets it.
+  const no1 = JSON.parse(await readFile(path.join(LISTS, 'billboard-no1.json'), 'utf8')).songs;
+  const titleLike = (got, want) => songKey(got) === songKey(want) || loose(got) === loose(want) || songKey(noArticle(got)) === songKey(noArticle(want));
+  let no1Found = 0;
+  for (const e of no1) {
+    const hits = songs.filter(s => titleLike(s.title, e.title) && artistLike(e.artist, s.artist));
+    if (!hits.length) continue;
+    const yr = s => byId.get(s.album)?.year || 9999;
+    const best = hits.sort((x, y) => !!byId.get(x.album)?.live - !!byId.get(y.album)?.live || Math.abs(yr(x) - e.year) - Math.abs(yr(y) - e.year))[0];
+    best.no1 = Math.max(best.no1 || 0, e.weeks); no1Found++;
+  }
+  console.log(`  ${no1Found} of ${no1.length} Billboard No. 1 hits are in the game`);
   await writeFile(path.join(CACHE, 'lists-report.json'), JSON.stringify({ notOnDeezer: lists.missing, unmarked }, null, 1));
 
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
   score(songs, c => c.pop);
   score(albums, c => c.pop);
   for (const s of songs) if (s.star) Object.assign(s, { rarity: 4, foil: true });
+  for (const s of songs) if (s.no1) s.rarity = Math.max(s.rarity, s.no1 >= 10 ? 4 : 3);
   // Songs from live albums are marked live.
   for (const s of songs) if (byId.get(s.album)?.live && !/\blive\b/i.test(s.title)) s.title += ' (Live)';
   // Best-selling albums: Diamond or at least Platinum.
