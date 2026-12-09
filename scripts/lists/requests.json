@@ -34,7 +34,8 @@
    "title": "All the World's a Stage",
    "year": 1976,
    "set": "rock",
-   "deezer": 117240
+   "deezer": 117240,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -69,7 +70,8 @@
    "title": "Exit...Stage Left",
    "year": 1981,
    "set": "rock",
-   "deezer": 227357
+   "deezer": 227357,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -104,7 +106,8 @@
    "title": "A Show of Hands",
    "year": 1989,
    "set": "rock",
-   "deezer": 117783
+   "deezer": 117783,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -139,7 +142,8 @@
    "title": "Different Stages",
    "year": 1998,
    "set": "rock",
-   "deezer": 613663
+   "deezer": 613663,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -153,7 +157,8 @@
    "title": "Rush in Rio",
    "year": 2003,
    "set": "rock",
-   "deezer": 557968
+   "deezer": 557968,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -167,14 +172,16 @@
    "title": "R30",
    "year": 2005,
    "set": "rock",
-   "deezer": 85237
+   "deezer": 85237,
+   "live": true
   },
   {
    "artist": "Rush",
    "title": "Grace Under Pressure Tour",
    "year": 2006,
    "set": "rock",
-   "deezer": 7489074
+   "deezer": 7489074,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -188,28 +195,32 @@
    "title": "Snakes & Arrows Live",
    "year": 2008,
    "set": "rock",
-   "deezer": 94024
+   "deezer": 94024,
+   "live": true
   },
   {
    "artist": "Rush",
    "title": "Working Men",
    "year": 2009,
    "set": "rock",
-   "deezer": 425522
+   "deezer": 425522,
+   "live": true
   },
   {
    "artist": "Rush",
    "title": "Time Machine 2011: Live in Cleveland",
    "year": 2011,
    "set": "rock",
-   "deezer": 1315715
+   "deezer": 1315715,
+   "live": true
   },
   {
    "artist": "Rush",
    "title": "Moving Pictures: Live 2011",
    "year": 2011,
    "set": "rock",
-   "deezer": 1332765
+   "deezer": 1332765,
+   "live": true
   },
   {
    "artist": "Rush",
@@ -223,7 +234,8 @@
    "title": "Clockwork Angels Tour",
    "year": 2013,
    "set": "rock",
-   "deezer": 7103067
+   "deezer": 7103067,
+   "live": true
   },
   {
    "artist": "Indochine",
@@ -405,14 +417,16 @@
    "title": "Water Fountain of Knowledge",
    "year": 2022,
    "set": "indie",
-   "deezer": 201385972
+   "deezer": 201385972,
+   "onlyTrack": 1215401742
   },
   {
    "artist": "Selfish Plant Managers",
    "title": "FEATHERWEIGHT Vacuum",
    "year": 2022,
    "set": "indie",
-   "deezer": 197894242
+   "deezer": 197894242,
+   "onlyTrack": 1198641992
   },
   {
    "artist": "Ren",
@@ -510,7 +524,8 @@
    "title": "Im Fine",
    "year": 2022,
    "set": "indie",
-   "deezer": 332108847
+   "deezer": 332108847,
+   "onlyTrack": 1810488747
   },
   {
    "artist": "BoyWithUke",

@@ -261,10 +261,10 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     const ost = !!a.listed?.soundtrack;
     // A curated album from the lists (holiday, classical) keeps its artist and goes in its list's set.
     const pinned = ost || !!a.listed?.curated;
-    const own = a.listed && (various || ost || a.record_type === 'compile' || COMPILATION.test(a.title)
+    const own = a.listed && (various || ost || a.listed.live || a.record_type === 'compile' || COMPILATION.test(a.title)
       || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
     // A live album keeps its live recordings, and its songs say Live in their titles later on.
-    const live = (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
+    const live = !!a.listed?.live || (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
     const liveOk = t => live && !extra({ ...t, title_version: (t.title_version || t.title.slice((t.title_short || '').length)).replace(/\b(live|acoustic|unplugged)\b/gi, '') });
     const listedHere = (listed?.songs || []).filter(x => x.album === a.id).map(x => x.title);
     // A listed album's track Deezer cannot play takes another release's recording of the song when
@@ -617,7 +617,7 @@ async function mbAlbum(e, rg = null) {
   const short = rg.id.slice(0, 8), tracks = [];
   const various = /various artists/i.test(e.artist);
   for (const [i, t] of list.entries()) {
-    const who = various && t.artist ? t.artist : e.artist;
+    const who = (various || e.soundtrack) && t.artist ? t.artist : e.artist;
     const hit = await findDeezerTrack({ artist: who, title: t.title });
     tracks.push(hit || { id: `${short}${i + 1}`, mbOnly: true, readable: true, title: t.title, title_short: t.title, duration: t.length, rank: 0, link: null, explicit_lyrics: false, artist: { name: mainArtist(who) } });
   }
@@ -673,7 +673,7 @@ async function resolveLists() {
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, curated: entry.curated, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
+      soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -701,7 +701,7 @@ async function resolveLists() {
     ...JSON.parse(await readFile(path.join(LISTS, 'musicals.json'), 'utf8')).albums];
   console.log('Finding the soundtracks…');
   for (const e of osts) {
-    const a = e.deezer ? await api(`/album/${e.deezer}`) : e.mbid ? await mbRelease(e) : await findDeezerAlbum(e);
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : e.mbid ? await mbRelease({ ...e, soundtrack: true }) : await findDeezerAlbum(e);
     if (a) add(a, { ...e, soundtrack: true }); else missing.push(`soundtrack: ${e.artist} – ${e.title}`);
   }
   // Christmas and holiday albums and singles, and classical recordings: each keeps its artist and
