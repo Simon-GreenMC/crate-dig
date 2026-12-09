@@ -1,5 +1,5 @@
 {
- "source": "Added by request: whole discographies (Rush, live albums included; Indochine's studio albums), albums an artist's top five miss (PSY's Gangnam Style), The Amazing Digital Circus music, and hit singles that are on no album (Ren's Hi Ren, Geoff Castellucci's covers). Each keeps its artist and goes in the set given.",
+ "source": "Added by request: whole discographies (Rush, live albums included; Indochine's studio albums), albums an artist's top five miss (PSY's, some kept without previews where Deezer cannot play them), The Amazing Digital Circus music, and hit singles that are on no album (Ren's Hi Ren, Geoff Castellucci's covers). Each keeps its artist and goes in the set given.",
  "albums": [
   {
    "artist": "Rush",
@@ -959,6 +959,34 @@
    "year": 2023,
    "set": "electronic",
    "deezer": 423114647
+  },
+  {
+   "artist": "PSY",
+   "title": "Psyfive",
+   "year": 2010,
+   "set": "kpop",
+   "deezer": 233175852
+  },
+  {
+   "artist": "PSY",
+   "title": "PSY 6 (Six Rules), Part 1",
+   "year": 2012,
+   "set": "kpop",
+   "deezer": 233174352
+  },
+  {
+   "artist": "PSY",
+   "title": "PSY 7th Album",
+   "year": 2015,
+   "set": "kpop",
+   "deezer": 233188282
+  },
+  {
+   "artist": "PSY",
+   "title": "PSY 8th 4X2=8",
+   "year": 2017,
+   "set": "kpop",
+   "deezer": 233190452
   }
  ]
 }

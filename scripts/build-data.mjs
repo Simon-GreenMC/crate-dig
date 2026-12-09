@@ -138,7 +138,7 @@ const DELUXE = /deluxe|expanded|anniversary|super|legacy|collector|edition|bonus
 const SHARED = { 'The Jimi Hendrix Experience': 'Jimi Hendrix' };
 // Deezer pages whose listed albums belong to a set artist (Deezer files the original Catch a Fire
 // under The Wailers).
-const ALSO = { 'Bob Marley & The Wailers': ['The Wailers'] };
+const ALSO = { 'Bob Marley & The Wailers': ['The Wailers'], PSY: ['싸이 (PSY)'] };
 const shared = name => name in SHARED || Object.values(SHARED).includes(name);
 const COMPILATION = new RegExp([
   /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
@@ -147,7 +147,7 @@ const COMPILATION = new RegExp([
 ].map(r => r.source).join('|'), 'i');
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
-const DZ_IDS = { "B'z": 1550, 'Sheena Ringo': 211417, 'Tokyo Jihen': 384298, 'Diljit Dosanjh': 1199677, BABYMONSTER: 244386532, 'Art Blakey & The Jazz Messengers': 3636, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429,
+const DZ_IDS = { "B'z": 1550, 'Sheena Ringo': 211417, 'Tokyo Jihen': 384298, 'Diljit Dosanjh': 1199677, BABYMONSTER: 244386532, 'Art Blakey & The Jazz Messengers': 3636, DIVINE: 2572, KK: 69736, LiSA: 11446160, Eve: 69128312, 'R.D. Burman': 106429, '싸이 (PSY)': 114327032,
   '-M-': 867, 'Philippe Katerine': 281496, TeddyBear: 376331971, 'Sam Sauvage': 101969182, 'Alexis HK': 1403, 'Ultra Vomit': 14563,
   'Ren': 77487692, 'bbno$': 11136812, 'Caleb Burns': 49516402, 'Witchz': 81575462, 'AJR': 3288461, 'BoyWithUke': 118046632, 'The People\'s Thieves': 11453874, 'Paris Paloma': 106394202, 'Another Story': 152225, 'Wheatus': 3210, 'Superbus': 1024, 'Merzhin': 1752, 'Set It Off': 472399, 'We the Kings': 215430, 'Andy Black': 5702600, 'Wind Rose': 3902981, 'The HU': 52876842, 'Les Wampas': 3252, 'Elephant Kashimashi': 3034211, 'frederic': 4993784, 'Takayan': 51904242, 'SKY-HI': 5241295, 'Yoh Kamiyama': 70459772, 'Vickeblanka': 50322192, 'ONEUS': 58547552, 'MIKA': 6603, '5 Seconds of Summer': 4103408, 'JVKE': 14486481, 'George Ezra': 5241932, 'Fabio Rovazzi': 10066790, 'TROY': 115382832, 'AREA21': 10159116, 'Petit Biscuit': 7912872, 'Caravan Palace': 259767, 'OMNIA': 5245096, 'Otyken': 14973177, 'Geoff Castellucci': 8883240, 'Kiki Rockwell': 148452672, 'Yaelokre': 247850182, 'Lydia the Bard': 191805427, 'Cécile Corbel': 470296, 'Naâman': 2577241, 'Babylon Circus': 1806, 'Jain': 5951582, 'Lenni Kim': 8850904, 'Les Stentors': 1009522, 'Joyce Jonathan': 318673, 'ANDREI': 114007162, 'Suzane': 2090121, 'Solann': 78965772, 'Loïc Nottet': 7631240, 'Boostee': 8037651, 'Nuit Incolore': 91212482, 'Marc Lavoine': 1063, 'Arcadian': 7630206 };
 // Streaming playlists posing as albums, mostly on Bollywood singers' pages (the real albums are
@@ -256,6 +256,13 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     const live = (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
     const liveOk = t => live && !extra({ ...t, title_version: (t.title_version || t.title.slice((t.title_short || '').length)).replace(/\b(live|acoustic|unplugged)\b/gi, '') });
     const listedHere = (listed?.songs || []).filter(x => x.album === a.id).map(x => x.title);
+    // A listed album's track Deezer cannot play takes another release's recording of the song when
+    // Deezer has one (PSY's Gangnam Style EP plays the single's); otherwise it stays without a preview.
+    if (a.listed && !a.mbBuilt) for (const [i, t] of a.tracks.data.entries()) {
+      if (t.readable !== false) continue;
+      const twin = await findDeezerTrack({ artist: various || ost ? t.artist?.name || name : name, title: t.title_short || t.title });
+      if (twin && !seen.has('t' + twin.id)) a.tracks.data[i] = { ...twin, disk_number: t.disk_number };
+    }
     const chosen = [], spare = [];
     a.tracks.data.forEach((t, i) => {
       if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
@@ -612,6 +619,14 @@ async function mbAlbum(e, rg = null) {
   };
 }
 
+// A list entry Deezer does not have at all, named by its MusicBrainz release group (mbid): built
+// from MusicBrainz, with songs Deezer has getting their previews and the rest shown without one.
+async function mbRelease(e) {
+  if (!e.mbid) return null;
+  try { return await mbAlbum(e, await mb(`release-group/${e.mbid}?fmt=json`)); }
+  catch (err) { console.warn(`  ! MusicBrainz ${e.title}: ${err.message}`); return null; }
+}
+
 // Looks up both lists on Deezer. Returns, per Deezer artist id, the albums to include and the
 // listed songs to mark, plus a report of anything not found.
 async function resolveLists() {
@@ -671,7 +686,7 @@ async function resolveLists() {
     ...JSON.parse(await readFile(path.join(LISTS, 'musicals.json'), 'utf8')).albums];
   console.log('Finding the soundtracks…');
   for (const e of osts) {
-    const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e);
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : e.mbid ? await mbRelease(e) : await findDeezerAlbum(e);
     if (a) add(a, { ...e, soundtrack: true }); else missing.push(`soundtrack: ${e.artist} – ${e.title}`);
   }
   // Christmas and holiday albums and singles, and classical recordings: each keeps its artist and
@@ -681,7 +696,7 @@ async function resolveLists() {
   const requests = JSON.parse(await readFile(path.join(LISTS, 'requests.json'), 'utf8'));
   console.log('Finding the holiday and classical albums…');
   for (const e of [...holiday.albums, ...classical.albums, ...requests.albums]) {
-    const a = await api(`/album/${e.deezer}`);
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : await mbRelease(e);
     if (a?.id) add(a, { ...e, curated: true }); else missing.push(`${e.set}: ${e.artist} – ${e.title}`);
   }
   // The albums some tagged songs are on, in their own genre sets (Fragile has JoJo's Roundabout,
