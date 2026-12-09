@@ -187,10 +187,12 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   if (fill === ALBUMS_PER_ARTIST && moreFor(set?.key ?? set)) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
   const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
-  // Albums: distinct studio albums/EPs behind the artist's top tracks, plus their catalogue as fallback.
+  // Albums: distinct studio albums/EPs behind the artist's top tracks, then the rest of their albums,
+  // then their EPs (so an artist with few albums fills up with EPs).
   const candidateIds = [...new Set(top.map(t => t.album.id))];
   const catalogue = !fill ? [] : (await api(`/artist/${artist.id}/albums?limit=60`)).data
-    .filter(a => a.record_type === 'album').sort((a, b) => (b.fans || 0) - (a.fans || 0)).map(a => a.id);
+    .filter(a => ['album', 'ep'].includes(a.record_type))
+    .sort((a, b) => (a.record_type === 'ep') - (b.record_type === 'ep') || (b.fans || 0) - (a.fans || 0)).map(a => a.id);
   for (const id of catalogue) if (!candidateIds.includes(id)) candidateIds.push(id);
   // Look at candidates 12 at a time, most-followed first, until there are enough studio albums.
   const titles = new Set();
