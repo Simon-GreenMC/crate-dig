@@ -1,0 +1,950 @@
+{
+ "source": "Added by request: whole discographies (Rush, live albums included; Indochine's studio albums), albums an artist's top five miss (PSY's Gangnam Style), The Amazing Digital Circus music, and hit singles that are on no album (Ren's Hi Ren, Geoff Castellucci's covers). Each keeps its artist and goes in the set given.",
+ "albums": [
+  {
+   "artist": "Rush",
+   "title": "Rush",
+   "year": 1974,
+   "set": "rock",
+   "deezer": 117238
+  },
+  {
+   "artist": "Rush",
+   "title": "Fly by Night",
+   "year": 1975,
+   "set": "rock",
+   "deezer": 117239
+  },
+  {
+   "artist": "Rush",
+   "title": "Caress of Steel",
+   "year": 1975,
+   "set": "rock",
+   "deezer": 13629406
+  },
+  {
+   "artist": "Rush",
+   "title": "2112",
+   "year": 1976,
+   "set": "rock",
+   "deezer": 6159884
+  },
+  {
+   "artist": "Rush",
+   "title": "All the World's a Stage",
+   "year": 1976,
+   "set": "rock",
+   "deezer": 117240
+  },
+  {
+   "artist": "Rush",
+   "title": "A Farewell to Kings",
+   "year": 1977,
+   "set": "rock",
+   "deezer": 162134
+  },
+  {
+   "artist": "Rush",
+   "title": "Hemispheres",
+   "year": 1978,
+   "set": "rock",
+   "deezer": 229925
+  },
+  {
+   "artist": "Rush",
+   "title": "Permanent Waves",
+   "year": 1980,
+   "set": "rock",
+   "deezer": 124360
+  },
+  {
+   "artist": "Rush",
+   "title": "Moving Pictures",
+   "year": 1981,
+   "set": "rock",
+   "deezer": 942295
+  },
+  {
+   "artist": "Rush",
+   "title": "Exit...Stage Left",
+   "year": 1981,
+   "set": "rock",
+   "deezer": 227357
+  },
+  {
+   "artist": "Rush",
+   "title": "Signals",
+   "year": 1982,
+   "set": "rock",
+   "deezer": 245685
+  },
+  {
+   "artist": "Rush",
+   "title": "Grace Under Pressure",
+   "year": 1984,
+   "set": "rock",
+   "deezer": 228401
+  },
+  {
+   "artist": "Rush",
+   "title": "Power Windows",
+   "year": 1985,
+   "set": "rock",
+   "deezer": 117781
+  },
+  {
+   "artist": "Rush",
+   "title": "Hold Your Fire",
+   "year": 1987,
+   "set": "rock",
+   "deezer": 117782
+  },
+  {
+   "artist": "Rush",
+   "title": "A Show of Hands",
+   "year": 1989,
+   "set": "rock",
+   "deezer": 117783
+  },
+  {
+   "artist": "Rush",
+   "title": "Presto",
+   "year": 1989,
+   "set": "rock",
+   "deezer": 340048
+  },
+  {
+   "artist": "Rush",
+   "title": "Roll the Bones",
+   "year": 1991,
+   "set": "rock",
+   "deezer": 362189
+  },
+  {
+   "artist": "Rush",
+   "title": "Counterparts",
+   "year": 1993,
+   "set": "rock",
+   "deezer": 363957
+  },
+  {
+   "artist": "Rush",
+   "title": "Test for Echo",
+   "year": 1996,
+   "set": "rock",
+   "deezer": 363974
+  },
+  {
+   "artist": "Rush",
+   "title": "Different Stages",
+   "year": 1998,
+   "set": "rock",
+   "deezer": 613663
+  },
+  {
+   "artist": "Rush",
+   "title": "Vapor Trails",
+   "year": 2002,
+   "set": "rock",
+   "deezer": 6942150
+  },
+  {
+   "artist": "Rush",
+   "title": "Rush in Rio",
+   "year": 2003,
+   "set": "rock",
+   "deezer": 557968
+  },
+  {
+   "artist": "Rush",
+   "title": "Feedback",
+   "year": 2004,
+   "set": "rock",
+   "deezer": 80354
+  },
+  {
+   "artist": "Rush",
+   "title": "R30",
+   "year": 2005,
+   "set": "rock",
+   "deezer": 85237
+  },
+  {
+   "artist": "Rush",
+   "title": "Grace Under Pressure Tour",
+   "year": 2006,
+   "set": "rock",
+   "deezer": 7489074
+  },
+  {
+   "artist": "Rush",
+   "title": "Snakes & Arrows",
+   "year": 2007,
+   "set": "rock",
+   "deezer": 86069
+  },
+  {
+   "artist": "Rush",
+   "title": "Snakes & Arrows Live",
+   "year": 2008,
+   "set": "rock",
+   "deezer": 94024
+  },
+  {
+   "artist": "Rush",
+   "title": "Working Men",
+   "year": 2009,
+   "set": "rock",
+   "deezer": 425522
+  },
+  {
+   "artist": "Rush",
+   "title": "Time Machine 2011: Live in Cleveland",
+   "year": 2011,
+   "set": "rock",
+   "deezer": 1315715
+  },
+  {
+   "artist": "Rush",
+   "title": "Moving Pictures: Live 2011",
+   "year": 2011,
+   "set": "rock",
+   "deezer": 1332765
+  },
+  {
+   "artist": "Rush",
+   "title": "Clockwork Angels",
+   "year": 2012,
+   "set": "rock",
+   "deezer": 3351921
+  },
+  {
+   "artist": "Rush",
+   "title": "Clockwork Angels Tour",
+   "year": 2013,
+   "set": "rock",
+   "deezer": 7103067
+  },
+  {
+   "artist": "Indochine",
+   "title": "L'aventurier",
+   "year": 1982,
+   "set": "rock",
+   "deezer": 121520
+  },
+  {
+   "artist": "Indochine",
+   "title": "Le péril jaune",
+   "year": 1983,
+   "set": "rock",
+   "deezer": 116949
+  },
+  {
+   "artist": "Indochine",
+   "title": "3",
+   "year": 1985,
+   "set": "rock",
+   "deezer": 121502
+  },
+  {
+   "artist": "Indochine",
+   "title": "7000 danses",
+   "year": 1987,
+   "set": "rock",
+   "deezer": 121453
+  },
+  {
+   "artist": "Indochine",
+   "title": "Le baiser",
+   "year": 1990,
+   "set": "rock",
+   "deezer": 117100
+  },
+  {
+   "artist": "Indochine",
+   "title": "Un jour dans notre vie",
+   "year": 1993,
+   "set": "rock",
+   "deezer": 116888
+  },
+  {
+   "artist": "Indochine",
+   "title": "Wax",
+   "year": 1996,
+   "set": "rock",
+   "deezer": 114955
+  },
+  {
+   "artist": "Indochine",
+   "title": "Dancetaria",
+   "year": 1999,
+   "set": "rock",
+   "deezer": 919739
+  },
+  {
+   "artist": "Indochine",
+   "title": "Paradize",
+   "year": 2002,
+   "set": "rock",
+   "deezer": 99167
+  },
+  {
+   "artist": "Indochine",
+   "title": "Alice & June",
+   "year": 2005,
+   "set": "rock",
+   "deezer": 11210642
+  },
+  {
+   "artist": "Indochine",
+   "title": "La république des Meteors",
+   "year": 2009,
+   "set": "rock",
+   "deezer": 1223999
+  },
+  {
+   "artist": "Indochine",
+   "title": "Black City Parade",
+   "year": 2013,
+   "set": "rock",
+   "deezer": 7922008
+  },
+  {
+   "artist": "Indochine",
+   "title": "13",
+   "year": 2017,
+   "set": "rock",
+   "deezer": 47487942
+  },
+  {
+   "artist": "Indochine",
+   "title": "Babel Babel",
+   "year": 2024,
+   "set": "rock",
+   "deezer": 638478861
+  },
+  {
+   "artist": "PSY",
+   "title": "Psy From The Psycho World",
+   "year": 2001,
+   "set": "kpop",
+   "deezer": 346918017
+  },
+  {
+   "artist": "PSY",
+   "title": "Psy 3",
+   "year": 2002,
+   "set": "kpop",
+   "deezer": 346933057
+  },
+  {
+   "artist": "PSY",
+   "title": "Home Run",
+   "year": 2003,
+   "set": "kpop",
+   "deezer": 421429847
+  },
+  {
+   "artist": "PSY",
+   "title": "싸집",
+   "year": 2006,
+   "set": "kpop",
+   "deezer": 291239122
+  },
+  {
+   "artist": "PSY",
+   "title": "Gangnam Style (강남스타일)",
+   "year": 2012,
+   "set": "kpop",
+   "deezer": 5942207
+  },
+  {
+   "artist": "PSY",
+   "title": "Hangover",
+   "year": 2014,
+   "set": "kpop",
+   "deezer": 7863796
+  },
+  {
+   "artist": "Gooseworx",
+   "title": "The Amazing Digital Circus (Original Pilot Soundtrack)",
+   "year": 2023,
+   "set": "soundtrack",
+   "deezer": 502023011
+  },
+  {
+   "artist": "Gooseworx",
+   "title": "The Amazing Digital Circus Episode 2 (Original Webseries Soundtrack)",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 585749002
+  },
+  {
+   "artist": "Gooseworx",
+   "title": "The Amazing Digital Circus Episode 3 & 4 (Original Webseries Soundtrack)",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 686021951
+  },
+  {
+   "artist": "Gooseworx",
+   "title": "Theme from The Amazing Digital Circus",
+   "year": 2023,
+   "set": "soundtrack",
+   "deezer": 493972321
+  },
+  {
+   "artist": "Gooseworx",
+   "title": "The One Who's Running the Show",
+   "year": 2026,
+   "set": "soundtrack",
+   "deezer": 944504811
+  },
+  {
+   "artist": "Selfish Plant Managers",
+   "title": "Water Fountain of Knowledge",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 201385972
+  },
+  {
+   "artist": "Selfish Plant Managers",
+   "title": "FEATHERWEIGHT Vacuum",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 197894242
+  },
+  {
+   "artist": "Ren",
+   "title": "Hi Ren",
+   "year": 2022,
+   "set": "hiphop",
+   "deezer": 472399655
+  },
+  {
+   "artist": "Ren",
+   "title": "State Of The Arts",
+   "year": 2026,
+   "set": "hiphop",
+   "deezer": 1160223481
+  },
+  {
+   "artist": "Ren",
+   "title": "Chalk Outlines",
+   "year": 2021,
+   "set": "hiphop",
+   "deezer": 794324191
+  },
+  {
+   "artist": "Ren",
+   "title": "Money Game",
+   "year": 2019,
+   "set": "hiphop",
+   "deezer": 370705617
+  },
+  {
+   "artist": "Ren",
+   "title": "Humble",
+   "year": 2019,
+   "set": "hiphop",
+   "deezer": 86683552
+  },
+  {
+   "artist": "bbno$",
+   "title": "antidepressants",
+   "year": 2025,
+   "set": "hiphop",
+   "deezer": 729488091
+  },
+  {
+   "artist": "bbno$",
+   "title": "inshallah",
+   "year": 2026,
+   "set": "hiphop",
+   "deezer": 1128260821
+  },
+  {
+   "artist": "Caleb Burns",
+   "title": "ur not special",
+   "year": 2026,
+   "set": "indie",
+   "deezer": 1121839582
+  },
+  {
+   "artist": "Caleb Burns",
+   "title": "Everything Hallelujah (Piano Cover)",
+   "year": 2026,
+   "set": "indie",
+   "deezer": 1132206661
+  },
+  {
+   "artist": "Caleb Burns",
+   "title": "As It Was",
+   "year": 2023,
+   "set": "indie",
+   "deezer": 515468412
+  },
+  {
+   "artist": "Witchz",
+   "title": "Smells Like Teen Spirit (Alt Mix)",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 332107217
+  },
+  {
+   "artist": "Witchz",
+   "title": "The Magick",
+   "year": 2023,
+   "set": "indie",
+   "deezer": 752181591
+  },
+  {
+   "artist": "Witchz",
+   "title": "Wicked Game",
+   "year": 2023,
+   "set": "indie",
+   "deezer": 317080727
+  },
+  {
+   "artist": "Witchz",
+   "title": "Im Fine",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 332108847
+  },
+  {
+   "artist": "BoyWithUke",
+   "title": "Sick of U",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 359498197
+  },
+  {
+   "artist": "BoyWithUke",
+   "title": "Trouvaille",
+   "year": 2021,
+   "set": "indie",
+   "deezer": 208112762
+  },
+  {
+   "artist": "The People's Thieves",
+   "title": "So They Say",
+   "year": 2023,
+   "set": "indie",
+   "deezer": 516762282
+  },
+  {
+   "artist": "Paris Paloma",
+   "title": "the fruits",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 364259077
+  },
+  {
+   "artist": "Paris Paloma",
+   "title": "notre dame",
+   "year": 2023,
+   "set": "indie",
+   "deezer": 395249607
+  },
+  {
+   "artist": "Paris Paloma",
+   "title": "It's Called: Freefall",
+   "year": 2022,
+   "set": "indie",
+   "deezer": 364255027
+  },
+  {
+   "artist": "We the Kings",
+   "title": "Go the Distance (From \"A Whole New Sound\")",
+   "year": 2024,
+   "set": "heavy",
+   "deezer": 633114131
+  },
+  {
+   "artist": "We the Kings",
+   "title": "When We Were Young",
+   "year": 2022,
+   "set": "heavy",
+   "deezer": 354948857
+  },
+  {
+   "artist": "The HU",
+   "title": "Sugaan Essena (Original Music from \"Star Wars Jedi: Fallen Order\")",
+   "year": 2020,
+   "set": "heavy",
+   "deezer": 153152832
+  },
+  {
+   "artist": "The HU",
+   "title": "Sad But True",
+   "year": 2020,
+   "set": "heavy",
+   "deezer": 459639055
+  },
+  {
+   "artist": "frederic",
+   "title": "Reason",
+   "year": 2026,
+   "set": "jrock",
+   "deezer": 883766472
+  },
+  {
+   "artist": "Takayan",
+   "title": "Want to disappear",
+   "year": 2023,
+   "set": "jpop",
+   "deezer": 432581217
+  },
+  {
+   "artist": "Takayan",
+   "title": "Every day is trash it hurts",
+   "year": 2022,
+   "set": "jpop",
+   "deezer": 359136037
+  },
+  {
+   "artist": "SKY-HI",
+   "title": "JUST BREATHE feat. 3RACHA of Stray Kids",
+   "year": 2022,
+   "set": "jpop",
+   "deezer": 504292441
+  },
+  {
+   "artist": "SKY-HI",
+   "title": "At The Last feat. STARGLOW - From THE FIRST TAKE",
+   "year": 2025,
+   "set": "jpop",
+   "deezer": 838215902
+  },
+  {
+   "artist": "Yoh Kamiyama",
+   "title": "Gunjo",
+   "year": 2020,
+   "set": "jpop",
+   "deezer": 161482432
+  },
+  {
+   "artist": "Yoh Kamiyama",
+   "title": "Irokousui",
+   "year": 2021,
+   "set": "jpop",
+   "deezer": 209497922
+  },
+  {
+   "artist": "MIKA",
+   "title": "Kick Ass (International Version)",
+   "year": 2010,
+   "set": "pop",
+   "deezer": 523963
+  },
+  {
+   "artist": "JVKE",
+   "title": "juliet",
+   "year": 2026,
+   "set": "pop",
+   "deezer": 996986281
+  },
+  {
+   "artist": "George Ezra",
+   "title": "White Christmas",
+   "year": 2017,
+   "set": "pop",
+   "deezer": 187779052
+  },
+  {
+   "artist": "George Ezra",
+   "title": "Come On Home For Christmas",
+   "year": 2022,
+   "set": "pop",
+   "deezer": 368286317
+  },
+  {
+   "artist": "Fabio Rovazzi",
+   "title": "LA COSTIERA AMALFITANA (feat. Arisa, Nino D'Angelo)",
+   "year": 2026,
+   "set": "pop",
+   "deezer": 1019931361
+  },
+  {
+   "artist": "Fabio Rovazzi",
+   "title": "RED FLAG",
+   "year": 2025,
+   "set": "pop",
+   "deezer": 753922231
+  },
+  {
+   "artist": "TROY",
+   "title": "God's Not Home",
+   "year": 2024,
+   "set": "pop",
+   "deezer": 616946561
+  },
+  {
+   "artist": "AREA21",
+   "title": "Girls",
+   "year": 2016,
+   "set": "electronic",
+   "deezer": 49506802
+  },
+  {
+   "artist": "AREA21",
+   "title": "HELP",
+   "year": 2019,
+   "set": "electronic",
+   "deezer": 88806982
+  },
+  {
+   "artist": "Petit Biscuit",
+   "title": "Palms",
+   "year": 2014,
+   "set": "electronic",
+   "deezer": 10638286
+  },
+  {
+   "artist": "Otyken",
+   "title": "Psyche",
+   "year": 2024,
+   "set": "country",
+   "deezer": 665964291
+  },
+  {
+   "artist": "Otyken",
+   "title": "Tundra",
+   "year": 2026,
+   "set": "country",
+   "deezer": 942921141
+  },
+  {
+   "artist": "Otyken",
+   "title": "Net",
+   "year": 2026,
+   "set": "country",
+   "deezer": 1046077752
+  },
+  {
+   "artist": "Geoff Castellucci",
+   "title": "Sixteen Tons",
+   "year": 2021,
+   "set": "country",
+   "deezer": 201994632
+  },
+  {
+   "artist": "Geoff Castellucci",
+   "title": "Big Bad John",
+   "year": 2022,
+   "set": "country",
+   "deezer": 299230472
+  },
+  {
+   "artist": "Geoff Castellucci",
+   "title": "Far over the Misty Mountains Cold",
+   "year": 2021,
+   "set": "country",
+   "deezer": 241328782
+  },
+  {
+   "artist": "Geoff Castellucci",
+   "title": "Take Me Home Country Roads",
+   "year": 2021,
+   "set": "country",
+   "deezer": 218382792
+  },
+  {
+   "artist": "Geoff Castellucci",
+   "title": "Ain't No Sunshine",
+   "year": 2022,
+   "set": "country",
+   "deezer": 310246407
+  },
+  {
+   "artist": "Geoff Castellucci",
+   "title": "Way Down",
+   "year": 2022,
+   "set": "country",
+   "deezer": 320229347
+  },
+  {
+   "artist": "Kiki Rockwell",
+   "title": "Angel In The Rafters",
+   "year": 2026,
+   "set": "country",
+   "deezer": 1151525441
+  },
+  {
+   "artist": "Lydia the Bard",
+   "title": "Don't Cry for your Daughters Eve",
+   "year": 2024,
+   "set": "country",
+   "deezer": 850450142
+  },
+  {
+   "artist": "Lydia the Bard",
+   "title": "Siren",
+   "year": 2025,
+   "set": "country",
+   "deezer": 854661252
+  },
+  {
+   "artist": "Lydia the Bard",
+   "title": "Tale as Old as Time (Belles Villain Song)",
+   "year": 2023,
+   "set": "country",
+   "deezer": 850305402
+  },
+  {
+   "artist": "Lydia the Bard",
+   "title": "Journey to the Past (Anastasia's Villain Song)",
+   "year": 2023,
+   "set": "country",
+   "deezer": 850310952
+  },
+  {
+   "artist": "Anya Nami",
+   "title": "Folk Rush",
+   "year": 2025,
+   "set": "country",
+   "deezer": 795589191
+  },
+  {
+   "artist": "Anya Nami",
+   "title": "No one better",
+   "year": 2024,
+   "set": "country",
+   "deezer": 650284101
+  },
+  {
+   "artist": "Anya Nami",
+   "title": "Closer to the moon",
+   "year": 2024,
+   "set": "country",
+   "deezer": 679541731
+  },
+  {
+   "artist": "Anya Nami",
+   "title": "Pulsar Star",
+   "year": 2025,
+   "set": "country",
+   "deezer": 768166621
+  },
+  {
+   "artist": "Anya Nami",
+   "title": "Bread",
+   "year": 2024,
+   "set": "country",
+   "deezer": 679130511
+  },
+  {
+   "artist": "Anya Nami",
+   "title": "Unsubstantial",
+   "year": 2023,
+   "set": "country",
+   "deezer": 876222382
+  },
+  {
+   "artist": "Naâman",
+   "title": "Coco Wata",
+   "year": 2026,
+   "set": "reggae",
+   "deezer": 1009679151
+  },
+  {
+   "artist": "Jain",
+   "title": "Kill It With The Beat",
+   "year": 2026,
+   "set": "french",
+   "deezer": 1011352651
+  },
+  {
+   "artist": "Jain",
+   "title": "C'est comme ça la vie",
+   "year": 2026,
+   "set": "french",
+   "deezer": 1145980641
+  },
+  {
+   "artist": "Jain",
+   "title": "Nobody Knows",
+   "year": 2024,
+   "set": "french",
+   "deezer": 607110642
+  },
+  {
+   "artist": "Lenni Kim",
+   "title": "Things I Want",
+   "year": 2023,
+   "set": "french",
+   "deezer": 496107761
+  },
+  {
+   "artist": "Lenni Kim",
+   "title": "Homesick",
+   "year": 2025,
+   "set": "french",
+   "deezer": 682279901
+  },
+  {
+   "artist": "Lenni Kim",
+   "title": "Scars",
+   "year": 2024,
+   "set": "french",
+   "deezer": 530317922
+  },
+  {
+   "artist": "Lenni Kim",
+   "title": "Pourquoi tout perdre - Single",
+   "year": 2016,
+   "set": "french",
+   "deezer": 13312745
+  },
+  {
+   "artist": "Lenni Kim",
+   "title": "See Me Now",
+   "year": 2024,
+   "set": "french",
+   "deezer": 615834682
+  },
+  {
+   "artist": "Lenni Kim",
+   "title": "Adrenaline",
+   "year": 2024,
+   "set": "french",
+   "deezer": 660974841
+  },
+  {
+   "artist": "ANDREI",
+   "title": "Bienvenue à rouen",
+   "year": 2022,
+   "set": "french",
+   "deezer": 337458857
+  },
+  {
+   "artist": "Loïc Nottet",
+   "title": "libre",
+   "year": 2026,
+   "set": "french",
+   "deezer": 1079256492
+  },
+  {
+   "artist": "Loïc Nottet",
+   "title": "Rhythm Inside",
+   "year": 2015,
+   "set": "french",
+   "deezer": 9816806
+  },
+  {
+   "artist": "Loïc Nottet",
+   "title": "crash",
+   "year": 2026,
+   "set": "french",
+   "deezer": 1125026512
+  },
+  {
+   "artist": "Boostee",
+   "title": "Hello Aloha",
+   "year": 2017,
+   "set": "french",
+   "deezer": 46568842
+  }
+ ]
+}
