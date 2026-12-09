@@ -407,8 +407,10 @@ async function releaseTrackList(rg) {
   pool.sort((x, y) => (count(x) !== mode) - (count(y) !== mode) || plain(x) - plain(y) || x.date.localeCompare(y.date));
   const rel = pool[0] || (rg.releases || [])[0];
   if (!rel) return [];
-  const full = await mb(`release/${rel.id}?fmt=json&inc=recordings`);
-  return (full.media || []).flatMap(m => m.tracks || []).map(t => ({ title: t.title, length: Math.round((t.length || t.recording?.length || 0) / 1000) }));
+  const full = await mb(`release/${rel.id}?fmt=json&inc=recordings+artist-credits`);
+  // Each track's performer, for various-artists records (Back to Mono's Ronettes and Crystals).
+  const credit = c => (c || []).map(x => x.name + (x.joinphrase || '')).join('').trim() || null;
+  return (full.media || []).flatMap(m => m.tracks || []).map(t => ({ title: t.title, length: Math.round((t.length || t.recording?.length || 0) / 1000), artist: credit(t['artist-credit'] || t.recording?.['artist-credit']) }));
 }
 
 // Map a value to 1..99 by its rank among the others.
@@ -602,16 +604,18 @@ async function mbAlbum(e, rg = null) {
   const list = await releaseTrackList(rg);
   if (!list.length) return null;
   const short = rg.id.slice(0, 8), tracks = [];
+  const various = /various artists/i.test(e.artist);
   for (const [i, t] of list.entries()) {
-    const hit = await findDeezerTrack({ artist: e.artist, title: t.title });
-    tracks.push(hit || { id: `${short}${i + 1}`, mbOnly: true, readable: true, title: t.title, title_short: t.title, duration: t.length, rank: 0, link: null, explicit_lyrics: false, artist: { name: mainArtist(e.artist) } });
+    const who = various && t.artist ? t.artist : e.artist;
+    const hit = await findDeezerTrack({ artist: who, title: t.title });
+    tracks.push(hit || { id: `${short}${i + 1}`, mbOnly: true, readable: true, title: t.title, title_short: t.title, duration: t.length, rank: 0, link: null, explicit_lyrics: false, artist: { name: mainArtist(who) } });
   }
   const dz = tracks.filter(t => !t.mbOnly);
   const head = dz.find(t => artistLike(e.artist, t.artist?.name || '')) || dz[0];
   return {
     id: 'v' + short, mbBuilt: true, title: rg.title, record_type: 'compile', release_date: rg['first-release-date'] || String(e.year),
     // With nothing on Deezer, the artist is known by name only.
-    artist: head && artistLike(e.artist, head.artist.name) ? { id: head.artist.id, name: head.artist.name } : { id: 'mb:' + mainArtist(e.artist), name: mainArtist(e.artist) },
+    artist: various ? { id: VARIOUS, name: 'Various Artists' } : head && artistLike(e.artist, head.artist.name) ? { id: head.artist.id, name: head.artist.name } : { id: 'mb:' + mainArtist(e.artist), name: mainArtist(e.artist) },
     genre_id: -1, nb_tracks: list.length, fans: 0, label: '',
     md5_image: head ? head.md5_image || head.album?.md5_image : null, cover_medium: head?.album?.cover_medium,
     link: dz.length ? `https://www.deezer.com/search/${encodeURIComponent(`${mainArtist(e.artist)} ${rg.title}`)}` : null,
@@ -664,7 +668,7 @@ async function resolveLists() {
   console.log('Finding the 500 greatest albums on Deezer…');
   for (const e of albumsList) {
     const f = fix.albums[e.rank];
-    const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e) || await mbAlbum(e);
+    const a = f?.deezer ? await api(`/album/${f.deezer}`) : f?.mbid ? await mbRelease({ ...e, mbid: f.mbid }) : f?.musicbrainz ? await mbAlbum(e) : await findDeezerAlbum(e) || await mbAlbum(e);
     if (a) add(a, { ...e, rs: e.rank }); else missing.push(`album ${e.rank}: ${e.artist} – ${e.title}`);
   }
   console.log('Finding the best-selling albums…');

@@ -1,5 +1,5 @@
 {
-  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer. All Killer No Filler! and Back to Mono are not on Deezer, so the closest Deezer compilations of the same hits stand in for them. artists: names the list uses that Deezer has under another name.",
+  "_note": "Fixes for list entries the build cannot find on its own, by list rank. deezer: the Deezer album to use. title: the song's title on that album. musicbrainz: the album is not on Deezer, so build it from MusicBrainz's tracklist, finding each song on Deezer. mbid: the same, from this MusicBrainz release group (Proud Mary, whose artist MusicBrainz spells Ike & Tina Turner). All Killer No Filler! and Back to Mono are not on Deezer either, so they are built from MusicBrainz too. artists: names the list uses that Deezer has under another name.",
   "albums": {
     "29": {
       "deezer": 12047934
@@ -56,7 +56,7 @@
       "deezer": 602896532
     },
     "325": {
-      "deezer": 9515634
+      "mbid": "d452a649-644b-326d-b9cf-418f39ac2902"
     },
     "340": {
       "deezer": 415485177
@@ -68,7 +68,7 @@
       "musicbrainz": true
     },
     "392": {
-      "musicbrainz": true
+      "mbid": "c504f95d-265a-3d94-b888-9571712351ec"
     },
     "405": {
       "deezer": 925392121
@@ -92,7 +92,7 @@
       "musicbrainz": true
     },
     "489": {
-      "deezer": 1175285
+      "mbid": "683391cb-533a-3b66-a072-c62e735f167d"
     },
     "140": {
       "deezer": 162220
