@@ -293,6 +293,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     const chosen = [], spare = [];
     a.tracks.data.forEach((t, i) => {
       if (a.listed?.onlyTrack && t.id !== a.listed.onlyTrack) return;
+      // A list entry can leave tracks out (Evangelion's Director's Edit of A Cruel Angel's Thesis).
+      if (a.listed?.skipTracks?.includes(t.id)) return;
       const key = keyOf(t), isListed = listedHere.some(x => songMatch(t, x));
       // Albums built from MusicBrainz reuse Deezer tracks from other albums, so their cards get ids of their own.
       // A listed album keeps a track Deezer cannot play, without its preview or link.
@@ -325,7 +327,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     };
     albums.push(album);
     const card = t => ({
-      id: t.sid, ...(t.apple ? { ap: t.id } : a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various || ost ? t.artist?.name || name : name, set: album.set,
+      id: t.sid, ...(t.apple ? { ap: t.id } : a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track',
+      // songTitle renames a list entry's one song (The Cruel Angel's Thesis is A Cruel Angel's Thesis).
+      title: a.listed?.onlyTrack && a.listed.songTitle || t.title_short || t.title, artist: various || ost ? t.artist?.name || name : name, set: album.set,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link || null, explicit: !!t.explicit_lyrics,
     });
@@ -720,7 +724,7 @@ async function resolveLists() {
       if (entry.curated) Object.assign(same[1], { curated: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
-    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
+    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, songTitle: entry.songTitle, skipTracks: entry.skipTracks, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
       soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
     return { r, id: dz.id };
   };

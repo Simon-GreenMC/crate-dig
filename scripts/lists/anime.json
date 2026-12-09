@@ -83,7 +83,10 @@
    "title": "Neon Genesis Evangelion",
    "year": 1995,
    "set": "anime",
-   "deezer": 133928612
+   "deezer": 133928612,
+   "skipTracks": [
+    889803782
+   ]
   },
   {
    "artist": "Shiro Sagisu",
@@ -679,6 +682,11 @@
    "artist": "Daft Punk",
    "title": "Harder, Better, Faster, Stronger",
    "anime": "Interstella 5555"
+  },
+  {
+   "artist": "Yoko Takahashi",
+   "title": "A Cruel Angel's Thesis",
+   "anime": "Neon Genesis Evangelion"
   }
  ]
 }

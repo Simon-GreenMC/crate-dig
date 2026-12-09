@@ -415,7 +415,7 @@
   {
    "artist": "Selfish Plant Managers",
    "title": "Water Fountain of Knowledge",
-   "year": 2022,
+   "year": 2021,
    "set": "indie",
    "deezer": 201385972,
    "onlyTrack": 1215401742
@@ -423,7 +423,7 @@
   {
    "artist": "Selfish Plant Managers",
    "title": "FEATHERWEIGHT Vacuum",
-   "year": 2022,
+   "year": 2020,
    "set": "indie",
    "deezer": 197894242,
    "onlyTrack": 1198641992
@@ -1030,6 +1030,15 @@
    "year": 2021,
    "set": "indie",
    "apple": 1584778438
+  },
+  {
+   "artist": "Yoko Takahashi",
+   "title": "A Cruel Angel's Thesis",
+   "year": 1995,
+   "set": "jpop",
+   "deezer": 428239027,
+   "onlyTrack": 2232367077,
+   "songTitle": "A Cruel Angel's Thesis"
   }
  ]
 }
