@@ -236,6 +236,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     const a = info.built || await api(`/album/${id}`);
     a.listed = info;
     titles.add(norm(cleanTitle(a.title)));
+    // A list entry can name its MusicBrainz release group when Deezer's title would find another
+    // album (Deezer calls Justice's ✝ "Justice", which is also a 2005 album by someone else).
+    if (info.mbid && !a.rg) a.rg = await mb(`release-group/${info.mbid}?fmt=json`);
     if (!info.onlyTrack && !a.rg) {
       try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : a.artist?.name || artist.name, year: info.year }); }
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
@@ -729,7 +732,7 @@ async function resolveLists() {
       if (entry.curated) Object.assign(same[1], { curated: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
-    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, songTitle: entry.songTitle, skipTracks: entry.skipTracks, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
+    r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, songTitle: entry.songTitle, skipTracks: entry.skipTracks, mbid: entry.mbid, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
       soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
     return { r, id: dz.id };
   };
