@@ -155,7 +155,10 @@ const DZ_IDS = { "B'z": 1550, 'Sheena Ringo': 211417, 'Tokyo Jihen': 384298, 'Di
 const MORE = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lists', 'more-artists.json'), 'utf8'));
 // CORE_ONLY=1 builds without them and without the extra albums for big artists.
 const CORE_ONLY = !!process.env.CORE_ONLY;
-if (!CORE_ONLY) for (const [key, list] of Object.entries(MORE)) if (key[0] !== '_') {
+// MORE_SETS=pop,rock limits both to those sets, to split a long build into parts.
+const MORE_SETS = process.env.MORE_SETS ? new Set(process.env.MORE_SETS.split(',')) : null;
+const moreFor = key => !CORE_ONLY && (!MORE_SETS || MORE_SETS.has(key));
+for (const [key, list] of Object.entries(MORE)) if (key[0] !== '_' && moreFor(key)) {
   const set = SETS.find(x => x.key === key);
   for (const [name, id] of list) if (!set.artists.includes(name)) { set.artists.push(name); DZ_IDS[name] = id; }
 }
@@ -181,7 +184,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   const various = artist.id === VARIOUS;
   if (various || String(artist.id).startsWith('mb:')) fill = 0;
   // Bigger artists get more of their albums: 10 from 5 million Deezer fans, 7 from 2 million.
-  if (fill === ALBUMS_PER_ARTIST && !CORE_ONLY) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
+  if (fill === ALBUMS_PER_ARTIST && moreFor(set?.key ?? set)) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
   const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
   // Albums: distinct studio albums/EPs behind the artist's top tracks, plus their catalogue as fallback.
