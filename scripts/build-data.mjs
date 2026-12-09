@@ -153,7 +153,9 @@ const DZ_IDS = { "B'z": 1550, 'Sheena Ringo': 211417, 'Tokyo Jihen': 384298, 'Di
   'Ren': 77487692, 'bbno$': 11136812, 'Caleb Burns': 49516402, 'Witchz': 81575462, 'AJR': 3288461, 'BoyWithUke': 118046632, 'The People\'s Thieves': 11453874, 'Paris Paloma': 106394202, 'Another Story': 152225, 'Wheatus': 3210, 'Superbus': 1024, 'Merzhin': 1752, 'Set It Off': 472399, 'We the Kings': 215430, 'Andy Black': 5702600, 'Wind Rose': 3902981, 'The HU': 52876842, 'Les Wampas': 3252, 'Elephant Kashimashi': 3034211, 'frederic': 4993784, 'Takayan': 51904242, 'SKY-HI': 5241295, 'Yoh Kamiyama': 70459772, 'Vickeblanka': 50322192, 'ONEUS': 58547552, 'MIKA': 6603, '5 Seconds of Summer': 4103408, 'JVKE': 14486481, 'George Ezra': 5241932, 'Fabio Rovazzi': 10066790, 'TROY': 115382832, 'AREA21': 10159116, 'Petit Biscuit': 7912872, 'Caravan Palace': 259767, 'OMNIA': 5245096, 'Otyken': 14973177, 'Geoff Castellucci': 8883240, 'Kiki Rockwell': 148452672, 'Yaelokre': 247850182, 'Lydia the Bard': 191805427, 'Cécile Corbel': 470296, 'Naâman': 2577241, 'Babylon Circus': 1806, 'Jain': 5951582, 'Lenni Kim': 8850904, 'Les Stentors': 1009522, 'Joyce Jonathan': 318673, 'ANDREI': 114007162, 'Suzane': 2090121, 'Solann': 78965772, 'Loïc Nottet': 7631240, 'Boostee': 8037651, 'Nuit Incolore': 91212482, 'Marc Lavoine': 1063, 'Arcadian': 7630206 };
 // More artists for the genre sets, with their Deezer ids (lists/more-artists.json).
 const MORE = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'lists', 'more-artists.json'), 'utf8'));
-for (const [key, list] of Object.entries(MORE)) if (key[0] !== '_') {
+// CORE_ONLY=1 builds without them and without the extra albums for big artists.
+const CORE_ONLY = !!process.env.CORE_ONLY;
+if (!CORE_ONLY) for (const [key, list] of Object.entries(MORE)) if (key[0] !== '_') {
   const set = SETS.find(x => x.key === key);
   for (const [name, id] of list) if (!set.artists.includes(name)) { set.artists.push(name); DZ_IDS[name] = id; }
 }
@@ -179,7 +181,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   const various = artist.id === VARIOUS;
   if (various || String(artist.id).startsWith('mb:')) fill = 0;
   // Bigger artists get more of their albums: 10 from 5 million Deezer fans, 7 from 2 million.
-  if (fill === ALBUMS_PER_ARTIST) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
+  if (fill === ALBUMS_PER_ARTIST && !CORE_ONLY) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
   const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
   // Albums: distinct studio albums/EPs behind the artist's top tracks, plus their catalogue as fallback.
