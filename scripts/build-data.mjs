@@ -158,6 +158,10 @@ const CORE_ONLY = !!process.env.CORE_ONLY;
 // MORE_SETS=pop,rock limits both to those sets, to split a long build into parts.
 const MORE_SETS = process.env.MORE_SETS ? new Set(process.env.MORE_SETS.split(',')) : null;
 const moreFor = key => !CORE_ONLY && (!MORE_SETS || MORE_SETS.has(key));
+// Every studio album and EP an artist has, in the sets FULL_SETS names (all of them when unset;
+// FULL_SETS=none for none), to build a few sets at a time. Elsewhere 5, 7 or 10 albums.
+const FULL_SETS = process.env.FULL_SETS ? new Set(process.env.FULL_SETS.split(',')) : null;
+const fullFor = key => !CORE_ONLY && (!FULL_SETS || FULL_SETS.has(key));
 for (const [key, list] of Object.entries(MORE)) if (key[0] !== '_' && moreFor(key)) {
   const set = SETS.find(x => x.key === key);
   for (const [name, id] of list) if (!set.artists.includes(name)) { set.artists.push(name); DZ_IDS[name] = id; }
@@ -185,12 +189,19 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   if (various || String(artist.id).startsWith('mb:')) fill = 0;
   // Bigger artists get more of their albums: 10 from 5 million Deezer fans, 7 from 2 million.
   if (fill === ALBUMS_PER_ARTIST && moreFor(set?.key ?? set)) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
+  if (fill > 0 && fullFor(set?.key ?? set)) fill = Infinity;
   const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
   // Albums: distinct studio albums/EPs behind the artist's top tracks, then the rest of their albums,
   // then their EPs (so an artist with few albums fills up with EPs).
   const candidateIds = [...new Set(top.map(t => t.album.id))];
-  const catalogue = !fill ? [] : (await api(`/artist/${artist.id}/albums?limit=60`)).data
+  const releases = !fill ? [] : (await api(`/artist/${artist.id}/albums?limit=60`)).data;
+  // The whole catalogue for a full discography (Deezer pages it).
+  for (let page = await api(`/artist/${artist.id}/albums?limit=60`); fill === Infinity && page.next && releases.length < 600;) {
+    page = await api(`/artist/${artist.id}/albums?limit=100&index=${releases.length}`);
+    releases.push(...page.data);
+  }
+  const catalogue = releases
     .filter(a => ['album', 'ep'].includes(a.record_type))
     .sort((a, b) => (a.record_type === 'ep') - (b.record_type === 'ep') || (b.fans || 0) - (a.fans || 0)).map(a => a.id);
   for (const id of catalogue) if (!candidateIds.includes(id)) candidateIds.push(id);
@@ -231,7 +242,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     kept.push(a); if (!a.mbBuilt) playable(a).slice(0, 8).map(keyOf).forEach(k => keptTitles.add(k));
   }
   let picked = 0;
-  for (let from = 0; from < Math.min(candidateIds.length, 48) && picked < fill; from += 12) {
+  for (let from = 0; from < Math.min(candidateIds.length, fill === Infinity ? Infinity : 48) && picked < fill; from += 12) {
     for (const a of await window(candidateIds.slice(from, from + 12))) {
       if (picked >= fill) break;
       if (kept.some(k => k.id === a.id)) continue;
@@ -287,7 +298,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       // A listed album keeps a track Deezer cannot play, without its preview or link.
       const mute = t.readable === false && a.listed && !a.mbBuilt;
       if (mute) Object.assign(t, { link: null, rank: 0 });
-      const sid = t.mbOnly || mute ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
+      const sid = t.apple ? 'p' + t.id : t.mbOnly || mute ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
       if ((t.readable === false && !mute) || (extra(t) && !isListed && !liveOk(t)) || seen.has(sid)) return;
       if (mute && chosen.some(c => keyOf(c) === key)) return;
       // Another version of a song the same artist already has here (a 12" mix on Dirty Dancing).
@@ -314,7 +325,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     };
     albums.push(album);
     const card = t => ({
-      id: t.sid, ...(a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various || ost ? t.artist?.name || name : name, set: album.set,
+      id: t.sid, ...(t.apple ? { ap: t.id } : a.mbBuilt && !t.mbOnly ? { dz: t.id } : {}), kind: 'track', title: t.title_short || t.title, artist: various || ost ? t.artist?.name || name : name, set: album.set,
       album: album.id, albumTitle: album.title, track: t.position, duration: t.duration, pop: t.rank || 0,
       cover: a.md5_image, link: t.link || null, explicit: !!t.explicit_lyrics,
     });
@@ -647,6 +658,38 @@ async function mbRelease(e) {
   catch (err) { console.warn(`  ! MusicBrainz ${e.title}: ${err.message}`); return null; }
 }
 
+// Apple's iTunes Search API (free, no key) for releases Deezer does not have at all: a list
+// entry's apple is the album's collectionId. Its songs keep Apple's previews and links.
+async function itunes(query) {
+  const file = path.join(CACHE, 'itunes-' + createHash('sha1').update(query).digest('hex') + '.json');
+  if (await exists(file)) return JSON.parse(await readFile(file, 'utf8'));
+  const res = await fetch('https://itunes.apple.com/' + query);
+  if (!res.ok) throw new Error(`iTunes ${res.status}`);
+  const json = await res.json();
+  await writeFile(file, JSON.stringify(json));
+  return json;
+}
+async function appleAlbum(e) {
+  try {
+    const { results } = await itunes(`lookup?id=${e.apple}&entity=song`);
+    const col = results.find(r => r.wrapperType === 'collection');
+    const songs = results.filter(r => r.kind === 'song').sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber);
+    if (!col || !songs.length) return null;
+    // The same artist as their Deezer albums when Deezer knows them, else known by name only.
+    const found = (await api(`/search/artist?q=${encodeURIComponent(e.artist)}&limit=5`)).data.find(a => norm(a.name) === norm(e.artist));
+    return {
+      id: 'p' + col.collectionId, mbBuilt: true, title: col.collectionName.replace(/ - (Single|EP)$/, ''), record_type: 'compile',
+      release_date: col.releaseDate.slice(0, 10), artist: found ? { id: found.id, name: found.name } : { id: 'mb:' + e.artist, name: e.artist },
+      genre_id: -1, nb_tracks: col.trackCount, fans: 0, label: '', md5_image: 'ap' + col.collectionId,
+      cover_medium: col.artworkUrl100?.replace(/\/100x100bb\./, '/250x250bb.'), link: col.collectionViewUrl.replace(/\?uo=4$/, ''),
+      duration: Math.round(songs.reduce((n, t) => n + (t.trackTimeMillis || 0), 0) / 1000),
+      tracks: { data: songs.map(t => ({ id: t.trackId, apple: true, readable: true, title: t.trackName, title_short: t.trackName,
+        duration: Math.round((t.trackTimeMillis || 0) / 1000), rank: 0, link: t.trackViewUrl.replace(/&uo=4$/, ''),
+        explicit_lyrics: t.trackExplicitness === 'explicit', disk_number: t.discNumber, artist: { name: t.artistName } })) },
+    };
+  } catch (err) { console.warn(`  ! Apple ${e.title}: ${err.message}`); return null; }
+}
+
 // Looks up both lists on Deezer. Returns, per Deezer artist id, the albums to include and the
 // listed songs to mark, plus a report of anything not found.
 async function resolveLists() {
@@ -716,7 +759,7 @@ async function resolveLists() {
   const requests = JSON.parse(await readFile(path.join(LISTS, 'requests.json'), 'utf8'));
   console.log('Finding the holiday and classical albums…');
   for (const e of [...holiday.albums, ...classical.albums, ...requests.albums]) {
-    const a = e.deezer ? await api(`/album/${e.deezer}`) : await mbRelease(e);
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : e.apple ? await appleAlbum(e) : await mbRelease(e);
     if (a?.id) add(a, { ...e, curated: true }); else missing.push(`${e.set}: ${e.artist} – ${e.title}`);
   }
   // The albums some tagged songs are on, in their own genre sets (Fragile has JoJo's Roundabout,
@@ -1071,7 +1114,7 @@ async function main() {
     } else if (a.mbid && await exists(path.join(OUT, 'covers', `mb-${a.mbid}.jpg`))) { a.cover = 'mb-' + a.mbid; got = true; original++; }
     // Albums Deezer does not have and the Cover Art Archive lacks get no cover; the game draws a plain one.
     if (!got && a.cover) {
-      const u = a.coverUrl && a.coverUrl.includes(a.cover) ? a.coverUrl : `https://cdn-images.dzcdn.net/images/cover/${a.cover}/250x250-000000-80-0-0.jpg`;
+      const u = a.coverUrl && (a.coverUrl.includes(a.cover) || a.cover.startsWith('ap')) ? a.coverUrl : `https://cdn-images.dzcdn.net/images/cover/${a.cover}/250x250-000000-80-0-0.jpg`;
       try { await download(u, path.join(OUT, 'covers', a.cover + '.jpg')); } catch (e) { console.warn(`  ! cover ${a.cover}: ${e.message}`); }
     }
     if (!got && !a.cover) a.cover = null;
@@ -1106,7 +1149,7 @@ async function main() {
     }
   }
   const data = {
-    source: 'Deezer API, MusicBrainz and the Cover Art Archive', built: new Date().toISOString().slice(0, 10),
+    source: 'Deezer API, MusicBrainz, the Cover Art Archive and the iTunes Search API', built: new Date().toISOString().slice(0, 10),
     sets: SETS.map(({ key, name, color }) => {
       const inSet = c => c.set === key || (c.also || byId.get(c.album || c.id)?.also || []).includes(key);
       return { key, name, color, size: outSongs.filter(inSet).length, albums: outAlbums.filter(inSet).length };
@@ -1124,7 +1167,18 @@ async function main() {
     }),
     albums: outAlbums,
   };
+  // Songs go in parts of up to 15,000, so no file passes the artifact's 32 MiB limit;
+  // cards.json lists them and game.js loads them all.
+  for (const f of await readdir(path.join(OUT, 'data'))) if (/^songs-\d+\.json$/.test(f)) await unlink(path.join(OUT, 'data', f));
+  const cards = data.cards, PART = 15000;
+  data.parts = [];
+  for (let i = 0; i * PART < cards.length; i++) {
+    data.parts.push(`data/songs-${i}.json`);
+    await writeFile(path.join(OUT, 'data', `songs-${i}.json`), JSON.stringify(cards.slice(i * PART, (i + 1) * PART)));
+  }
+  delete data.cards;
   await writeFile(path.join(OUT, 'data', 'cards.json'), JSON.stringify(data));
+  data.cards = cards;
   const count = r => outSongs.filter(c => c.rarity === r).length;
   console.log(`Done: ${outSongs.length} songs across ${outAlbums.length} albums. Song rarity: ${[0, 1, 2, 3, 4].map(count).join(' / ')}`);
 }

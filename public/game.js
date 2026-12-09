@@ -192,7 +192,8 @@ const topAlbums = key => ALBUMS.filter(a => inSet(a, key)).sort((a, b) => b.pop 
 
 // ---------- previews ----------
 // Previews stream from Deezer: the track lookup goes through JSONP (Deezer's API sends no CORS
-// headers) and the returned clip URL plays in an <audio> element. Clip URLs expire, so they
+// headers) and the returned clip URL plays in an <audio> element. Songs from Apple (ap) look
+// theirs up the same way on Apple's iTunes Search API. Clip URLs expire, so they
 // are only kept for this visit.
 const player = new Audio();
 player.preload = 'auto';
@@ -200,8 +201,8 @@ const clipUrls = {};
 let jsonpN = 0, previewsBlocked = false, nowPlaying = null;
 // An album plays its most-played song, which the build lists first.
 // A song's Deezer track id: its own id, or dz for songs on albums built from MusicBrainz.
-// Songs Deezer does not have (ids starting with m) have none, and no preview.
-const previewTrack = c => c.kind === 'track' ? c.dz || (c.id[0] === 't' ? c.id.slice(1) : '')
+// Songs from Apple are 'ap' and their Apple track id. Songs neither has (ids starting with m) have none.
+const previewTrack = c => c.kind === 'track' ? (c.ap ? 'ap' + c.ap : c.dz || (c.id[0] === 't' ? c.id.slice(1) : ''))
   : (c.songs || []).map(id => BY_ID[id] && previewTrack(BY_ID[id])).find(Boolean) || '';
 function clipFor(c) {
   const id = previewTrack(c);
@@ -211,18 +212,21 @@ function clipFor(c) {
     const cb = `dzPreview${++jsonpN}`, s = document.createElement('script');
     const done = () => { clearTimeout(timer); delete window[cb]; s.remove(); };
     const timer = setTimeout(() => { done(); delete clipUrls[id]; reject(new Error('timeout')); }, 8000);
-    window[cb] = d => { done(); d && d.preview ? resolve(d.preview) : reject(new Error('No preview for this card')); };
+    const apple = id.startsWith('ap');
+    window[cb] = d => { done(); const url = apple ? d?.results?.[0]?.previewUrl : d?.preview; url ? resolve(url) : reject(new Error('No preview for this card')); };
     s.onerror = () => { done(); delete clipUrls[id]; previewsBlocked = true; reject(new Error('blocked')); };
-    s.src = `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${cb}`;
+    s.src = apple ? `https://itunes.apple.com/lookup?id=${encodeURIComponent(id.slice(2))}&callback=${cb}`
+      : `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${cb}`;
     document.head.append(s);
   }));
 }
+const listenOn = url => /apple\.com/.test(url) ? 'Listen on Apple Music' : 'Listen on Deezer';
 function previewError(e) {
   if (e.message === 'blocked') {
     if (!previewError.told) toast('Previews need the game hosted as a website, so they are off here.');
     previewError.told = true;
   } else if (e.name !== 'AbortError') {
-    toast(e.message === 'timeout' ? "Deezer didn't answer. Try again." : e.message === 'No preview for this card' ? e.message : "Couldn't play this preview.");
+    toast(e.message === 'timeout' ? "The preview didn't load. Try again." : e.message === 'No preview for this card' ? e.message : "Couldn't play this preview.");
   }
 }
 async function playPreview(c) {
@@ -1089,11 +1093,11 @@ function openDetail(id) {
       c.anime ? ['Anime theme', esc(c.anime)] : null,
       c.game ? ['Game theme', esc(c.game)] : null,
       ['Length', mmss(c.duration)],
-      c.link ? ['Deezer rank', fmt(c.pop)] : null,
+      c.link && !c.ap ? ['Deezer rank', fmt(c.pop)] : null,
       ['In your binder', `${copies(o)} cop${copies(o) > 1 ? 'ies' : 'y'}${o.f ? `, ${o.f} foil` : ''}`],
       honours(c),
     ])}
-    <div class="row">${c.link ? `<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
+    <div class="row">${c.link ? `<a class="btn" href="${esc(c.link)}" target="_blank" rel="noopener">${listenOn(c.link)}</a>` : ''}
     ${o.n >= FOIL_CRAFT ? `<button class="btn ghost" id="craft-one" title="Turns ${FOIL_CRAFT} regular copies into one foil copy">Make a foil (uses ${FOIL_CRAFT} copies)</button>` : ''}
     <button class="btn ghost" id="sell-one">${last ? 'Sell your last copy' : 'Sell one'} (+${o.n ? value : value * 3})</button>
     <button class="btn ghost" data-close>Close</button></div>`);
@@ -1129,7 +1133,7 @@ function openAlbum(id) {
       a.label ? ['Label', esc(a.label)] : null,
       honours(a),
     ])}
-    <div class="row">${a.link ? `<a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">Listen on Deezer</a>` : ''}
+    <div class="row">${a.link ? `<a class="btn" href="${esc(a.link)}" target="_blank" rel="noopener">${listenOn(a.link)}</a>` : ''}
     ${done ? '' : `<button class="btn ghost" data-chase="${esc(a.id)}" aria-pressed="${S.chase === a.id}">${S.chase === a.id ? 'Stop chasing' : 'Chase this album'}</button>`}
     <button class="btn ghost" data-close>Close</button></div>`);
 }
@@ -1508,22 +1512,24 @@ function route(keepPage) {
 }
 
 // ---------- boot ----------
+let loadedBytes = 0;
 async function getJSON(url) {
   const res = await fetch(url);
   if (!res.ok || !res.body) throw new Error(`Couldn't load ${url} (${res.status})`);
   const reader = res.body.getReader(), chunks = [];
-  let got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    chunks.push(value); got += value.length;
-    $('#loading').textContent = `Loading the record store… ${Math.round(got / 1024)} KB`;
+    chunks.push(value); loadedBytes += value.length;
+    $('#loading').textContent = `Loading the record store… ${(loadedBytes / 1048576).toFixed(1)} MB`;
   }
   return new Response(new Blob(chunks)).json();
 }
 
 async function boot() {
   const data = await getJSON('data/cards.json');
+  // The songs come in parts (data/songs-0.json and on), loaded side by side.
+  if (data.parts) data.cards = (await Promise.all(data.parts.map(getJSON))).flat();
   ALBUMS = data.albums;
   ALBUMS.forEach(a => { ALBUM[a.id] = a; });
   CARDS = data.cards;

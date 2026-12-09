@@ -24,6 +24,11 @@ shutil.copy(os.path.join(ROOT, 'scripts', 'thumb.png'), os.path.join(OUT, 'thumb
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 data = json.load(open(os.path.join(SRC, 'data', 'cards.json')))
+# The songs are in parts that cards.json lists; they are copied as they are.
+data['cards'] = []
+for part in data.get('parts', []):
+    shutil.copy(os.path.join(SRC, part), os.path.join(OUT, part))
+    data['cards'] += json.load(open(os.path.join(SRC, part)))
 md5s = sorted(({c['cover'] for c in data['albums']} | {c['cover'] for c in data['cards'] if 'cover' in c}) - {None})
 amap = {}
 for s in range(0, len(md5s), GRID * GRID):
@@ -37,6 +42,7 @@ for s in range(0, len(md5s), GRID * GRID):
 Image.new('RGBA', (1, 1), (0, 0, 0, 0)).save(os.path.join(OUT, 'covers', 'blank.png'))
 
 data['atlas'] = {'grid': GRID, 'map': amap}
+if data.get('parts'): del data['cards']
 json.dump(data, open(os.path.join(OUT, 'data', 'cards.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 files = sum(len(fs) for _, _, fs in os.walk(OUT))
 print(f'{len(md5s)} covers in {len(amap) and max(v[0] for v in amap.values()) + 1} sheets, {files} files in dist-artifact/')
