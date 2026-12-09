@@ -145,6 +145,7 @@ const COMPILATION = new RegExp([
   /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
   /\b(19|20)\d\d\s*[-–]\s*(19|20)\d\d\b|\bsingles\b|songs for|master tapes|studio albums|leyenda|special edition/,
   /\blive\b|unplugged|\bcomplete\b|concert|at newport|by bus|last time out|christmas|remix|\bnjwmx\b/,
+  /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
 ].map(r => r.source).join('|'), 'i');
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
@@ -210,7 +211,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   async function window(ids) {
     const picked = [];
     for (const id of ids) {
-      const a = await api(`/album/${id}`);
+      // One album Deezer can't serve shouldn't cost the artist the rest of their catalogue.
+      let a;
+      try { a = await api(`/album/${id}`); } catch (e) { console.warn(`  ! ${artist.name}: album ${id}: ${e.message}`); continue; }
       if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
       if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
       if (SKIP_ALBUMS.has(a.id) || SET_SKIP[set.key]?.test(a.title)) continue;
