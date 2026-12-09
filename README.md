@@ -53,7 +53,7 @@ If you are behind a proxy on Node 22.21 or newer, run `NODE_USE_ENV_PROXY=1 npm 
 | Crate price | 100 coins |
 | Crates | One for each genre set, one for each decade (before 1960, then the 1960s to the 2020s), and a mixed crate. Same price and odds for all, except the featured crate |
 | Opening at once | 1, 5, 10 or as many crates as you can pay for (up to 100), dealt as one pack. Platinum crates go first, then free crates, then coins |
-| Featured crate | One genre crate a week, changing on Mondays, the same for everyone: half price, and its fifth card is Gold or better |
+| Featured crate | One genre crate a week, changing every Monday at 00:00 UTC (the card counts down to it), the same for everyone: half price, and its fifth card is Gold or better |
 | Crate rewards | Finding 10%, 25%, 50%, 75% and 100% of a genre crate's songs earns 1, 2, 3, 5 and 10 Platinum crates for it. A Platinum crate opens that crate free with a Platinum or better fifth card. A finished crate gets a gold sleeve |
 | Free crates | Up to 10, one refills every minute |
 | Pull odds per card | Demo 60%, Hit 27.5%, Gold 9.5%, Platinum 2.4%, Diamond 0.6% |

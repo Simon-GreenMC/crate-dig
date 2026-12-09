@@ -510,7 +510,7 @@ h2{font-family:var(--f);font-weight:800;font-size:20px;letter-spacing:-.01em;lin
 .featured:empty{display:none}
 .feat-card{display:grid;gap:4px;width:100%;text-align:left;margin:0 0 18px;padding:14px 18px;border:0;border-radius:14px;cursor:pointer;color:var(--ink);font:inherit;
   background:linear-gradient(100deg,color-mix(in srgb,var(--c) 38%,var(--panel)),var(--panel) 70%);border-left:6px solid var(--c)}
-.feat-card b{font-size:20px}.feat-card span:last-child{color:var(--mute)}
+.feat-card b{font-size:20px}.feat-card span:not(.eyebrow){color:var(--mute)}.feat-card .feat-left{font-size:13px;font-weight:700;color:var(--ink);opacity:.8}
 .feat-card:hover,.feat-card:focus-visible{filter:brightness(1.12)}
 .crate{position:relative}
 .crate .flags{position:absolute;top:22px;left:8px;right:8px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;z-index:2}

@@ -133,6 +133,10 @@ function toast(msg) {
 
 function renderWallet() {
   tickFree();
+  if (shownFeat && !$('#view-dig').hidden) {
+    if (featuredKey() !== shownFeat) renderCrates();
+    else { const l = $('.feat-left'); if (l) l.textContent = featuredLeft(); }
+  }
   $('#coins').textContent = fmt(S.coins);
   const f = $('#free');
   const left = FREE_EVERY - (Date.now() - S.freeAt);
@@ -354,14 +358,33 @@ function renderChase() {
       <div class="row"><button class="btn small" data-crate="${esc(a.set)}">Dig the ${esc(SETS[a.set].name)} crate</button><button class="btn ghost small" data-chase="${esc(a.id)}">Stop chasing</button></div></div></div>`;
 }
 // ---------- crate economy ----------
-// This week's featured crate: half price, and its fifth card is Gold or better. It changes every
-// Monday, the same crate for everyone that week.
-const FEATURED_MIN = 2;
-const weekNo = (t = Date.now()) => Math.floor((t / 864e5 + 3) / 7); // weeks since a Monday
-function featuredKey() {
-  const keys = SET_LIST.map(s => s.key).filter(k => k !== 'holiday' || new Date().getMonth() === 11);
+// This week's featured crate: half price, and its fifth card is Gold or better. It changes at
+// Monday 00:00 UTC, the same crate for everyone that week, worked out from the clock alone.
+const FEATURED_MIN = 2, DAY = 864e5;
+const weekNo = (t = Date.now()) => Math.floor((t / DAY + 3) / 7); // weeks since a Monday
+const weekEnds = (w = weekNo()) => (7 * w + 4) * DAY;              // next Monday 00:00 UTC
+// The rotation order is fixed, so shipping a new crate never swaps a week's pick part way
+// through: a new crate gets a starting week here (any week after the current one) and joins then.
+const FEATURE_ROTA = [['pop'], ['hiphop'], ['rock'], ['blues'], ['rnb'], ['electronic'], ['indie'], ['country'], ['heavy'],
+  ['latin'], ['kpop'], ['jazz'], ['reggae'], ['afro'], ['jpop'], ['jrock'], ['desi'], ['gospel'], ['disco'], ['brazil'],
+  ['classical'], ['anime'], ['games'], ['musicals'], ['holiday'], ['soundtrack']];
+function featuredKey(w = weekNo()) {
+  // Holiday only in weeks that start in December, so the list never changes mid-week.
+  const december = new Date(weekEnds(w) - 7 * DAY).getUTCMonth() === 11;
+  const keys = FEATURE_ROTA.filter(([k, from = 0]) => SETS[k] && w >= from && (k !== 'holiday' || december)).map(([k]) => k);
   // Spread the sets across the weeks so neighbours don't repeat (a fixed stride through the list).
-  return keys[(weekNo() * 7) % keys.length];
+  return keys[(w * 7) % keys.length];
+}
+// "3 days 4 hours", "5 hours 12 min", "8 min"
+function untilText(ms) {
+  const m = Math.max(1, Math.ceil(ms / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+  const u = (n, w) => `${n} ${w}${n === 1 || w === 'min' ? '' : 's'}`;
+  return d ? `${u(d, 'day')}${h ? ' ' + u(h, 'hour') : ''}` : h ? `${u(h, 'hour')}${mm ? ' ' + u(mm, 'min') : ''}` : u(mm, 'min');
+}
+function featuredLeft() {
+  const end = weekEnds();
+  const when = new Date(end).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  return `Changes in ${untilText(end - Date.now())} (${when})`;
 }
 const priceOf = key => key === featuredKey() ? PACK_PRICE / 2 : PACK_PRICE;
 // Platinum crates: rewards for collecting a genre crate. Each opens that crate free with a
@@ -405,13 +428,14 @@ function payCrateSteps(counts = crateCounts()) {
   }
   return msgs;
 }
+let shownFeat = null;
 function renderCrates() {
   const counts = crateCounts(), feat = featuredKey(), room = canOpen(), n = bulkCount();
   $('#bulk').innerHTML = BULK_OPTS.map(o => `<button data-bulk="${o}" aria-pressed="${(S.bulk || 1) === o}">${o === 'max' ? `Max${room > 1 ? ` (${room})` : ''}` : o}</button>`).join('');
   $('#bulk-cost').textContent = room ? `${n > 1 ? `Opens ${n} crates as one pack` : 'Opens one crate'} · ${costText(n)}` : `Not enough coins for a crate`;
-  const left = 7 - Math.floor((Date.now() / 864e5 + 3) % 7);
   $('#featured').innerHTML = SETS[feat] ? `<button class="feat-card" data-crate="${esc(feat)}" style="--c:${esc(SETS[feat].color)}"><span class="eyebrow">Featured this week</span>
-    <b>${esc(SETS[feat].name)} crate</b><span>Half price (${PACK_PRICE / 2} coins) and the fifth card is ${RAR[FEATURED_MIN]} or better. ${left === 1 ? 'Last day' : `${left} days left`}.</span></button>` : '';
+    <b>${esc(SETS[feat].name)} crate</b><span>Half price (${PACK_PRICE / 2} coins) and the fifth card is ${RAR[FEATURED_MIN]} or better.</span><small class="feat-left">${featuredLeft()}</small></button>` : '';
+  shownFeat = feat;
   // A tile says what opening it costs, how much of it you've found and how far to its next reward.
   const crate = key => {
     const k = bulkCount(key), plat = platOf(key), plan = payPlan(key, k);
