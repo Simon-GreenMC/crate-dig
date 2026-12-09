@@ -1,0 +1,2631 @@
+{
+ "_note": "More artists for the genre sets, with their Deezer artist ids (the build adds them after the artists in SETS). Chosen as well-known artists the game was missing.",
+ "pop": [
+  [
+   "Halsey",
+   5292512
+  ],
+  [
+   "Camila Cabello",
+   9236850
+  ],
+  [
+   "Selena Gomez",
+   292185
+  ],
+  [
+   "Jonas Brothers",
+   15888
+  ],
+  [
+   "Zara Larsson",
+   4331004
+  ],
+  [
+   "Troye Sivan",
+   4746199
+  ],
+  [
+   "OneRepublic",
+   74398
+  ],
+  [
+   "Avril Lavigne",
+   35
+  ],
+  [
+   "Lewis Capaldi",
+   12088868
+  ],
+  [
+   "Teddy Swims",
+   64927672
+  ],
+  [
+   "Alex Warren",
+   541784
+  ],
+  [
+   "Raye",
+   805948
+  ],
+  [
+   "Charlie Puth",
+   1362735
+  ],
+  [
+   "Meghan Trainor",
+   1181430
+  ],
+  [
+   "Jason Derulo",
+   249599
+  ],
+  [
+   "Bebe Rexha",
+   4492087
+  ],
+  [
+   "Anne-Marie",
+   6396188
+  ],
+  [
+   "Jess Glynne",
+   5245171
+  ],
+  [
+   "Rita Ora",
+   1678249
+  ],
+  [
+   "Little Mix",
+   1538640
+  ],
+  [
+   "Fifth Harmony",
+   4974921
+  ],
+  [
+   "Hailee Steinfeld",
+   5961630
+  ],
+  [
+   "Niall Horan",
+   4794264
+  ],
+  [
+   "Louis Tomlinson",
+   4794265
+  ],
+  [
+   "Zayn",
+   9761322
+  ],
+  [
+   "Conan Gray",
+   50633812
+  ],
+  [
+   "Lauv",
+   4677655
+  ],
+  [
+   "Madison Beer",
+   5130634
+  ],
+  [
+   "Tove Lo",
+   4103977
+  ],
+  [
+   "No Doubt",
+   79
+  ],
+  [
+   "Nelly Furtado",
+   133
+  ],
+  [
+   "Pitbull",
+   776
+  ],
+  [
+   "Flo Rida",
+   64333
+  ],
+  [
+   "LMFAO",
+   167225
+  ],
+  [
+   "James Arthur",
+   873890
+  ],
+  [
+   "Calum Scott",
+   9811408
+  ],
+  [
+   "Tom Odell",
+   4044787
+  ],
+  [
+   "Dean Lewis",
+   6401240
+  ],
+  [
+   "Sam Fender",
+   12096672
+  ],
+  [
+   "Ricky Montgomery",
+   9987408
+  ],
+  [
+   "Lizzy McAlpine",
+   14157839
+  ],
+  [
+   "Reneé Rapp",
+   171528407
+  ],
+  [
+   "Addison Rae",
+   95074402
+  ],
+  [
+   "Katseye",
+   271210292
+  ],
+  [
+   "Lola Young",
+   9266850
+  ],
+  [
+   "Jessie J",
+   985109
+  ],
+  [
+   "Leona Lewis",
+   13639
+  ],
+  [
+   "Natasha Bedingfield",
+   1489
+  ],
+  [
+   "a-ha",
+   3106
+  ],
+  [
+   "Hall & Oates",
+   3529
+  ],
+  [
+   "Culture Club",
+   3183
+  ],
+  [
+   "Simply Red",
+   1516
+  ],
+  [
+   "Belinda Carlisle",
+   6328
+  ],
+  [
+   "Roxette",
+   1755
+  ],
+  [
+   "Aqua",
+   36
+  ],
+  [
+   "Vengaboys",
+   765
+  ],
+  [
+   "Westlife",
+   274
+  ],
+  [
+   "Boyzone",
+   8642
+  ],
+  [
+   "Take That",
+   9153
+  ],
+  [
+   "Girls Aloud",
+   571
+  ],
+  [
+   "Sugababes",
+   544
+  ],
+  [
+   "S Club 7",
+   835
+  ],
+  [
+   "Hanson",
+   263
+  ],
+  [
+   "Jessica Simpson",
+   563
+  ],
+  [
+   "Hilary Duff",
+   525
+  ],
+  [
+   "Ashley Tisdale",
+   12343
+  ],
+  [
+   "Aaron Carter",
+   15284
+  ],
+  [
+   "Natalie Imbruglia",
+   625
+  ],
+  [
+   "Jewel",
+   484
+  ]
+ ],
+ "indie": [
+  [
+   "Hozier",
+   5062414
+  ],
+  [
+   "Two Door Cinema Club",
+   173612
+  ],
+  [
+   "Glass Animals",
+   2489131
+  ],
+  [
+   "The Lumineers",
+   793825
+  ],
+  [
+   "Lord Huron",
+   887565
+  ],
+  [
+   "Vance Joy",
+   4768525
+  ],
+  [
+   "Of Monsters and Men",
+   1581786
+  ],
+  [
+   "Djo",
+   70227002
+  ],
+  [
+   "Hippo Campus",
+   6741719
+  ],
+  [
+   "Dayglow",
+   666476
+  ],
+  [
+   "Wallows",
+   12289196
+  ],
+  [
+   "Rex Orange County",
+   11361878
+  ],
+  [
+   "Cuco",
+   1307319
+  ],
+  [
+   "The Neighbourhood",
+   296861
+  ],
+  [
+   "Alt-J",
+   1606315
+  ],
+  [
+   "Foster the People",
+   417037
+  ],
+  [
+   "Passion Pit",
+   95538
+  ],
+  [
+   "Grizzly Bear",
+   13760
+  ],
+  [
+   "Animal Collective",
+   6786
+  ],
+  [
+   "Beirut",
+   3905
+  ],
+  [
+   "Belle and Sebastian",
+   887535
+  ],
+  [
+   "Built to Spill",
+   11003
+  ],
+  [
+   "Dinosaur Jr.",
+   3378
+  ],
+  [
+   "Slowdive",
+   2021
+  ],
+  [
+   "Galaxie 500",
+   6038
+  ],
+  [
+   "Spoon",
+   1280
+  ],
+  [
+   "Car Seat Headrest",
+   7020467
+  ],
+  [
+   "Alvvays",
+   5298885
+  ],
+  [
+   "Snail Mail",
+   5211099
+  ],
+  [
+   "Soccer Mommy",
+   10758284
+  ],
+  [
+   "Faye Webster",
+   5613564
+  ],
+  [
+   "Men I Trust",
+   6390014
+  ],
+  [
+   "Still Woozy",
+   12385914
+  ],
+  [
+   "Bombay Bicycle Club",
+   203706
+  ],
+  [
+   "Foals",
+   13372
+  ],
+  [
+   "Wolf Alice",
+   4710481
+  ],
+  [
+   "The Last Shadow Puppets",
+   159452
+  ],
+  [
+   "Peach Pit",
+   1459514
+  ],
+  [
+   "Current Joys",
+   13117393
+  ],
+  [
+   "Surf Curse",
+   10089932
+  ],
+  [
+   "TV Girl",
+   1683410
+  ],
+  [
+   "Crumb",
+   265841
+  ],
+  [
+   "Khruangbin",
+   5328540
+  ],
+  [
+   "The Marías",
+   12607183
+  ],
+  [
+   "Boy Pablo",
+   9911662
+  ],
+  [
+   "Inhaler",
+   1817441
+  ],
+  [
+   "The Backseat Lovers",
+   14787679
+  ],
+  [
+   "Briston Maroney",
+   3665351
+  ],
+  [
+   "Ethel Cain",
+   70590892
+  ],
+  [
+   "Chase Atlantic",
+   5868765
+  ],
+  [
+   "girl in red",
+   14226477
+  ],
+  [
+   "Portugal. The Man",
+   181878
+  ],
+  [
+   "Grouplove",
+   483428
+  ],
+  [
+   "Young the Giant",
+   392698
+  ],
+  [
+   "Walk the Moon",
+   525307
+  ],
+  [
+   "Bleachers",
+   5525754
+  ],
+  [
+   "fun.",
+   380832
+  ],
+  [
+   "Neon Indian",
+   305453
+  ],
+  [
+   "Toro y Moi",
+   390200
+  ],
+  [
+   "Washed Out",
+   372631
+  ],
+  [
+   "Beach Fossils",
+   398371
+  ],
+  [
+   "DIIV",
+   2699111
+  ],
+  [
+   "Wild Nothing",
+   420514
+  ],
+  [
+   "Real Estate",
+   396794
+  ],
+  [
+   "The War on Drugs",
+   73424
+  ],
+  [
+   "Kurt Vile",
+   294912
+  ],
+  [
+   "Angel Olsen",
+   614909
+  ],
+  [
+   "Sharon Van Etten",
+   393596
+  ],
+  [
+   "Weyes Blood",
+   1354368
+  ],
+  [
+   "Father John Misty",
+   1700836
+  ],
+  [
+   "Morrissey",
+   1305
+  ],
+  [
+   "Echo & the Bunnymen",
+   166763
+  ],
+  [
+   "The Jesus and Mary Chain",
+   1804
+  ],
+  [
+   "Siouxsie and the Banshees",
+   1719
+  ],
+  [
+   "The Psychedelic Furs",
+   2480
+  ],
+  [
+   "Garbage",
+   485
+  ],
+  [
+   "The Cranberries",
+   196
+  ],
+  [
+   "Jane's Addiction",
+   2559
+  ]
+ ],
+ "hiphop": [
+  [
+   "Central Cee",
+   12096038
+  ],
+  [
+   "Dave",
+   11256100
+  ],
+  [
+   "Stormzy",
+   4841158
+  ],
+  [
+   "Skepta",
+   432022
+  ],
+  [
+   "Little Simz",
+   4578590
+  ],
+  [
+   "Ice Spice",
+   102426952
+  ],
+  [
+   "GloRilla",
+   59691632
+  ],
+  [
+   "Sexyy Red",
+   15299377
+  ],
+  [
+   "Latto",
+   9551216
+  ],
+  [
+   "Jack Harlow",
+   9093938
+  ],
+  [
+   "DaBaby",
+   11363014
+  ],
+  [
+   "Roddy Ricch",
+   13594287
+  ],
+  [
+   "Polo G",
+   49818632
+  ],
+  [
+   "Lil Durk",
+   3977201
+  ],
+  [
+   "Gunna",
+   4344192
+  ],
+  [
+   "Rod Wave",
+   12919475
+  ],
+  [
+   "NBA YoungBoy",
+   11940185
+  ],
+  [
+   "Kodak Black",
+   7260670
+  ],
+  [
+   "XXXTENTACION",
+   9822974
+  ],
+  [
+   "JID",
+   8409650
+  ],
+  [
+   "EarthGang",
+   5898689
+  ],
+  [
+   "Joey Bada$$",
+   4105259
+  ],
+  [
+   "Logic",
+   72660
+  ],
+  [
+   "Chance the Rapper",
+   4400138
+  ],
+  [
+   "Freddie Gibbs",
+   392180
+  ],
+  [
+   "Ludacris",
+   78
+  ],
+  [
+   "Nelly",
+   105
+  ],
+  [
+   "Ja Rule",
+   138
+  ],
+  [
+   "Cypress Hill",
+   1222
+  ],
+  [
+   "Eazy-E",
+   12316
+  ],
+  [
+   "Bone Thugs-N-Harmony",
+   2523
+  ],
+  [
+   "Three 6 Mafia",
+   291
+  ],
+  [
+   "T.I.",
+   2527
+  ],
+  [
+   "Jeezy",
+   1338623
+  ],
+  [
+   "Gucci Mane",
+   7972
+  ],
+  [
+   "Rick Ross",
+   9112
+  ],
+  [
+   "Meek Mill",
+   413596
+  ],
+  [
+   "Wiz Khalifa",
+   74804
+  ],
+  [
+   "Macklemore",
+   152291
+  ],
+  [
+   "Big Sean",
+   15427
+  ],
+  [
+   "Wale",
+   281561
+  ],
+  [
+   "2 Chainz",
+   1384338
+  ],
+  [
+   "Lil Peep",
+   11420468
+  ],
+  [
+   "Trippie Redd",
+   11934257
+  ],
+  [
+   "Ken Carson",
+   2568121
+  ],
+  [
+   "Yeat",
+   13639985
+  ],
+  [
+   "Destroy Lonely",
+   14063641
+  ],
+  [
+   "Lil Tecca",
+   14492701
+  ],
+  [
+   "Tyga",
+   304545
+  ],
+  [
+   "YG",
+   469671
+  ],
+  [
+   "Isaiah Rashad",
+   5515551
+  ],
+  [
+   "Baby Keem",
+   48947681
+  ],
+  [
+   "Saba",
+   253278
+  ],
+  [
+   "Noname",
+   145007
+  ],
+  [
+   "Smino",
+   9492178
+  ],
+  [
+   "Tierra Whack",
+   12041350
+  ],
+  [
+   "Rapsody",
+   186408
+  ],
+  [
+   "Flo Milli",
+   15103965
+  ],
+  [
+   "Coi Leray",
+   49825112
+  ],
+  [
+   "Fivio Foreign",
+   55158992
+  ],
+  [
+   "Pop Smoke",
+   58447102
+  ],
+  [
+   "Sheck Wes",
+   13200787
+  ],
+  [
+   "Lil Yachty",
+   9776678
+  ],
+  [
+   "Quavo",
+   5059044
+  ],
+  [
+   "Desiigner",
+   9551192
+  ],
+  [
+   "Lupe Fiasco",
+   5047
+  ],
+  [
+   "Common",
+   238
+  ],
+  [
+   "Mos Def",
+   4063
+  ],
+  [
+   "Talib Kweli",
+   5090
+  ],
+  [
+   "Wyclef Jean",
+   2395
+  ],
+  [
+   "Lil' Kim",
+   794
+  ],
+  [
+   "Foxy Brown",
+   2650
+  ],
+  [
+   "Timbaland",
+   9662
+  ],
+  [
+   "Pharrell Williams",
+   103
+  ],
+  [
+   "N.E.R.D",
+   240
+  ]
+ ],
+ "rock": [
+  [
+   "Stone Temple Pilots",
+   4435
+  ],
+  [
+   "Kansas",
+   1385
+  ],
+  [
+   "Styx",
+   5660
+  ],
+  [
+   "REO Speedwagon",
+   3875
+  ],
+  [
+   "Foreigner",
+   2310
+  ],
+  [
+   "Scorpions",
+   863
+  ],
+  [
+   "King Crimson",
+   1994
+  ],
+  [
+   "Jethro Tull",
+   2888
+  ],
+  [
+   "Supertramp",
+   3128
+  ],
+  [
+   "Bob Seger",
+   5837
+  ],
+  [
+   "Pat Benatar",
+   2159
+  ],
+  [
+   "Joan Jett & the Blackhearts",
+   2039
+  ],
+  [
+   "Bryan Adams",
+   170
+  ],
+  [
+   "Status Quo",
+   694
+  ],
+  [
+   "Grand Funk Railroad",
+   5234
+  ],
+  [
+   "Bad Company",
+   3613
+  ],
+  [
+   "Uriah Heep",
+   7709
+  ],
+  [
+   "Rainbow",
+   1324
+  ],
+  [
+   "Whitesnake",
+   9053
+  ],
+  [
+   "Europe",
+   1903
+  ],
+  [
+   "Survivor",
+   39
+  ],
+  [
+   "Night Ranger",
+   16066
+  ],
+  [
+   "Twisted Sister",
+   3004
+  ],
+  [
+   "Mötley Crüe",
+   531
+  ],
+  [
+   "Poison",
+   5733
+  ],
+  [
+   "Skid Row",
+   3019
+  ],
+  [
+   "Cinderella",
+   8397
+  ],
+  [
+   "Ratt",
+   7738
+  ],
+  [
+   "Warrant",
+   8202
+  ],
+  [
+   "Extreme",
+   527
+  ],
+  [
+   "Mr. Big",
+   2667
+  ],
+  [
+   "Third Eye Blind",
+   2473
+  ],
+  [
+   "Matchbox Twenty",
+   2133
+  ],
+  [
+   "Goo Goo Dolls",
+   65791
+  ],
+  [
+   "Counting Crows",
+   321
+  ],
+  [
+   "Bush",
+   1551
+  ],
+  [
+   "Creed",
+   1783
+  ],
+  [
+   "Nickelback",
+   338
+  ],
+  [
+   "3 Doors Down",
+   340
+  ],
+  [
+   "Daughtry",
+   6120
+  ],
+  [
+   "Shinedown",
+   6691
+  ],
+  [
+   "Three Days Grace",
+   2978
+  ],
+  [
+   "Breaking Benjamin",
+   5286
+  ],
+  [
+   "Papa Roach",
+   89
+  ],
+  [
+   "Godsmack",
+   534
+  ],
+  [
+   "Staind",
+   373
+  ],
+  [
+   "Seether",
+   1189
+  ],
+  [
+   "Puddle of Mudd",
+   1070
+  ],
+  [
+   "Hinder",
+   5762
+  ],
+  [
+   "Theory of a Deadman",
+   351
+  ],
+  [
+   "Halestorm",
+   108493
+  ],
+  [
+   "The Pretty Reckless",
+   370519
+  ],
+  [
+   "Royal Blood",
+   1035806
+  ],
+  [
+   "Nothing But Thieves",
+   2210161
+  ],
+  [
+   "The Struts",
+   429683
+  ],
+  [
+   "Highly Suspect",
+   1608029
+  ],
+  [
+   "Cage The Elephant",
+   214810
+  ],
+  [
+   "Incubus",
+   693
+  ],
+  [
+   "Audioslave",
+   843
+  ],
+  [
+   "Velvet Revolver",
+   1252
+  ],
+  [
+   "The Hives",
+   621
+  ],
+  [
+   "The Vines",
+   1638
+  ],
+  [
+   "Kaiser Chiefs",
+   285
+  ],
+  [
+   "Bloc Party",
+   382
+  ],
+  [
+   "Snow Patrol",
+   1642
+  ],
+  [
+   "Keane",
+   106
+  ],
+  [
+   "Travis",
+   1295
+  ],
+  [
+   "Embrace",
+   1510
+  ],
+  [
+   "Stereophonics",
+   707
+  ],
+  [
+   "Manic Street Preachers",
+   2498
+  ],
+  [
+   "Kasabian",
+   1247
+  ],
+  [
+   "The Verve",
+   869
+  ],
+  [
+   "Placebo",
+   8
+  ],
+  [
+   "Suede",
+   6365
+  ],
+  [
+   "Happy Mondays",
+   1310
+  ],
+  [
+   "Primal Scream",
+   3780
+  ],
+  [
+   "Ocean Colour Scene",
+   12777
+  ],
+  [
+   "The La's",
+   7570
+  ],
+  [
+   "Elbow",
+   5113
+  ],
+  [
+   "Doves",
+   2222
+  ],
+  [
+   "Editors",
+   1181
+  ],
+  [
+   "The Kooks",
+   4337
+  ],
+  [
+   "The Fratellis",
+   9083
+  ],
+  [
+   "Razorlight",
+   622
+  ],
+  [
+   "The Libertines",
+   1022
+  ],
+  [
+   "Babyshambles",
+   1331
+  ],
+  [
+   "Catfish and the Bottlemen",
+   1116771
+  ],
+  [
+   "Bastille",
+   1352097
+  ],
+  [
+   "The Raconteurs",
+   1202
+  ],
+  [
+   "Wolfmother",
+   5359
+  ],
+  [
+   "Airbourne",
+   64106
+  ],
+  [
+   "Rival Sons",
+   571758
+  ],
+  [
+   "The Darkness",
+   6147
+  ],
+  [
+   "Feeder",
+   2305
+  ],
+  [
+   "Biffy Clyro",
+   6421
+  ],
+  [
+   "Idles",
+   482539
+  ],
+  [
+   "Sleaford Mods",
+   5326959
+  ],
+  [
+   "Black Country, New Road",
+   57777292
+  ],
+  [
+   "Porcupine Tree",
+   4069
+  ],
+  [
+   "Steven Wilson",
+   254940
+  ],
+  [
+   "311",
+   2481
+  ]
+ ],
+ "rnb": [
+  [
+   "Steve Lacy",
+   65574
+  ],
+  [
+   "Hiatus Kaiyote",
+   4050763
+  ]
+ ],
+ "jazz": [
+  [
+   "Laufey",
+   12369444
+  ]
+ ],
+ "electronic": [
+  [
+   "Zedd",
+   1198612
+  ],
+  [
+   "Alan Walker",
+   4999707
+  ],
+  [
+   "Illenium",
+   4740968
+  ],
+  [
+   "Seven Lions",
+   3859631
+  ],
+  [
+   "Gryffin",
+   7295534
+  ],
+  [
+   "Kaskade",
+   4576
+  ],
+  [
+   "Above & Beyond",
+   15002
+  ],
+  [
+   "Armin van Buuren",
+   10620
+  ],
+  [
+   "Hardwell",
+   306898
+  ],
+  [
+   "Afrojack",
+   169361
+  ],
+  [
+   "Steve Aoki",
+   310557
+  ],
+  [
+   "Diplo",
+   1846
+  ],
+  [
+   "Major Lazer",
+   282118
+  ],
+  [
+   "The Chainsmokers",
+   4104927
+  ],
+  [
+   "Galantis",
+   3265001
+  ],
+  [
+   "Clean Bandit",
+   1000956
+  ],
+  [
+   "Rudimental",
+   174348
+  ],
+  [
+   "Chase & Status",
+   15617
+  ],
+  [
+   "Pendulum",
+   281
+  ],
+  [
+   "Sub Focus",
+   11214
+  ],
+  [
+   "Wilkinson",
+   1052497
+  ],
+  [
+   "Netsky",
+   372781
+  ],
+  [
+   "Sigala",
+   5203250
+  ],
+  [
+   "Jax Jones",
+   5462679
+  ],
+  [
+   "Joel Corry",
+   8058039
+  ],
+  [
+   "Purple Disco Machine",
+   1658572
+  ],
+  [
+   "Fisher",
+   56125
+  ],
+  [
+   "John Summit",
+   12170972
+  ],
+  [
+   "Dom Dolla",
+   4740325
+  ],
+  [
+   "Chris Lake",
+   11799
+  ],
+  [
+   "Anyma",
+   1014142
+  ],
+  [
+   "ARTBAT",
+   8911470
+  ],
+  [
+   "Tale Of Us",
+   4902820
+  ],
+  [
+   "Solomun",
+   179975
+  ],
+  [
+   "Bicep",
+   369056
+  ],
+  [
+   "Jon Hopkins",
+   258846
+  ],
+  [
+   "Rufus Du Sol",
+   5571502
+  ],
+  [
+   "Lane 8",
+   5008711
+  ],
+  [
+   "Ben Böhmer",
+   5468744
+  ],
+  [
+   "Moderat",
+   275723
+  ],
+  [
+   "Apparat",
+   6069
+  ],
+  [
+   "Paul Kalkbrenner",
+   6377
+  ],
+  [
+   "Boris Brejcha",
+   133863
+  ],
+  [
+   "Charlotte de Witte",
+   5384533
+  ],
+  [
+   "Amelie Lens",
+   9757762
+  ],
+  [
+   "Richie Hawtin",
+   498301
+  ],
+  [
+   "Carl Cox",
+   3951
+  ],
+  [
+   "Sven Väth",
+   6567
+  ],
+  [
+   "Paul Oakenfold",
+   607
+  ],
+  [
+   "Faithless",
+   10
+  ],
+  [
+   "Orbital",
+   3065
+  ],
+  [
+   "Leftfield",
+   6646
+  ],
+  [
+   "The Orb",
+   68163
+  ],
+  [
+   "808 State",
+   4960
+  ],
+  [
+   "Goldie",
+   5523
+  ],
+  [
+   "Roni Size",
+   3618
+  ],
+  [
+   "LTJ Bukem",
+   3619
+  ],
+  [
+   "Photek",
+   3203
+  ],
+  [
+   "Squarepusher",
+   1604
+  ],
+  [
+   "Autechre",
+   6374
+  ],
+  [
+   "Amon Tobin",
+   2988
+  ],
+  [
+   "RJD2",
+   3227
+  ],
+  [
+   "Thievery Corporation",
+   366
+  ],
+  [
+   "Zero 7",
+   608
+  ],
+  [
+   "Morcheeba",
+   901
+  ],
+  [
+   "Hooverphonic",
+   1805
+  ],
+  [
+   "Moloko",
+   1663
+  ],
+  [
+   "Groove Armada",
+   2048
+  ],
+  [
+   "Modjo",
+   1545
+  ],
+  [
+   "Stardust",
+   68540642
+  ],
+  [
+   "Mr. Oizo",
+   3771
+  ],
+  [
+   "SebastiAn",
+   8937
+  ],
+  [
+   "Madeon",
+   1517560
+  ],
+  [
+   "San Holo",
+   5696423
+  ],
+  [
+   "Louis The Child",
+   4955521
+  ],
+  [
+   "Whethan",
+   10668247
+  ],
+  [
+   "Tycho",
+   63750
+  ],
+  [
+   "Emancipator",
+   375308
+  ],
+  [
+   "Pretty Lights",
+   407295
+  ],
+  [
+   "GRiZ",
+   1346247
+  ],
+  [
+   "Gramatik",
+   796051
+  ],
+  [
+   "Excision",
+   398333
+  ],
+  [
+   "Subtronics",
+   5410799
+  ],
+  [
+   "Zeds Dead",
+   788504
+  ],
+  [
+   "Rezz",
+   5879522
+  ],
+  [
+   "Virtual Riot",
+   2263591
+  ],
+  [
+   "Knife Party",
+   541764
+  ],
+  [
+   "Feed Me",
+   416021
+  ],
+  [
+   "Vintage Culture",
+   4782876
+  ],
+  [
+   "Alok",
+   1429841
+  ],
+  [
+   "Meduza",
+   1403694
+  ],
+  [
+   "Nicky Romero",
+   368033
+  ],
+  [
+   "W&W",
+   404049
+  ],
+  [
+   "Dimitri Vegas & Like Mike",
+   262271
+  ],
+  [
+   "Lost Frequencies",
+   5866223
+  ],
+  [
+   "Robin Schulz",
+   2005781
+  ],
+  [
+   "Felix Jaehn",
+   5068032
+  ],
+  [
+   "Kungs",
+   5992092
+  ],
+  [
+   "Ofenbach",
+   6032634
+  ],
+  [
+   "Sofi Tukker",
+   7988922
+  ],
+  [
+   "Floating Points",
+   336440
+  ],
+  [
+   "Kelly Lee Owens",
+   7888234
+  ],
+  [
+   "Kode9",
+   406847
+  ],
+  [
+   "Tricky",
+   1541
+  ]
+ ],
+ "country": [
+  [
+   "Garth Brooks",
+   8815
+  ],
+  [
+   "Luke Bryan",
+   242132
+  ],
+  [
+   "Blake Shelton",
+   8638
+  ],
+  [
+   "Jason Aldean",
+   7830
+  ],
+  [
+   "Florida Georgia Line",
+   2144511
+  ],
+  [
+   "Thomas Rhett",
+   2021921
+  ],
+  [
+   "Sam Hunt",
+   4575675
+  ],
+  [
+   "Kane Brown",
+   827425
+  ],
+  [
+   "Dan + Shay",
+   5112746
+  ],
+  [
+   "Old Dominion",
+   2018491
+  ],
+  [
+   "Maren Morris",
+   393541
+  ],
+  [
+   "Kelsea Ballerini",
+   6004814
+  ],
+  [
+   "Gabby Barrett",
+   4554677
+  ],
+  [
+   "Cody Johnson",
+   883421
+  ],
+  [
+   "Bailey Zimmerman",
+   121545492
+  ],
+  [
+   "Riley Green",
+   4893551
+  ],
+  [
+   "Parker McCollum",
+   6780317
+  ],
+  [
+   "Jordan Davis",
+   1140313
+  ],
+  [
+   "HARDY",
+   405567
+  ],
+  [
+   "Megan Moroney",
+   122856502
+  ],
+  [
+   "Ella Langley",
+   14867123
+  ],
+  [
+   "Hank Williams Jr.",
+   185832
+  ],
+  [
+   "Toby Keith",
+   7524
+  ],
+  [
+   "Brad Paisley",
+   2554
+  ],
+  [
+   "Faith Hill",
+   1459
+  ],
+  [
+   "LeAnn Rimes",
+   1624
+  ],
+  [
+   "Martina McBride",
+   3242
+  ],
+  [
+   "Trisha Yearwood",
+   5691
+  ],
+  [
+   "Clint Black",
+   4420
+  ],
+  [
+   "Alabama",
+   8556
+  ],
+  [
+   "Vince Gill",
+   12904
+  ],
+  [
+   "Wynonna Judd",
+   316973
+  ],
+  [
+   "The Judds",
+   319939
+  ],
+  [
+   "Charley Pride",
+   69517
+  ],
+  [
+   "Conway Twitty",
+   14783
+  ],
+  [
+   "Marty Robbins",
+   70207
+  ],
+  [
+   "Buck Owens",
+   15602
+  ],
+  [
+   "Don Williams",
+   71872
+  ],
+  [
+   "John Denver",
+   6464
+  ],
+  [
+   "Gordon Lightfoot",
+   3097
+  ],
+  [
+   "Joan Baez",
+   972
+  ],
+  [
+   "Pete Seeger",
+   70069
+  ],
+  [
+   "Old Crow Medicine Show",
+   6000
+  ],
+  [
+   "The Avett Brothers",
+   255818
+  ],
+  [
+   "Colter Wall",
+   7652482
+  ],
+  [
+   "Charley Crockett",
+   7842330
+  ],
+  [
+   "Billy Strings",
+   7048799
+  ],
+  [
+   "Sierra Hull",
+   131425
+  ],
+  [
+   "Molly Tuttle",
+   5705538
+  ],
+  [
+   "Sarah Jarosz",
+   248543
+  ],
+  [
+   "Nickel Creek",
+   3371
+  ],
+  [
+   "Ricky Skaggs",
+   7473
+  ],
+  [
+   "Dwight Yoakam",
+   12152
+  ],
+  [
+   "Lyle Lovett",
+   134009
+  ],
+  [
+   "Steve Earle",
+   3091
+  ],
+  [
+   "Margo Price",
+   9587668
+  ],
+  [
+   "Jason Isbell and the 400 Unit",
+   484045
+  ],
+  [
+   "Orville Peck",
+   13697813
+  ],
+  [
+   "Mt. Joy",
+   11138642
+  ],
+  [
+   "The Head and the Heart",
+   1065098
+  ],
+  [
+   "Caamp",
+   11218214
+  ],
+  [
+   "Wild Rivers",
+   9378626
+  ],
+  [
+   "Watchhouse",
+   128911732
+  ]
+ ],
+ "heavy": [
+  [
+   "Bullet For My Valentine",
+   327
+  ],
+  [
+   "Trivium",
+   1245
+  ],
+  [
+   "Killswitch Engage",
+   2124
+  ],
+  [
+   "As I Lay Dying",
+   3823
+  ],
+  [
+   "Parkway Drive",
+   16410
+  ],
+  [
+   "Architects",
+   159126
+  ],
+  [
+   "While She Sleeps",
+   403781
+  ],
+  [
+   "Asking Alexandria",
+   288567
+  ],
+  [
+   "Motionless In White",
+   131886
+  ],
+  [
+   "Ice Nine Kills",
+   390124
+  ],
+  [
+   "Falling In Reverse",
+   1346116
+  ],
+  [
+   "Black Veil Brides",
+   443035
+  ],
+  [
+   "Pierce The Veil",
+   396349
+  ],
+  [
+   "Sleeping With Sirens",
+   389588
+  ],
+  [
+   "A Day To Remember",
+   17003
+  ],
+  [
+   "Neck Deep",
+   3837171
+  ],
+  [
+   "The Story So Far",
+   81218
+  ],
+  [
+   "State Champs",
+   668226
+  ],
+  [
+   "Knuckle Puck",
+   5550977
+  ],
+  [
+   "Real Friends",
+   4710496
+  ],
+  [
+   "Mayday Parade",
+   13170
+  ],
+  [
+   "All Time Low",
+   13191
+  ],
+  [
+   "Simple Plan",
+   87
+  ],
+  [
+   "Good Charlotte",
+   703
+  ],
+  [
+   "New Found Glory",
+   5700
+  ],
+  [
+   "Yellowcard",
+   1184
+  ],
+  [
+   "Jimmy Eat World",
+   346
+  ],
+  [
+   "Taking Back Sunday",
+   1290
+  ],
+  [
+   "Brand New",
+   946
+  ],
+  [
+   "Thursday",
+   1204
+  ],
+  [
+   "Senses Fail",
+   5324
+  ],
+  [
+   "Hawthorne Heights",
+   949
+  ],
+  [
+   "The Used",
+   1285
+  ],
+  [
+   "Story of the Year",
+   1288
+  ],
+  [
+   "Thrice",
+   316
+  ],
+  [
+   "Alexisonfire",
+   4076
+  ],
+  [
+   "Underoath",
+   4338
+  ],
+  [
+   "Saosin",
+   12025
+  ],
+  [
+   "Dance Gavin Dance",
+   72709
+  ],
+  [
+   "Polyphia",
+   6241820
+  ],
+  [
+   "Periphery",
+   384038
+  ],
+  [
+   "Animals as Leaders",
+   419615
+  ],
+  [
+   "Meshuggah",
+   2175
+  ],
+  [
+   "Opeth",
+   2814
+  ],
+  [
+   "Dream Theater",
+   828
+  ],
+  [
+   "Symphony X",
+   3797
+  ],
+  [
+   "Blind Guardian",
+   371
+  ],
+  [
+   "Helloween",
+   2582
+  ],
+  [
+   "Dio",
+   3038
+  ],
+  [
+   "Ozzy Osbourne",
+   823
+  ],
+  [
+   "Anthrax",
+   3580
+  ],
+  [
+   "Testament",
+   13193
+  ],
+  [
+   "Exodus",
+   16737
+  ],
+  [
+   "Overkill",
+   5584
+  ],
+  [
+   "Kreator",
+   6067
+  ],
+  [
+   "Sodom",
+   14703
+  ],
+  [
+   "Destruction",
+   66744
+  ],
+  [
+   "Sepultura",
+   632
+  ],
+  [
+   "Soulfly",
+   537
+  ],
+  [
+   "Machine Head",
+   536
+  ],
+  [
+   "Fear Factory",
+   2985
+  ],
+  [
+   "Static-X",
+   2184
+  ],
+  [
+   "Mudvayne",
+   1205
+  ],
+  [
+   "Drowning Pool",
+   935
+  ],
+  [
+   "Five Finger Death Punch",
+   158710
+  ],
+  [
+   "In This Moment",
+   13623
+  ],
+  [
+   "Within Temptation",
+   1073
+  ],
+  [
+   "Epica",
+   1343
+  ],
+  [
+   "Lacuna Coil",
+   2219
+  ],
+  [
+   "Amaranthe",
+   807296
+  ],
+  [
+   "Beyond the Black",
+   7308658
+  ],
+  [
+   "Arch Enemy",
+   1392
+  ],
+  [
+   "In Flames",
+   120
+  ],
+  [
+   "Dark Tranquillity",
+   3561
+  ],
+  [
+   "At the Gates",
+   5581
+  ],
+  [
+   "Children of Bodom",
+   530
+  ],
+  [
+   "Amon Amarth",
+   6065
+  ],
+  [
+   "Ensiferum",
+   3435
+  ],
+  [
+   "Eluveitie",
+   6253
+  ],
+  [
+   "Korpiklaani",
+   8544
+  ],
+  [
+   "Finntroll",
+   8007
+  ],
+  [
+   "Turisas",
+   15670
+  ],
+  [
+   "Alestorm",
+   125436
+  ],
+  [
+   "Gloryhammer",
+   4506681
+  ],
+  [
+   "Powerwolf",
+   428405
+  ],
+  [
+   "Hammerfall",
+   5796
+  ],
+  [
+   "Stratovarius",
+   1904
+  ],
+  [
+   "Sonata Arctica",
+   532
+  ],
+  [
+   "DragonForce",
+   4421
+  ],
+  [
+   "Electric Callboy",
+   163128877
+  ],
+  [
+   "Beartooth",
+   5010303
+  ],
+  [
+   "Knocked Loose",
+   5811353
+  ],
+  [
+   "Spiritbox",
+   13321745
+  ],
+  [
+   "Lorna Shore",
+   482260
+  ],
+  [
+   "Bad Omens",
+   9700940
+  ],
+  [
+   "Loathe",
+   10431724
+  ],
+  [
+   "Deafheaven",
+   522414
+  ],
+  [
+   "Behemoth",
+   6456
+  ],
+  [
+   "Mayhem",
+   6696
+  ],
+  [
+   "Burzum",
+   1095
+  ],
+  [
+   "Emperor",
+   5175
+  ],
+  [
+   "Dimmu Borgir",
+   123
+  ],
+  [
+   "Cradle of Filth",
+   121
+  ],
+  [
+   "Cannibal Corpse",
+   2999
+  ],
+  [
+   "Morbid Angel",
+   5604
+  ],
+  [
+   "Obituary",
+   10679
+  ],
+  [
+   "Napalm Death",
+   5110
+  ],
+  [
+   "Carcass",
+   4502
+  ],
+  [
+   "Converge",
+   2986
+  ],
+  [
+   "Botch",
+   9419
+  ],
+  [
+   "The Dillinger Escape Plan",
+   1784
+  ],
+  [
+   "Every Time I Die",
+   9276
+  ],
+  [
+   "Code Orange",
+   10094266
+  ],
+  [
+   "Baroness",
+   390039
+  ],
+  [
+   "Kyuss",
+   2982
+  ],
+  [
+   "Electric Wizard",
+   7278
+  ],
+  [
+   "Pallbearer",
+   3279621
+  ],
+  [
+   "Candlemass",
+   72504
+  ],
+  [
+   "Type O Negative",
+   824
+  ],
+  [
+   "Paradise Lost",
+   3021
+  ],
+  [
+   "My Dying Bride",
+   2019
+  ],
+  [
+   "Katatonia",
+   4019
+  ],
+  [
+   "Anathema",
+   1433
+  ],
+  [
+   "A Perfect Circle",
+   702
+  ],
+  [
+   "Puscifer",
+   8030
+  ],
+  [
+   "Faith No More",
+   2255
+  ],
+  [
+   "Mr. Bungle",
+   2193
+  ],
+  [
+   "Primus",
+   4056
+  ],
+  [
+   "Living Colour",
+   251
+  ],
+  [
+   "Stone Sour",
+   3701
+  ],
+  [
+   "Hatebreed",
+   6021
+  ],
+  [
+   "Agnostic Front",
+   3272
+  ],
+  [
+   "Minor Threat",
+   2950
+  ],
+  [
+   "Descendents",
+   7384
+  ],
+  [
+   "NOFX",
+   941
+  ],
+  [
+   "Pennywise",
+   2238
+  ],
+  [
+   "Rancid",
+   960
+  ],
+  [
+   "Operation Ivy",
+   7955
+  ],
+  [
+   "Social Distortion",
+   2129
+  ],
+  [
+   "The Damned",
+   6415
+  ],
+  [
+   "Stiff Little Fingers",
+   100553
+  ],
+  [
+   "Circle Jerks",
+   8255
+  ],
+  [
+   "Suicidal Tendencies",
+   1776
+  ],
+  [
+   "Jawbreaker",
+   7336
+  ],
+  [
+   "Against Me!",
+   377
+  ],
+  [
+   "The Menzingers",
+   124143
+  ],
+  [
+   "The Gaslight Anthem",
+   61463
+  ],
+  [
+   "Dropkick Murphys",
+   4611
+  ],
+  [
+   "Flogging Molly",
+   1386
+  ],
+  [
+   "Billy Talent",
+   2830
+  ],
+  [
+   "Anti-Flag",
+   3036
+  ],
+  [
+   "Propagandhi",
+   3682
+  ],
+  [
+   "Refused",
+   1400
+  ],
+  [
+   "Millencolin",
+   3294
+  ],
+  [
+   "Less Than Jake",
+   2120
+  ],
+  [
+   "Reel Big Fish",
+   2115
+  ],
+  [
+   "Streetlight Manifesto",
+   5295
+  ],
+  [
+   "The Mighty Mighty Bosstones",
+   2577
+  ]
+ ],
+ "reggae": [
+  [
+   "Sublime",
+   410
+  ]
+ ]
+}
