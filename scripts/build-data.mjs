@@ -712,7 +712,9 @@ async function resolveLists() {
     const aid = dz.artist?.id;
     if (!byArtist.has(aid)) byArtist.set(aid, { dzName: dz.artist.name, albums: new Map(), songs: [] });
     const r = byArtist.get(aid);
-    const same = [...r.albums].find(([, i]) => tkey(i.dzTitle) === tkey(dz.title));
+    // An album from Apple is its own record even when a Deezer one has its title (Dragged Away and its remix).
+    const fromApple = k => /^p\d/.test(String(k));
+    const same = fromApple(dz.id) ? null : [...r.albums].find(([k, i]) => !fromApple(k) && tkey(i.dzTitle) === tkey(dz.title));
     if (entry.soundtrack) r.soundtrack = true;
     if (entry.curated) r.curated = true;
     if (same) {
