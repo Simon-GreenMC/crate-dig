@@ -105,13 +105,16 @@ async function download(url, file, tries = 4) {
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const year = d => Number((d || '').slice(0, 4)) || null;
 const cleanTitle = s => s
-  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version|stereo mix|mono mix|\bmono\b|\bstereo\b)[^)\]]*[)\]]/gi, '')
+  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version)[^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+[^-]*(remaster|deluxe|edition|soundtrack album)[^-]*$/i, '')
   .replace(/\s+(\d+(st|nd|rd|th)\s+)?(anniversary|deluxe|expanded|super deluxe)(\s+edition)?$/i, '')
   .replace(/\s+[-–]\s+the\s+\d+(st|nd|rd|th)\s+(mini\s+)?album(\s+repackage)?$/i, '')
   .replace(/:\s*the [^:]*edition$/i, '')
   .replace(/\s*[-–]\s*$/, '')
   .trim();
+// The title players see also drops mix tags ("Selling England by the Pound (2007 Stereo Mix)"). Only
+// here: telling editions apart still goes by cleanTitle, so each album keeps the edition it had.
+const showTitle = s => cleanTitle(s).replace(/\s*[([][^)\]]*(stereo mix|mono mix|\bmono\b|\bstereo\b)[^)\]]*[)\]]/gi, '').trim();
 const songKey = s => norm(s
   .replace(/\s*[([](feat|ft|with|featuring)\.?\s[^)\]]*[)\]]/gi, '')
   .replace(/\s*[([][^)\]]*(remaster|version|mono|stereo|edit|mix)[^)\]]*[)\]]/gi, '')
@@ -211,6 +214,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   // title from the album: Deezer's plain "Aqualung" is the 2011 remix set. Of the releases with
   // that title, the one with the most other songs goes first. (Otherwise the order stays, so the
   // usual edition of an album keeps its place and its song ids.)
+  const rescued = new Set();
   if (fill === Infinity) {
     const info = new Map(), best = new Map();
     for (const id of candidateIds) {
@@ -220,6 +224,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     }
     for (const [id, x] of info) if (!best.has(x.t)) best.set(x.t, id);
     for (const [id, x] of info) { const b = info.get(best.get(x.t)); if (b.n < b.all / 2 && x.n > b.n) best.set(x.t, id); }
+    // A release that takes the title this way can be a "(Special Edition)" (Aqualung's is).
+    for (const [t, id] of best) if (info.get(id).n > 0 && candidateIds.find(c => info.get(c)?.t === t) !== id) rescued.add(id);
     const order = new Set();
     for (const id of candidateIds) { if (info.has(id)) order.add(best.get(info.get(id).t)); order.add(id); }
     candidateIds.splice(0, candidateIds.length, ...order);
@@ -233,7 +239,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       let a;
       try { a = await api(`/album/${id}`); } catch (e) { console.warn(`  ! ${artist.name}: album ${id}: ${e.message}`); continue; }
       if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
-      if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
+      if (COMPILATION.test(rescued.has(a.id) ? cleanTitle(a.title) : a.title) || (a.tracks?.data || []).length < 3) continue;
       if (SKIP_ALBUMS.has(a.id) || SET_SKIP[set.key]?.test(a.title)) continue;
       if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
       const t = norm(cleanTitle(a.title));
@@ -341,7 +347,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     // A song kept from a compilation becomes its own single.
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
-      id: 'a' + a.id, kind: 'album', title: pinned ? a.listed.title : cleanTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
+      id: 'a' + a.id, kind: 'album', title: pinned ? a.listed.title : showTitle(a.title), artist: ost ? 'Soundtrack' : name, dzArtist: artist.name,
       set: pinned && a.listed.set || set.key, ...(ost && !['soundtrack', 'anime', 'games', 'musicals'].includes(a.listed.set) ? { also: ['soundtrack'] } : {}),
       year: a.listed?.year || year(a.release_date), duration: a.duration, tracks: a.nb_tracks, dzTracks: a.tracks.data.length, pop: a.fans,
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
