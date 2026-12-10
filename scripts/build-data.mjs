@@ -898,7 +898,8 @@ async function main() {
     console.log(`${set.name}`);
     for (const name of set.artists) await run(name, set, { listed: listedFor.get(name) });
   }
-  // Artists the lists bring in: their listed albums, topped up to three with their most popular.
+  // Artists the lists bring in: their listed albums, topped up to three with their most popular
+  // (their whole discography in the FULL_SETS).
   console.log('Artists from the lists');
   const { artistSets = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
   for (const [id, r] of lists.byArtist) {
@@ -909,7 +910,7 @@ async function main() {
     if (!info0.built) genre = (await api(`/album/${firstId}`)).genre_id;
     else if (!String(id).startsWith('mb:')) genre = ((await api(`/artist/${id}/albums?limit=5`)).data || [])[0]?.genre_id;
     const set = SETS.find(x => x.key === (artistSets[r.dzName] || GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
-    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack || r.curated ? 0 : Math.max(0, 3 - r.albums.size) });
+    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: r.soundtrack || r.curated ? 0 : fullFor(set.key) ? Infinity : Math.max(0, 3 - r.albums.size) });
   }
   // Albums whose set differs from the rest of their artist's (Various Artists covers 8 Mile and
   // The Indestructible Beat of Soweto).

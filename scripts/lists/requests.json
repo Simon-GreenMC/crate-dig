@@ -1047,6 +1047,41 @@
    "set": "electronic",
    "deezer": 940424,
    "mbid": "867d4882-4e8e-3acd-8134-66f19bcca915"
+  },
+  {
+   "artist": "Stevie Ray Vaughan",
+   "title": "Texas Flood",
+   "year": 1983,
+   "set": "blues",
+   "deezer": 6227255
+  },
+  {
+   "artist": "Stevie Ray Vaughan",
+   "title": "Couldn't Stand the Weather",
+   "year": 1984,
+   "set": "blues",
+   "deezer": 614697
+  },
+  {
+   "artist": "Stevie Ray Vaughan",
+   "title": "Soul to Soul",
+   "year": 1985,
+   "set": "blues",
+   "deezer": 6794842
+  },
+  {
+   "artist": "Stevie Ray Vaughan",
+   "title": "In Step",
+   "year": 1989,
+   "set": "blues",
+   "deezer": 1399103
+  },
+  {
+   "artist": "Stevie Ray Vaughan",
+   "title": "The Sky Is Crying",
+   "year": 1991,
+   "set": "blues",
+   "deezer": 114677
   }
  ]
 }
