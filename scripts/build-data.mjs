@@ -151,6 +151,7 @@ const COMPILATION = new RegExp([
   /anthologie|l['’]essentiel|essentiels\b|\bles n°\s?1|album de sa vie|int[ée]grale|\ben (vivo|directo|concierto|concert|public)\b|interviews/,
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
+  /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
 ].map(r => r.source).join('|'), 'i');
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
@@ -191,7 +192,7 @@ async function dzArtist(name) {
 async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_ARTIST, dzId = null } = {}) {
   const artist = String(dzId).startsWith('mb:') ? { id: dzId, name } : dzId ? await api(`/artist/${dzId}`) : await dzArtist(name);
   if (!artist) { console.warn(`  ! no artist for ${name}`); return { albums: [], songs: [] }; }
-  const various = artist.id === VARIOUS;
+  const various = artist.id === VARIOUS || /^various( artists)?$/i.test(artist.name);
   if (various || String(artist.id).startsWith('mb:')) fill = 0;
   // Bigger artists get more of their albums: 10 from 5 million Deezer fans, 7 from 2 million.
   if (fill === ALBUMS_PER_ARTIST && moreFor(set?.key ?? set)) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
