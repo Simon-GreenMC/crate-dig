@@ -155,7 +155,7 @@ function coverImg(md5, attrs = '') {
   const at = ATLAS && ATLAS.map[md5];
   if (!at) return `<img src="covers/${esc(md5)}.jpg" alt=""${attrs}>`;
   const n = ATLAS.grid, x = at[1] % n, y = Math.floor(at[1] / n), pct = v => (v / (n - 1) * 100).toFixed(4) + '%';
-  return `<img src="covers/blank.png" alt=""${attrs} style="background:url(covers/sheet-${at[0]}.jpg) ${pct(x)} ${pct(y)}/${n * 100}% ${n * 100}%">`;
+  return `<img src="covers/blank.png" alt=""${attrs} style="background:url(covers/sheet-${at[0]}.${ATLAS.ext || 'jpg'}) ${pct(x)} ${pct(y)}/${n * 100}% ${n * 100}%">`;
 }
 
 function cardHTML(c, { foil = false, badge = '', locked = false } = {}) {

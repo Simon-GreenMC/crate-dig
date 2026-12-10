@@ -8,7 +8,9 @@ from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = os.path.join(ROOT, 'public'), os.path.join(ROOT, 'dist-artifact')
-GRID, TILE = 8, 250  # 64 covers a sheet
+# 64 covers a sheet, 200px WebP: the artifact holds at most 256 MiB, and 250px JPEG sheets
+# for 15,000+ albums came to 237 MB.
+GRID, TILE = 8, 200
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'covers'))
@@ -38,10 +40,10 @@ for s in range(0, len(md5s), GRID * GRID):
         img = ImageOps.fit(img, (TILE, TILE), Image.LANCZOS)
         sheet.paste(img, ((i % GRID) * TILE, (i // GRID) * TILE))
         amap[m] = [s // (GRID * GRID), i]
-    sheet.save(os.path.join(OUT, 'covers', f'sheet-{s // (GRID * GRID)}.jpg'), quality=86, optimize=True, progressive=True)
+    sheet.save(os.path.join(OUT, 'covers', f'sheet-{s // (GRID * GRID)}.webp'), 'WEBP', quality=75, method=6)
 Image.new('RGBA', (1, 1), (0, 0, 0, 0)).save(os.path.join(OUT, 'covers', 'blank.png'))
 
-data['atlas'] = {'grid': GRID, 'map': amap}
+data['atlas'] = {'grid': GRID, 'ext': 'webp', 'map': amap}
 if data.get('parts'): del data['cards']
 json.dump(data, open(os.path.join(OUT, 'data', 'cards.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 files = sum(len(fs) for _, _, fs in os.walk(OUT))
