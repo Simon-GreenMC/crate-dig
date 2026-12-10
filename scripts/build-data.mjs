@@ -207,6 +207,20 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     .filter(a => ['album', 'ep'].includes(a.record_type))
     .sort((a, b) => (a.record_type === 'ep') - (b.record_type === 'ep') || (b.fans || 0) - (a.fans || 0)).map(a => a.id);
   for (const id of catalogue) if (!candidateIds.includes(id)) candidateIds.push(id);
+  // In a full discography, of the releases with the same title, look first at the one with the most
+  // songs that aren't remixes or alternate takes: Deezer's plain "Aqualung" is the 2011 remix set,
+  // and it would otherwise take the title from the original album.
+  if (fill === Infinity) {
+    const info = new Map(), best = new Map();
+    for (const id of candidateIds) {
+      let a; try { a = await api(`/album/${id}`); } catch { continue; }
+      info.set(id, { t: norm(cleanTitle(a.title)), n: (a.tracks?.data || []).filter(t => t.readable !== false && !extra(t)).length });
+    }
+    for (const [id, x] of info) if (!best.has(x.t) || x.n > info.get(best.get(x.t)).n) best.set(x.t, id);
+    const order = new Set();
+    for (const id of candidateIds) { if (info.has(id)) order.add(best.get(info.get(id).t)); order.add(id); }
+    candidateIds.splice(0, candidateIds.length, ...order);
+  }
   // Look at candidates 12 at a time, most-followed first, until there are enough studio albums.
   const titles = new Set();
   async function window(ids) {
@@ -216,9 +230,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       let a;
       try { a = await api(`/album/${id}`); } catch (e) { console.warn(`  ! ${artist.name}: album ${id}: ${e.message}`); continue; }
       if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
-      // Fewer than three playable songs that aren't remixes or alternate takes: a stand-in for the album
-      // (Deezer's 2011 Aqualung is all Steven Wilson remixes) that would hide the original.
-      if (COMPILATION.test(a.title) || (a.tracks?.data || []).filter(t => t.readable !== false && !extra(t)).length < 3) continue;
+      if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
       if (SKIP_ALBUMS.has(a.id) || SET_SKIP[set.key]?.test(a.title)) continue;
       if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
       const t = norm(cleanTitle(a.title));
