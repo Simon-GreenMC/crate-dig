@@ -216,18 +216,25 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   // usual edition of an album keeps its place and its song ids.)
   const rescued = new Set();
   if (fill === Infinity) {
-    const info = new Map(), best = new Map();
+    const info = new Map(), first = new Map(), best = new Map();
     for (const id of candidateIds) {
       let a; try { a = await api(`/album/${id}`); } catch { continue; }
       const playable = (a.tracks?.data || []).filter(t => t.readable !== false);
-      info.set(id, { t: norm(cleanTitle(a.title)), n: playable.filter(t => !extra(t)).length, all: playable.length });
+      info.set(id, { t: norm(cleanTitle(a.title)), title: a.title, n: playable.filter(t => !extra(t)).length, all: playable.length });
     }
-    for (const [id, x] of info) if (!best.has(x.t)) best.set(x.t, id);
-    for (const [id, x] of info) { const b = info.get(best.get(x.t)); if (b.n < b.all / 2 && x.n > b.n) best.set(x.t, id); }
-    // A release that takes the title this way can be a "(Special Edition)" (Aqualung's is).
-    for (const [t, id] of best) if (info.get(id).n > 0 && candidateIds.find(c => info.get(c)?.t === t) !== id) rescued.add(id);
+    // The edition that would take the title: the first one that isn't filtered out as a compilation.
+    for (const [id, x] of info) if (!first.has(x.t) && !COMPILATION.test(x.title)) first.set(x.t, id);
+    // When fewer than a third of its songs are regular ones, the edition with the most takes its place,
+    // even a "(Special Edition)" (Aqualung's is).
+    for (const [t, id] of first) {
+      const f = info.get(id);
+      if (f.n >= f.all / 3) continue;
+      let top = id;
+      for (const [o, x] of info) if (x.t === t && x.n > info.get(top).n && !COMPILATION.test(cleanTitle(x.title))) top = o;
+      if (top !== id) { best.set(t, top); rescued.add(top); }
+    }
     const order = new Set();
-    for (const id of candidateIds) { if (info.has(id)) order.add(best.get(info.get(id).t)); order.add(id); }
+    for (const id of candidateIds) { const t = info.get(id)?.t; if (best.has(t)) order.add(best.get(t)); order.add(id); }
     candidateIds.splice(0, candidateIds.length, ...order);
   }
   // Look at candidates 12 at a time, most-followed first, until there are enough studio albums.
