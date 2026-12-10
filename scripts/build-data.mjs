@@ -207,16 +207,19 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     .filter(a => ['album', 'ep'].includes(a.record_type))
     .sort((a, b) => (a.record_type === 'ep') - (b.record_type === 'ep') || (b.fans || 0) - (a.fans || 0)).map(a => a.id);
   for (const id of catalogue) if (!candidateIds.includes(id)) candidateIds.push(id);
-  // In a full discography, of the releases with the same title, look first at the one with the most
-  // songs that aren't remixes or alternate takes: Deezer's plain "Aqualung" is the 2011 remix set,
-  // and it would otherwise take the title from the original album.
+  // In a full discography, a release that is mostly remixes or bonus material doesn't take an album's
+  // title from the album: Deezer's plain "Aqualung" is the 2011 remix set. Of the releases with
+  // that title, the one with the most other songs goes first. (Otherwise the order stays, so the
+  // usual edition of an album keeps its place and its song ids.)
   if (fill === Infinity) {
     const info = new Map(), best = new Map();
     for (const id of candidateIds) {
       let a; try { a = await api(`/album/${id}`); } catch { continue; }
-      info.set(id, { t: norm(cleanTitle(a.title)), n: (a.tracks?.data || []).filter(t => t.readable !== false && !extra(t)).length });
+      const playable = (a.tracks?.data || []).filter(t => t.readable !== false);
+      info.set(id, { t: norm(cleanTitle(a.title)), n: playable.filter(t => !extra(t)).length, all: playable.length });
     }
-    for (const [id, x] of info) if (!best.has(x.t) || x.n > info.get(best.get(x.t)).n) best.set(x.t, id);
+    for (const [id, x] of info) if (!best.has(x.t)) best.set(x.t, id);
+    for (const [id, x] of info) { const b = info.get(best.get(x.t)); if (b.n < b.all / 2 && x.n > b.n) best.set(x.t, id); }
     const order = new Set();
     for (const id of candidateIds) { if (info.has(id)) order.add(best.get(info.get(id).t)); order.add(id); }
     candidateIds.splice(0, candidateIds.length, ...order);
