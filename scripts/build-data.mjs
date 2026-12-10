@@ -105,7 +105,7 @@ async function download(url, file, tries = 4) {
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const year = d => Number((d || '').slice(0, 4)) || null;
 const cleanTitle = s => s
-  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version)[^)\]]*[)\]]/gi, '')
+  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version|stereo mix|mono mix|\bmono\b|\bstereo\b)[^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+[^-]*(remaster|deluxe|edition|soundtrack album)[^-]*$/i, '')
   .replace(/\s+(\d+(st|nd|rd|th)\s+)?(anniversary|deluxe|expanded|super deluxe)(\s+edition)?$/i, '')
   .replace(/\s+[-–]\s+the\s+\d+(st|nd|rd|th)\s+(mini\s+)?album(\s+repackage)?$/i, '')
@@ -372,6 +372,10 @@ const quote = s => '"' + s.replace(/["\\]/g, ' ') + '"';
 const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, ''));
 // MusicBrainz: the album's release group gives its canonical title, original release
 // date and cover art; one of its official releases gives the original track titles.
+// Keeps the items that pass, in place. (A loop, not splice(...): spreading 100,000+ songs as
+// arguments overflows the stack.)
+function keepOnly(list, ok) { const left = list.filter(ok); list.length = 0; for (const x of left) list.push(x); }
+
 async function releaseGroup(a, all = false) {
   // "Yusuf / Cat Stevens" also matches releases credited to either name.
   const names = [a.artist, a.dzArtist].filter(Boolean).flatMap(n => [n, ...n.split(' / ')]).map(norm);
@@ -894,8 +898,8 @@ async function main() {
     if (!a.listed && a.artist !== keep.artist && tkey(a.title) === tkey(keep.title) && overlap(a.artist, keep.artist)) { twins.add(a.id); console.log(`  ${a.artist} – ${a.title} is ${keep.artist}'s listed album; left out`); }
   }
   if (twins.size) {
-    albums.splice(0, albums.length, ...albums.filter(a => !twins.has(a.id)));
-    songs.splice(0, songs.length, ...songs.filter(s => !twins.has(s.album)));
+    keepOnly(albums, a => !twins.has(a.id));
+    keepOnly(songs, s => !twins.has(s.album));
   }
   console.log('Matching albums to MusicBrainz…');
   const byId = new Map(albums.map(a => [a.id, a]));
@@ -998,7 +1002,7 @@ async function main() {
     if (++done % 50 === 0) console.log(`  ${done}/${albums.length}`);
   }
   console.log(`  matched ${matched} of ${albums.length} albums; ${ordered} use the original tracklist, ${retitled} song titles updated, ${dropped.size} bonus or alternate tracks left out, ${refilled} gaps filled`);
-  if (dropped.size) songs.splice(0, songs.length, ...songs.filter(s => !dropped.has(s.id)));
+  if (dropped.size) keepOnly(songs, s => !dropped.has(s.id));
   // Albums without the original tracklist are numbered in Deezer's order, without the gaps that
   // tracks left out leave (Titanic lists each piece twice).
   for (const a of albums) if (!a.report?.ordered) {
@@ -1049,11 +1053,11 @@ async function main() {
     box.songs = box.songs.filter(sid => !gone.has(sid));
     box.songs.map(sid => songById.get(sid)).sort((x, y) => x.track - y.track).forEach((s, i) => { s.track = i + 1; });
     box.tracks = box.songs.length;
-    songs.splice(0, songs.length, ...songs.filter(s => !gone.has(s.id)));
+    keepOnly(songs, s => !gone.has(s.id));
     if (!box.songs.length) goneAlbums.add(box.id);
     console.log(`  ${box.artist} – ${box.title}: ${gone.size} songs other albums have left out, ${box.songs.length ? box.songs.length + ' kept' : 'album left out'}`);
   }
-  if (goneAlbums.size) { albums.splice(0, albums.length, ...albums.filter(a => !goneAlbums.has(a.id))); for (const id of goneAlbums) byId.delete(id); }
+  if (goneAlbums.size) { keepOnly(albums, a => !goneAlbums.has(a.id)); for (const id of goneAlbums) byId.delete(id); }
   // Big compilations (a 71-song box of Fats Domino's Imperial singles) keep their most-played songs,
   // in album order, and any song from the 500 greatest songs list.
   const { capCompilations = {} } = JSON.parse(await readFile(path.join(LISTS, 'overrides.json'), 'utf8'));
@@ -1067,7 +1071,7 @@ async function main() {
     box.songs = box.songs.filter(sid => keep.has(sid));
     box.songs.map(sid => songById.get(sid)).sort((x, y) => x.track - y.track).forEach((x, i) => { x.track = i + 1; });
     box.tracks = box.songs.length;
-    songs.splice(0, songs.length, ...songs.filter(x => !gone.has(x.id)));
+    keepOnly(songs, x => !gone.has(x.id));
     console.log(`  ${box.artist} – ${box.title}: capped at ${box.songs.length} songs (${gone.size} left out)`);
   }
   // Billboard Hot 100 No. 1 hits already in the game: at least Platinum, Diamond after 10 weeks at
