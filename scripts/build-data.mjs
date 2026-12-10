@@ -145,6 +145,7 @@ const COMPILATION = new RegExp([
   /greatest|\bbest\b|lo mejor|\bhits\b|\bgold\b|anthology|collection|essentials?\b|this is it|ultimate|playlist|number ones|#1'?s/,
   /\b(19|20)\d\d\s*[-–]\s*(19|20)\d\d\b|\bsingles\b|songs for|master tapes|studio albums|leyenda|special edition/,
   /\blive\b|unplugged|\bcomplete\b|concert|at newport|by bus|last time out|christmas|remix|\bnjwmx\b/,
+  /anthologie|l['’]essentiel|essentiels\b|\bles n°\s?1|album de sa vie|int[ée]grale|\ben (vivo|directo|concierto|concert|public)\b|interviews/,
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
 ].map(r => r.source).join('|'), 'i');
 
@@ -215,7 +216,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       let a;
       try { a = await api(`/album/${id}`); } catch (e) { console.warn(`  ! ${artist.name}: album ${id}: ${e.message}`); continue; }
       if (!['album', 'ep'].includes(a.record_type) || a.artist.id !== artist.id) continue;
-      if (COMPILATION.test(a.title) || (a.tracks?.data || []).length < 3) continue;
+      // Fewer than three playable songs that aren't remixes or alternate takes: a stand-in for the album
+      // (Deezer's 2011 Aqualung is all Steven Wilson remixes) that would hide the original.
+      if (COMPILATION.test(a.title) || (a.tracks?.data || []).filter(t => t.readable !== false && !extra(t)).length < 3) continue;
       if (SKIP_ALBUMS.has(a.id) || SET_SKIP[set.key]?.test(a.title)) continue;
       if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
       const t = norm(cleanTitle(a.title));
