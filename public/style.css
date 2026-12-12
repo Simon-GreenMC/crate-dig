@@ -50,7 +50,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;resize:vertical}
 .tally div{background:var(--panel);border-radius:14px;padding:12px 14px}
 .tally dt{font-size:13px;color:var(--mute)}.tally dd{margin:0;font-family:var(--d);font-size:clamp(18px,2.2vw,26px);white-space:nowrap}
 @media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
-.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+.crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px;align-items:start}
 .crate{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:start;border-radius:18px;transition:transform .2s}
 .crate:hover{transform:translateY(-4px) rotate(-1deg)}
 .sleeve{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--c);box-shadow:0 18px 30px -14px #000,inset 0 -40px 60px -30px rgb(0 0 0/.5)}
