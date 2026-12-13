@@ -302,7 +302,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       // labels repackage the most; elsewhere they are often real albums under another title.
       const releasedIn = a.rg ? year(a.rg['first-release-date']) : (set?.key ?? set) === 'latin' ? year(a.release_date) : null;
       if (fill === Infinity && releasedIn && (!a.rg || (a.rg.count || 0) < 3)) {
-        const end = await artistEnd(name);
+        const end = await artistEnd(name, a.rg);
         if (end && releasedIn > end + 2) continue;
       }
       kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
@@ -424,16 +424,20 @@ function keepOnly(list, ok) { const left = list.filter(ok); list.length = 0; for
 
 // The year an artist died or a band split, from MusicBrainz; null while active or when the name
 // is ambiguous.
+// With an album's MusicBrainz match, its credited artist is looked up directly (two Steve Lacys).
 const endYears = new Map();
-function artistEnd(name) {
-  if (!endYears.has(name)) endYears.set(name, (async () => {
+function artistEnd(name, rg = null) {
+  const id = (rg?.['artist-credit'] || []).find(x => norm(x.name || x.artist?.name || '') === norm(name))?.artist?.id;
+  const key = id || name;
+  if (!endYears.has(key)) endYears.set(key, (async () => {
     try {
+      if (id) { const x = await mb(`artist/${id}?fmt=json`); return x['life-span']?.ended ? year(x['life-span'].end) : null; }
       const res = await mb(`artist/?fmt=json&limit=5&query=${encodeURIComponent('artist:' + quote(name))}`);
       const hits = (res.artists || []).filter(x => x.score >= 95 && norm(x.name) === norm(name));
       return hits.length === 1 && hits[0]['life-span']?.ended ? year(hits[0]['life-span'].end) : null;
     } catch { return null; }
   })());
-  return endYears.get(name);
+  return endYears.get(key);
 }
 async function releaseGroup(a, all = false) {
   // "Yusuf / Cat Stevens" also matches releases credited to either name.
