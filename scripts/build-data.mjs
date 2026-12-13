@@ -297,9 +297,13 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (a.rg && (a.rg['secondary-types'] || []).some(t => NOT_STUDIO.includes(t))) continue;
       // Long after an artist died or a band split, labels keep repackaging old recordings as new
       // albums (Tito Puente, Celia Cruz). Keep one only when MusicBrainz knows it in several editions.
-      if (fill === Infinity && (!a.rg || (a.rg.count || 0) < 3)) {
+      // Its own first release year is the one to go by: Deezer dates old albums by their reissue.
+      // Albums MusicBrainz doesn't match are checked by Deezer's date only in the Latin set, where
+      // labels repackage the most; elsewhere they are often real albums under another title.
+      const releasedIn = a.rg ? year(a.rg['first-release-date']) : (set?.key ?? set) === 'latin' ? year(a.release_date) : null;
+      if (fill === Infinity && releasedIn && (!a.rg || (a.rg.count || 0) < 3)) {
         const end = await artistEnd(name);
-        if (end && year(a.release_date) > end + 2) continue;
+        if (end && releasedIn > end + 2) continue;
       }
       kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
     }
