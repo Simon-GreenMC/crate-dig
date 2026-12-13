@@ -296,13 +296,13 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (shared(name) && !a.rg) continue;
       if (a.rg && (a.rg['secondary-types'] || []).some(t => NOT_STUDIO.includes(t))) continue;
       // Long after an artist died or a band split, labels keep repackaging old recordings as new
-      // albums (Tito Puente, Celia Cruz). Keep one only when MusicBrainz knows it in several editions.
-      // Its own first release year is the one to go by: Deezer dates old albums by their reissue.
-      // Albums MusicBrainz doesn't match are checked by Deezer's date only in the Latin set, where
-      // labels repackage the most; elsewhere they are often real albums under another title.
-      const releasedIn = a.rg ? year(a.rg['first-release-date']) : (set?.key ?? set) === 'latin' ? year(a.release_date) : null;
-      if (fill === Infinity && releasedIn && (!a.rg || (a.rg.count || 0) < 3)) {
-        const end = await artistEnd(name, a.rg);
+      // albums (Tito Puente, Celia Cruz). In the sets where that happens most, keep one only when
+      // MusicBrainz knows it in several editions. Its own first release year is the one to go by:
+      // Deezer dates old albums by their reissue. Elsewhere posthumous albums are mostly real
+      // (J Dilla, DMX, Hank Williams), so they stay.
+      if (fill === Infinity && REPACKAGED.has(set?.key ?? set) && (!a.rg || (a.rg.count || 0) < 3)) {
+        const releasedIn = year(a.rg ? a.rg['first-release-date'] : a.release_date);
+        const end = releasedIn && await artistEnd(name, a.rg);
         if (end && releasedIn > end + 2) continue;
       }
       kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
@@ -426,6 +426,7 @@ function keepOnly(list, ok) { const left = list.filter(ok); list.length = 0; for
 // is ambiguous.
 // With an album's MusicBrainz match, its credited artist is looked up directly (two Steve Lacys).
 const endYears = new Map();
+const REPACKAGED = new Set(['latin']);
 function artistEnd(name, rg = null) {
   const id = (rg?.['artist-credit'] || []).find(x => norm(x.name || x.artist?.name || '') === norm(name))?.artist?.id;
   const key = id || name;
