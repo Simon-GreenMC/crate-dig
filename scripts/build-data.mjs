@@ -150,7 +150,8 @@ const COMPILATION = new RegExp([
   /\blive\b|unplugged|\bcomplete\b|concert|at newport|by bus|last time out|christmas|remix|\bnjwmx\b/,
   /anthologie|l['’]essentiel|essentiels\b|\bles n°\s?1|album de sa vie|int[ée]grale|\ben (vivo|directo|concierto|concert|public)\b|interviews/,
   /commentary|track[- ]by[- ]track|bootleg series|country music superstars|\bclassics,? vol(ume)?\b/, // talk-overs, archive sets
-  /b-sides|\brarities\b|\barchives\b|peel sessions|demo album|retrospect|underground years|dead formats|very beast|\balive at\b|soundtrack \+ score/, // odds and ends
+  /b[- ]sides|\brarities\b|\barchives\b|peel sessions|demo album|retrospect|underground years|dead formats|very beast|\balive at\b|soundtrack \+ score/, // odds and ends
+  /grandes (é|e)xitos|mejores (é|e)xitos|(é|e)xitos para siempre|de colecci[oó]n|historia de (la|un)|la esencia de|20th century masters?|premiadas|\b2 ?en ?1\b|o melhor d[oa]|los grandes temas|early recordings|milestones of jazz|cool classics|dance masters/, // Latin label compilations
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
@@ -294,6 +295,12 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
       if (shared(name) && !a.rg) continue;
       if (a.rg && (a.rg['secondary-types'] || []).some(t => NOT_STUDIO.includes(t))) continue;
+      // Long after an artist died or a band split, labels keep repackaging old recordings as new
+      // albums (Tito Puente, Celia Cruz). Keep one only when MusicBrainz knows it in several editions.
+      if (fill === Infinity && (!a.rg || (a.rg.count || 0) < 3)) {
+        const end = await artistEnd(name);
+        if (end && year(a.release_date) > end + 2) continue;
+      }
       kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
     }
   }
@@ -411,6 +418,19 @@ const loose = s => norm(s.replace(/[’‘]/g, "'").replace(/\s*[([].*?[)\]]/g, 
 // arguments overflows the stack.)
 function keepOnly(list, ok) { const left = list.filter(ok); list.length = 0; for (const x of left) list.push(x); }
 
+// The year an artist died or a band split, from MusicBrainz; null while active or when the name
+// is ambiguous.
+const endYears = new Map();
+function artistEnd(name) {
+  if (!endYears.has(name)) endYears.set(name, (async () => {
+    try {
+      const res = await mb(`artist/?fmt=json&limit=5&query=${encodeURIComponent('artist:' + quote(name))}`);
+      const hits = (res.artists || []).filter(x => x.score >= 95 && norm(x.name) === norm(name));
+      return hits.length === 1 && hits[0]['life-span']?.ended ? year(hits[0]['life-span'].end) : null;
+    } catch { return null; }
+  })());
+  return endYears.get(name);
+}
 async function releaseGroup(a, all = false) {
   // "Yusuf / Cat Stevens" also matches releases credited to either name.
   const names = [a.artist, a.dzArtist].filter(Boolean).flatMap(n => [n, ...n.split(' / ')]).map(norm);
