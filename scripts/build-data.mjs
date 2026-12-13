@@ -150,6 +150,7 @@ const COMPILATION = new RegExp([
   /\blive\b|unplugged|\bcomplete\b|concert|at newport|by bus|last time out|christmas|remix|\bnjwmx\b/,
   /anthologie|l['’]essentiel|essentiels\b|\bles n°\s?1|album de sa vie|int[ée]grale|\ben (vivo|directo|concierto|concert|public)\b|interviews/,
   /commentary|track[- ]by[- ]track|bootleg series|country music superstars|\bclassics,? vol(ume)?\b/, // talk-overs, archive sets
+  /b-sides|\brarities\b|\barchives\b|peel sessions|demo album|retrospect|underground years|dead formats|very beast|\balive at\b|soundtrack \+ score/, // odds and ends
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
