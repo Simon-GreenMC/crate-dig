@@ -1158,6 +1158,15 @@ async function main() {
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
   score(songs, c => c.pop);
   score(albums, c => c.pop);
+  // Deezer's plays lean European, so genres it has few listeners for (J-Pop, J-Rock, Desi, Gospel)
+  // would get almost no Diamonds, and a crate's Diamond pull would be the same song every time.
+  // Within each genre the same cuts give a floor: a song is never rarer overall than it is at home.
+  const bySet = new Map();
+  for (const s of songs) { const k = byId.get(s.album)?.set; if (k) bySet.set(k, [...(bySet.get(k) || []), s]); }
+  for (const group of bySet.values()) {
+    const order = [...group].sort((a, b) => a.pop - b.pop);
+    order.forEach((s, i) => { s.rarity = Math.max(s.rarity, CUTS.filter(x => i / order.length >= x).length); });
+  }
   for (const s of songs) if (s.star) Object.assign(s, { rarity: 4, foil: true });
   for (const s of songs) if (s.no1) s.rarity = Math.max(s.rarity, s.no1 >= 10 ? 4 : 3);
   // Songs from live albums are marked live.
