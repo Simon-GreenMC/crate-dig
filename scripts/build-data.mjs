@@ -152,6 +152,7 @@ const COMPILATION = new RegExp([
   /commentary|track[- ]by[- ]track|bootleg series|country music superstars|\bclassics,? vol(ume)?\b/, // talk-overs, archive sets
   /b[- ]sides|\brarities\b|\barchives\b|peel sessions|demo album|retrospect|underground years|dead formats|very beast|\balive at\b|soundtrack \+ score/, // odds and ends
   /grandes (é|e)xitos|mejores (é|e)xitos|(é|e)xitos para siempre|de colecci[oó]n|historia de (la|un)|la esencia de|20th century masters?|premiadas|\b2 ?en ?1\b|o melhor d[oa]|los grandes temas|early recordings|milestones of jazz|cool classics|dance masters/, // Latin label compilations
+  /riverside profiles|jazz profiles?\b|verve jazz masters|super ep\b|djangologie|jazz immortal|memorial,? (album|vol)|ken burns jazz|finest in jazz|\b2-fer\b|the great [^,]{1,40},? vol|i got that swing/, // jazz label compilations
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
@@ -266,7 +267,11 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   // (soundtracks, reissue packs), then give each song to its earliest album.
   const keyOf = t => songKey(t.title_short || t.title);
   const playable = a => [...a.tracks.data].filter(t => t.readable !== false).sort((x, y) => (y.rank || 0) - (x.rank || 0));
-  const kept = [], keptTitles = new Set();
+  // Jazz musicians record the same tunes on album after album, so there a song only repeats one
+  // already kept when it is the same recording: the same title and, within 3 seconds, the same length.
+  const kept = [], keptTitles = new Map(), sameTake = TAKES.has(set?.key ?? set);
+  const keep = t => keptTitles.set(keyOf(t), [...(keptTitles.get(keyOf(t)) || []), t.duration || 0]);
+  const repeats = t => (keptTitles.get(keyOf(t)) || []).some(d => !sameTake || Math.abs(d - (t.duration || 0)) <= 3);
   // Listed albums go in whatever they are: live albums, compilations and soundtracks included.
   for (const [id, info] of listed?.albums || []) {
     const a = info.built || await api(`/album/${id}`);
@@ -281,15 +286,15 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     }
     // An album built from MusicBrainz copies tracks from the artist's Deezer albums, so it does not
     // stand in for them (Meet the Beatles! repeats most of With the Beatles).
-    kept.push(a); if (!a.mbBuilt) playable(a).slice(0, 8).map(keyOf).forEach(k => keptTitles.add(k));
+    kept.push(a); if (!a.mbBuilt) playable(a).slice(0, 8).forEach(keep);
   }
   let picked = 0;
   for (let from = 0; from < Math.min(candidateIds.length, fill === Infinity ? Infinity : 48) && picked < fill; from += 12) {
     for (const a of await window(candidateIds.slice(from, from + 12))) {
       if (picked >= fill) break;
       if (kept.some(k => k.id === a.id)) continue;
-      const top = playable(a).slice(0, 8).map(keyOf);
-      if (top.filter(k => keptTitles.has(k)).length > top.length / 2) continue;
+      const top = playable(a).slice(0, 8);
+      if (top.filter(repeats).length > top.length / 2) continue;
       // MusicBrainz knows which releases are compilations, live albums or remix albums.
       try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : artist.name }); }
       catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
@@ -305,7 +310,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
         const end = releasedIn && await artistEnd(name, a.rg);
         if (end && releasedIn > end + 2) continue;
       }
-      kept.push(a); picked++; top.forEach(k => keptTitles.add(k));
+      kept.push(a); picked++; top.forEach(keep);
     }
   }
   // Listed albums first, so their songs are theirs rather than a compilation's; then oldest first.
@@ -427,6 +432,7 @@ function keepOnly(list, ok) { const left = list.filter(ok); list.length = 0; for
 // With an album's MusicBrainz match, its credited artist is looked up directly (two Steve Lacys).
 const endYears = new Map();
 const REPACKAGED = new Set(['latin']);
+const TAKES = new Set(['jazz']);
 function artistEnd(name, rg = null) {
   const id = (rg?.['artist-credit'] || []).find(x => norm(x.name || x.artist?.name || '') === norm(name))?.artist?.id;
   const key = id || name;
