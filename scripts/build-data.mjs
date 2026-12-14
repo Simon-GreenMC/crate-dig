@@ -105,7 +105,7 @@ async function download(url, file, tries = 4) {
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const year = d => Number((d || '').slice(0, 4)) || null;
 const cleanTitle = s => s
-  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version|mono|stereo)[^)\]]*[)\]]/gi, '')
+  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version)[^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+[^-]*(remaster|deluxe|edition|soundtrack album)[^-]*$/i, '')
   .replace(/\s+(\d+(st|nd|rd|th)\s+)?(anniversary|deluxe|expanded|super deluxe)(\s+edition)?$/i, '')
   .replace(/\s+[-–]\s+the\s+\d+(st|nd|rd|th)\s+(mini\s+)?album(\s+repackage)?$/i, '')
@@ -255,7 +255,8 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (COMPILATION.test(rescued.has(a.id) ? cleanTitle(a.title) : a.title) || (a.tracks?.data || []).length < 3) continue;
       if (SKIP_ALBUMS.has(a.id) || SET_SKIP[set.key]?.test(a.title)) continue;
       if (norm(a.title).startsWith(norm(artist.name)) && /\s[-–]\s/.test(a.title)) continue; // "Artist - Title" reissue packs
-      const t = norm(cleanTitle(a.title));
+      // In jazz a (Mono) edition is the same album; elsewhere it stays apart, as it always has.
+      const t = norm(cleanTitle(a.title).replace(TAKES.has(set?.key ?? set) ? /\s*[([](mono|stereo)[)\]]/gi : /$^/, ''));
       if (titles.has(t)) continue;
       titles.add(t);
       picked.push(a);
