@@ -152,7 +152,7 @@ const COMPILATION = new RegExp([
   /commentary|track[- ]by[- ]track|bootleg series|country music superstars|\bclassics,? vol(ume)?\b/, // talk-overs, archive sets
   /b[- ]sides|\brarities\b|\barchives\b|peel sessions|demo album|retrospect|underground years|dead formats|very beast|\balive at\b|soundtrack \+ score/, // odds and ends
   /grandes (é|e)xitos|mejores (é|e)xitos|(é|e)xitos para siempre|de colecci[oó]n|historia de (la|un)|la esencia de|20th century masters?|premiadas|\b2 ?en ?1\b|o melhor d[oa]|los grandes temas|early recordings|milestones of jazz|cool classics|dance masters/, // Latin label compilations
-  /riverside profiles|jazz profiles?\b|verve jazz masters|super ep\b|djangologie|jazz immortal|memorial,? (album|vol)|ken burns jazz|finest in jazz|\b2-fer\b|the great [^,]{1,40},? vol|i got that swing/, // jazz label compilations
+  /riverside profiles|jazz profiles?\b|verve jazz masters|super ep\b|djangologie|jazz immortal|memorial,? (album|vol)|ken burns jazz|finest in jazz|\b2-fer\b|the great st[ée]phane grappelli|i got that swing/, // jazz label compilations
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
@@ -314,10 +314,15 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
     }
   }
   // Listed albums first, so their songs are theirs rather than a compilation's; then oldest first.
-  kept.sort((a, b) => !!b.listed - !!a.listed || (a.release_date || '').localeCompare(b.release_date || ''));
+  // Deezer dates many old jazz albums by their reissue, so there MusicBrainz's first release date
+  // decides which album came first.
+  const firstOut = a => (sameTake && a.rg?.['first-release-date']) || a.release_date || '';
+  kept.sort((a, b) => !!b.listed - !!a.listed || firstOut(a).localeCompare(firstOut(b)));
 
   const albums = [], songs = [];
-  const songTitles = new Set();
+  // One version of each title across the artist; in jazz, one of each recording.
+  const songTitles = new Map();
+  const hasSong = (key, t) => (songTitles.get(key) || []).some(d => !sameTake || Math.abs(d - (t.duration || 0)) <= 3);
   for (const a of kept) {
     if (seen.has('a' + a.id)) continue;
     seen.add('a' + a.id);
@@ -364,9 +369,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (ost && chosen.some(c => keyOf(c) === key && c.artist?.id === t.artist?.id)) return;
       // A title an earlier album already has waits in reserve: if this album's original tracklist
       // has it and the earlier album turns out to have had it only as a bonus track, it comes back.
-      if (!own && !isListed && songTitles.has(key)) { spare.push(Object.assign(t, { position: i + 1, sid })); return; }
+      if (!own && !isListed && hasSong(key, t)) { spare.push(Object.assign(t, { position: i + 1, sid })); return; }
       if (isListed && chosen.some(c => keyOf(c) === key)) return;
-      if (!own) songTitles.add(key);
+      if (!own) songTitles.set(key, [...(songTitles.get(key) || []), t.duration || 0]);
       seen.add(sid);
       chosen.push(Object.assign(t, { position: i + 1, sid }));
     });
