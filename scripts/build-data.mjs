@@ -377,7 +377,18 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       seen.add(sid);
       chosen.push(Object.assign(t, { position: i + 1, sid }));
     });
-    if (chosen.length < (a.listed ? 1 : 2)) continue;
+    // A record too short to keep gives its songs back for the albums after it (Utada's One Last Kiss
+    // single is the song and remasters; BAD MODE then has One Last Kiss).
+    if (chosen.length < (a.listed ? 1 : 2)) {
+      for (const t of chosen) {
+        seen.delete(t.sid);
+        if (own) continue;
+        const k = keyOf(t), d = songTitles.get(k) || [];
+        d.splice(d.indexOf(t.duration || 0), 1);
+        if (d.length) songTitles.set(k, d); else songTitles.delete(k);
+      }
+      continue;
+    }
     // A song kept from a compilation becomes its own single.
     if (a.listed?.onlyTrack) Object.assign(a, { title: chosen[0].title_short || chosen[0].title, nb_tracks: 1, label: a.label });
     const album = {
