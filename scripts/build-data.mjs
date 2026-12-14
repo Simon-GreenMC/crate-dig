@@ -105,7 +105,7 @@ async function download(url, file, tries = 4) {
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const year = d => Number((d || '').slice(0, 4)) || null;
 const cleanTitle = s => s
-  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version)[^)\]]*[)\]]/gi, '')
+  .replace(/\s*[([][^)\]]*(remaster|deluxe|expanded|anniversary|edition|bonus|version|mono|stereo)[^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+[^-]*(remaster|deluxe|edition|soundtrack album)[^-]*$/i, '')
   .replace(/\s+(\d+(st|nd|rd|th)\s+)?(anniversary|deluxe|expanded|super deluxe)(\s+edition)?$/i, '')
   .replace(/\s+[-–]\s+the\s+\d+(st|nd|rd|th)\s+(mini\s+)?album(\s+repackage)?$/i, '')
@@ -454,7 +454,11 @@ function artistEnd(name, rg = null) {
 async function releaseGroup(a, all = false) {
   // "Yusuf / Cat Stevens" also matches releases credited to either name.
   const names = [a.artist, a.dzArtist].filter(Boolean).flatMap(n => [n, ...n.split(' / ')]).map(norm);
-  const artistOk = credit => (credit || []).some(x => names.includes(norm(x.name)) || names.includes(norm(x.artist?.name || '')));
+  // Jazz albums are often credited to the leader's group (Monk's Music is the Thelonious Monk Septet's).
+  // (norm() drops spaces and punctuation, so the group words run together.)
+  const GROUP = /^(and)?(his|the)?(trio|quartet|quintet|sextet|septet|octet|nonet|orchestra|bigband|allstars|group|ensemble|hot(five|seven)s?)$/;
+  const named = n => names.includes(n) || names.some(m => m && n.startsWith(m) && GROUP.test(n.slice(m.length)));
+  const artistOk = credit => (credit || []).some(x => named(norm(x.name)) || named(norm(x.artist?.name || '')));
   // A year from the lists (a.year) steers the match to the original release.
   const rank = r => (strict(r.title) === strict(a.title) ? 0 : 4) + (['Album', 'EP'].includes(r['primary-type']) ? 0 : 2) + ((r['secondary-types'] || []).length ? 1 : 0)
     + (a.year && Math.abs((year(r['first-release-date']) || 0) - a.year) > 1 ? 3 : 0);
