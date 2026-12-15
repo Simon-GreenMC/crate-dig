@@ -469,6 +469,804 @@
    "year": 2023,
    "set": "games",
    "deezer": 801386151
+  },
+  {
+   "artist": "Yoko Shimomura",
+   "title": "Kingdom Hearts II",
+   "year": 2005,
+   "set": "games",
+   "deezer": 417822297
+  },
+  {
+   "artist": "Nobuo Uematsu",
+   "title": "Final Fantasy VIII",
+   "year": 1999,
+   "set": "games",
+   "deezer": 417820437
+  },
+  {
+   "artist": "Nobuo Uematsu",
+   "title": "Final Fantasy IX",
+   "year": 2000,
+   "set": "games",
+   "deezer": 501216431
+  },
+  {
+   "artist": "Masashi Hamauzu",
+   "title": "Final Fantasy XIII",
+   "year": 2009,
+   "set": "games",
+   "deezer": 417821647
+  },
+  {
+   "artist": "Masayoshi Soken",
+   "title": "Final Fantasy XIV: Endwalker",
+   "year": 2021,
+   "set": "games",
+   "deezer": 516381542
+  },
+  {
+   "artist": "Masayoshi Soken",
+   "title": "Final Fantasy XVI",
+   "year": 2023,
+   "set": "games",
+   "deezer": 619306721
+  },
+  {
+   "artist": "Mitsuto Suzuki",
+   "title": "Final Fantasy VII Rebirth",
+   "year": 2024,
+   "set": "games",
+   "deezer": 898479032
+  },
+  {
+   "artist": "Yasunori Mitsuda",
+   "title": "Chrono Trigger",
+   "year": 1995,
+   "set": "games",
+   "deezer": 236888282
+  },
+  {
+   "artist": "Motoi Sakuraba",
+   "title": "Dark Souls III",
+   "year": 2016,
+   "set": "games",
+   "deezer": 664141631
+  },
+  {
+   "artist": "Keiichi Okabe",
+   "title": "NieR Gestalt & Replicant",
+   "year": 2010,
+   "set": "games",
+   "deezer": 417622647
+  },
+  {
+   "artist": "Shoji Meguro",
+   "title": "Persona 4",
+   "year": 2008,
+   "set": "games",
+   "deezer": 1070526192
+  },
+  {
+   "artist": "Atsushi Kitajoh",
+   "title": "Persona 3 Reload",
+   "year": 2024,
+   "set": "games",
+   "deezer": 550065052
+  },
+  {
+   "artist": "Hitoshi Sakimoto",
+   "title": "Final Fantasy XII",
+   "year": 2006,
+   "set": "games",
+   "deezer": 417618587
+  },
+  {
+   "artist": "Masato Kouda",
+   "title": "Monster Hunter: World",
+   "year": 2018,
+   "set": "games",
+   "deezer": 561547462
+  },
+  {
+   "artist": "Akihiko Narita",
+   "title": "Resident Evil 4",
+   "year": 2005,
+   "set": "games",
+   "deezer": 487254415
+  },
+  {
+   "artist": "Shusaku Uchiyama",
+   "title": "Resident Evil Village",
+   "year": 2021,
+   "set": "games",
+   "deezer": 560704502
+  },
+  {
+   "artist": "Norihiko Hibino",
+   "title": "Metal Gear Solid 3: Snake Eater",
+   "year": 2004,
+   "set": "games",
+   "deezer": 861069962
+  },
+  {
+   "artist": "Hideki Naganuma",
+   "title": "Jet Set Radio",
+   "year": 2000,
+   "set": "games",
+   "deezer": 207584522
+  },
+  {
+   "artist": "Masafumi Takada",
+   "title": "Danganronpa",
+   "year": 2010,
+   "set": "games",
+   "deezer": 56884252
+  },
+  {
+   "artist": "Hideyuki Fukasawa",
+   "title": "Street Fighter IV",
+   "year": 2008,
+   "set": "games",
+   "deezer": 462640965
+  },
+  {
+   "artist": "Hidenori Shoji",
+   "title": "Yakuza 0",
+   "year": 2015,
+   "set": "games",
+   "deezer": 400744477
+  },
+  {
+   "artist": "Kazuhiko Toyama",
+   "title": "Ys VIII: Lacrimosa of Dana",
+   "year": 2016,
+   "set": "games",
+   "deezer": 631565811
+  },
+  {
+   "artist": "Falcom Sound Team jdk",
+   "title": "The Legend of Heroes: Trails of Cold Steel",
+   "year": 2013,
+   "set": "games",
+   "deezer": 631309061
+  },
+  {
+   "artist": "Lena Raine",
+   "title": "Chicory: A Colorful Tale",
+   "year": 2021,
+   "set": "games",
+   "deezer": 236625752
+  },
+  {
+   "artist": "Lena Raine",
+   "title": "Minecraft: Caves & Cliffs",
+   "year": 2021,
+   "set": "games",
+   "deezer": 265800432
+  },
+  {
+   "artist": "Aaron Cherof",
+   "title": "Minecraft: Trails & Tales",
+   "year": 2023,
+   "set": "games",
+   "deezer": 432088527
+  },
+  {
+   "artist": "Toby Fox",
+   "title": "Deltarune Chapter 2",
+   "year": 2021,
+   "set": "games",
+   "deezer": 259713202
+  },
+  {
+   "artist": "Toby Fox",
+   "title": "Deltarune Chapters 3+4",
+   "year": 2025,
+   "set": "games",
+   "deezer": 767036801
+  },
+  {
+   "artist": "Gareth Coker",
+   "title": "Ori and the Will of the Wisps",
+   "year": 2020,
+   "set": "games",
+   "deezer": 134031992
+  },
+  {
+   "artist": "Gareth Coker",
+   "title": "Halo Infinite",
+   "year": 2021,
+   "set": "games",
+   "deezer": 430144307
+  },
+  {
+   "artist": "Michael Salvatori",
+   "title": "Destiny 2: Forsaken",
+   "year": 2018,
+   "set": "games",
+   "deezer": 591295402
+  },
+  {
+   "artist": "Martin O'Donnell",
+   "title": "Halo: Reach",
+   "year": 2010,
+   "set": "games",
+   "deezer": 430051637
+  },
+  {
+   "artist": "Kazuma Jinnouchi",
+   "title": "Halo 5: Guardians",
+   "year": 2015,
+   "set": "games",
+   "deezer": 430962677
+  },
+  {
+   "artist": "Jesper Kyd",
+   "title": "Hitman: Blood Money",
+   "year": 2006,
+   "set": "games",
+   "deezer": 86575742
+  },
+  {
+   "artist": "Lorne Balfe",
+   "title": "Assassin's Creed III",
+   "year": 2012,
+   "set": "games",
+   "deezer": 6515484
+  },
+  {
+   "artist": "Brian Tyler",
+   "title": "Assassin's Creed IV: Black Flag",
+   "year": 2013,
+   "set": "games",
+   "deezer": 7369911
+  },
+  {
+   "artist": "Sarah Schachner",
+   "title": "Assassin's Creed Origins",
+   "year": 2017,
+   "set": "games",
+   "deezer": 50145412
+  },
+  {
+   "artist": "The Flight",
+   "title": "Assassin's Creed Odyssey",
+   "year": 2018,
+   "set": "games",
+   "deezer": 73947512
+  },
+  {
+   "artist": "Sarah Schachner",
+   "title": "Assassin's Creed Valhalla",
+   "year": 2020,
+   "set": "games",
+   "deezer": 200358432
+  },
+  {
+   "artist": "Jeremy Soule",
+   "title": "The Elder Scrolls IV: Oblivion",
+   "year": 2006,
+   "set": "games",
+   "deezer": 917537181
+  },
+  {
+   "artist": "Jeremy Soule",
+   "title": "The Elder Scrolls III: Morrowind",
+   "year": 2002,
+   "set": "games",
+   "deezer": 846539932
+  },
+  {
+   "artist": "Inon Zur",
+   "title": "Fallout 4",
+   "year": 2015,
+   "set": "games",
+   "deezer": 850235822
+  },
+  {
+   "artist": "Inon Zur",
+   "title": "Starfield",
+   "year": 2023,
+   "set": "games",
+   "deezer": 475796135
+  },
+  {
+   "artist": "Inon Zur",
+   "title": "Dragon Age: Origins",
+   "year": 2009,
+   "set": "games",
+   "deezer": 96464192
+  },
+  {
+   "artist": "Clint Mansell",
+   "title": "Mass Effect 3",
+   "year": 2012,
+   "set": "games",
+   "deezer": 96465052
+  },
+  {
+   "artist": "Finishing Move",
+   "title": "DOOM: The Dark Ages",
+   "year": 2025,
+   "set": "games",
+   "deezer": 938380151
+  },
+  {
+   "artist": "Bear McCreary",
+   "title": "God of War Ragnarök",
+   "year": 2022,
+   "set": "games",
+   "deezer": 369191727
+  },
+  {
+   "artist": "Gerard Marino",
+   "title": "God of War III",
+   "year": 2010,
+   "set": "games",
+   "deezer": 207000572
+  },
+  {
+   "artist": "Ilan Eshkeri",
+   "title": "Ghost of Tsushima",
+   "year": 2020,
+   "set": "games",
+   "deezer": 157960282
+  },
+  {
+   "artist": "Joris de Man",
+   "title": "Horizon Zero Dawn",
+   "year": 2017,
+   "set": "games",
+   "deezer": 420840767
+  },
+  {
+   "artist": "Petri Alanko",
+   "title": "Alan Wake",
+   "year": 2010,
+   "set": "games",
+   "deezer": 658578821
+  },
+  {
+   "artist": "Henry Jackman",
+   "title": "Uncharted 4: A Thief's End",
+   "year": 2016,
+   "set": "games",
+   "deezer": 207000562
+  },
+  {
+   "artist": "Greg Edmonson",
+   "title": "Uncharted 2: Among Thieves",
+   "year": 2009,
+   "set": "games",
+   "deezer": 206992382
+  },
+  {
+   "artist": "Kevin Riepl",
+   "title": "Gears of War",
+   "year": 2006,
+   "set": "games",
+   "deezer": 244313422
+  },
+  {
+   "artist": "Steve Jablonsky",
+   "title": "Gears of War 2",
+   "year": 2008,
+   "set": "games",
+   "deezer": 241071742
+  },
+  {
+   "artist": "Lorne Balfe",
+   "title": "Call of Duty: Black Ops III",
+   "year": 2015,
+   "set": "games",
+   "deezer": 190068752
+  },
+  {
+   "artist": "Sean Murray",
+   "title": "Call of Duty: Black Ops",
+   "year": 2010,
+   "set": "games",
+   "deezer": 189784192
+  },
+  {
+   "artist": "Johan Söderqvist",
+   "title": "Battlefield 1",
+   "year": 2016,
+   "set": "games",
+   "deezer": 67439212
+  },
+  {
+   "artist": "Valve",
+   "title": "Team Fortress 2",
+   "year": 2007,
+   "set": "games",
+   "deezer": 956350111
+  },
+  {
+   "artist": "Valve",
+   "title": "Counter-Strike 2",
+   "year": 2023,
+   "set": "games",
+   "deezer": 955690641
+  },
+  {
+   "artist": "Robert Prince",
+   "title": "DOOM (1993)",
+   "year": 1993,
+   "set": "games",
+   "deezer": 966377391
+  },
+  {
+   "artist": "Frank Klepacki",
+   "title": "Command & Conquer",
+   "year": 1995,
+   "set": "games",
+   "deezer": 152103472
+  },
+  {
+   "artist": "Jason Hayes",
+   "title": "World of Warcraft",
+   "year": 2004,
+   "set": "games",
+   "deezer": 747092301
+  },
+  {
+   "artist": "Russell Brower",
+   "title": "World of Warcraft: Wrath of the Lich King",
+   "year": 2008,
+   "set": "games",
+   "deezer": 747140831
+  },
+  {
+   "artist": "Matt Uelmen",
+   "title": "Diablo II",
+   "year": 2000,
+   "set": "games",
+   "deezer": 746694481
+  },
+  {
+   "artist": "Blizzard Entertainment",
+   "title": "Overwatch",
+   "year": 2016,
+   "set": "games",
+   "deezer": 747066971
+  },
+  {
+   "artist": "Christopher Tin",
+   "title": "Civilization IV",
+   "year": 2005,
+   "set": "games",
+   "deezer": 760547131
+  },
+  {
+   "artist": "Geoff Knorr",
+   "title": "Civilization VI",
+   "year": 2016,
+   "set": "games",
+   "deezer": 698168011
+  },
+  {
+   "artist": "Stephen Rippy",
+   "title": "Age of Empires II",
+   "year": 1999,
+   "set": "games",
+   "deezer": 184513842
+  },
+  {
+   "artist": "Jerry Martin",
+   "title": "The Sims",
+   "year": 2000,
+   "set": "games",
+   "deezer": 129445492
+  },
+  {
+   "artist": "Mark Mothersbaugh",
+   "title": "The Sims 2",
+   "year": 2004,
+   "set": "games",
+   "deezer": 128850442
+  },
+  {
+   "artist": "Steve Jablonsky",
+   "title": "The Sims 3",
+   "year": 2009,
+   "set": "games",
+   "deezer": 152077772
+  },
+  {
+   "artist": "Ilan Eshkeri",
+   "title": "The Sims 4",
+   "year": 2014,
+   "set": "games",
+   "deezer": 113727702
+  },
+  {
+   "artist": "Jason Graves",
+   "title": "Dead Space",
+   "year": 2008,
+   "set": "games",
+   "deezer": 108578782
+  },
+  {
+   "artist": "Jason Graves",
+   "title": "Tomb Raider",
+   "year": 2013,
+   "set": "games",
+   "deezer": 101520512
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "Medal of Honor: Frontline",
+   "year": 2002,
+   "set": "games",
+   "deezer": 113724142
+  },
+  {
+   "artist": "Jeremy Soule",
+   "title": "Guild Wars 2",
+   "year": 2012,
+   "set": "games",
+   "deezer": 913659421
+  },
+  {
+   "artist": "Kyle Gabler",
+   "title": "World of Goo",
+   "year": 2008,
+   "set": "games",
+   "deezer": 740009341
+  },
+  {
+   "artist": "Danny Baranowsky",
+   "title": "Crypt of the NecroDancer",
+   "year": 2015,
+   "set": "games",
+   "deezer": 1033853472
+  },
+  {
+   "artist": "Danny Baranowsky",
+   "title": "Super Meat Boy",
+   "year": 2010,
+   "set": "games",
+   "deezer": 1038347512
+  },
+  {
+   "artist": "Jonathan Geer",
+   "title": "Tunic",
+   "year": 2022,
+   "set": "games",
+   "deezer": 528674712
+  },
+  {
+   "artist": "Yasunori Nishiki",
+   "title": "Octopath Traveler",
+   "year": 2018,
+   "set": "games",
+   "deezer": 417620187
+  },
+  {
+   "artist": "Kenji Ito",
+   "title": "Romancing SaGa",
+   "year": 1992,
+   "set": "games",
+   "deezer": 417336397
+  },
+  {
+   "artist": "Hiroki Morishita",
+   "title": "Bravely Default",
+   "year": 2012,
+   "set": "games",
+   "deezer": 417711917
+  },
+  {
+   "artist": "Takeharu Ishimoto",
+   "title": "The World Ends with You",
+   "year": 2007,
+   "set": "games",
+   "deezer": 417840627
+  },
+  {
+   "artist": "Takeharu Ishimoto",
+   "title": "Crisis Core: Final Fantasy VII",
+   "year": 2007,
+   "set": "games",
+   "deezer": 417711437
+  },
+  {
+   "artist": "Hiroki Kikuta",
+   "title": "Trials of Mana",
+   "year": 1995,
+   "set": "games",
+   "deezer": 417622567
+  },
+  {
+   "artist": "Yuzo Koshiro",
+   "title": "Streets of Rage 2",
+   "year": 1992,
+   "set": "games",
+   "deezer": 149265862
+  },
+  {
+   "artist": "Olivier Deriviere",
+   "title": "Streets of Rage 4",
+   "year": 2020,
+   "set": "games",
+   "deezer": 142347192
+  },
+  {
+   "artist": "Yuzo Koshiro",
+   "title": "Etrian Odyssey",
+   "year": 2007,
+   "set": "games",
+   "deezer": 208608202
+  },
+  {
+   "artist": "Lena Raine",
+   "title": "Celeste Farewell",
+   "year": 2019,
+   "set": "games",
+   "deezer": 236881822
+  },
+  {
+   "artist": "Jim Guthrie",
+   "title": "Sword & Sworcery LP",
+   "year": 2011,
+   "set": "games",
+   "deezer": 2183991
+  },
+  {
+   "artist": "Power Glove",
+   "title": "Far Cry 3: Blood Dragon",
+   "year": 2013,
+   "set": "games",
+   "deezer": 6996222
+  },
+  {
+   "artist": "Austin Wintory",
+   "title": "Abzû",
+   "year": 2016,
+   "set": "games",
+   "deezer": 867633322
+  },
+  {
+   "artist": "Austin Wintory",
+   "title": "Assassin's Creed Syndicate",
+   "year": 2015,
+   "set": "games",
+   "deezer": 11385690
+  },
+  {
+   "artist": "David Housden",
+   "title": "Thomas Was Alone",
+   "year": 2012,
+   "set": "games",
+   "deezer": 6084855
+  },
+  {
+   "artist": "Jessica Curry",
+   "title": "Dear Esther",
+   "year": 2012,
+   "set": "games",
+   "deezer": 11805774
+  },
+  {
+   "artist": "Jessica Curry",
+   "title": "Everybody's Gone to the Rapture",
+   "year": 2015,
+   "set": "games",
+   "deezer": 10896550
+  },
+  {
+   "artist": "Stewart Copeland",
+   "title": "Spyro the Dragon",
+   "year": 1998,
+   "set": "games",
+   "deezer": 423726977
+  },
+  {
+   "artist": "Grant Kirkhope",
+   "title": "Banjo-Kazooie",
+   "year": 1998,
+   "set": "games",
+   "deezer": 268793762
+  },
+  {
+   "artist": "Grant Kirkhope",
+   "title": "Viva Piñata",
+   "year": 2006,
+   "set": "games",
+   "deezer": 892411042
+  },
+  {
+   "artist": "Grant Kirkhope",
+   "title": "Yooka-Laylee",
+   "year": 2017,
+   "set": "games",
+   "deezer": 236880412
+  },
+  {
+   "artist": "Akira Yamaoka",
+   "title": "Silent Hill 3",
+   "year": 2003,
+   "set": "games",
+   "deezer": 85049672
+  },
+  {
+   "artist": "Ryota Kozuka",
+   "title": "Persona 5 Strikers",
+   "year": 2020,
+   "set": "games",
+   "deezer": 468754725
+  },
+  {
+   "artist": "Lyn",
+   "title": "Persona 5 Royal",
+   "year": 2019,
+   "set": "games",
+   "deezer": 468754665
+  },
+  {
+   "artist": "Tatsuya Kato",
+   "title": "Ace Combat 7",
+   "year": 2019,
+   "set": "games",
+   "deezer": 532732122
+  },
+  {
+   "artist": "Keiki Kobayashi",
+   "title": "Ace Combat 5",
+   "year": 2004,
+   "set": "games",
+   "deezer": 484948945
+  },
+  {
+   "artist": "Kazuhiko Toyama",
+   "title": "Ys Origin",
+   "year": 2006,
+   "set": "games",
+   "deezer": 631327081
+  },
+  {
+   "artist": "Daniel Deluxe",
+   "title": "Ghostrunner",
+   "year": 2020,
+   "set": "games",
+   "deezer": 182991392
+  },
+  {
+   "artist": "Ryan Ike",
+   "title": "Gunpoint",
+   "year": 2013,
+   "set": "games",
+   "deezer": 236890242
+  },
+  {
+   "artist": "Chipzel",
+   "title": "Spectra",
+   "year": 2013,
+   "set": "games",
+   "deezer": 7661184
+  },
+  {
+   "artist": "Chipzel",
+   "title": "Super Hexagon",
+   "year": 2012,
+   "set": "games",
+   "deezer": 7603026
+  },
+  {
+   "artist": "Chance Thomas",
+   "title": "The Lord of the Rings Online",
+   "year": 2007,
+   "set": "games",
+   "deezer": 42902861
+  },
+  {
+   "artist": "Ramin Djawadi",
+   "title": "Gears 5",
+   "year": 2019,
+   "set": "games",
+   "deezer": 782320041
   }
  ],
  "songs": [

@@ -344,6 +344,1280 @@
    "year": 2006,
    "set": "pop",
    "deezer": 296550
+  },
+  {
+   "artist": "John Williams",
+   "title": "Star Wars: The Empire Strikes Back",
+   "year": 1980,
+   "set": "soundtrack",
+   "deezer": 62557682
+  },
+  {
+   "artist": "John Williams",
+   "title": "Star Wars: Return of the Jedi",
+   "year": 1983,
+   "set": "soundtrack",
+   "deezer": 62557492
+  },
+  {
+   "artist": "John Williams",
+   "title": "Star Wars: The Force Awakens",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 11991280
+  },
+  {
+   "artist": "John Williams",
+   "title": "Raiders of the Lost Ark",
+   "year": 1981,
+   "set": "soundtrack",
+   "deezer": 66647842
+  },
+  {
+   "artist": "John Williams",
+   "title": "E.T. the Extra-Terrestrial",
+   "year": 1982,
+   "set": "soundtrack",
+   "deezer": 226139
+  },
+  {
+   "artist": "John Williams",
+   "title": "Jaws",
+   "year": 1975,
+   "set": "soundtrack",
+   "deezer": 6415120
+  },
+  {
+   "artist": "John Williams",
+   "title": "Superman",
+   "year": 1978,
+   "set": "soundtrack",
+   "deezer": 338388
+  },
+  {
+   "artist": "John Williams",
+   "title": "Schindler's List",
+   "year": 1993,
+   "set": "soundtrack",
+   "deezer": 241510
+  },
+  {
+   "artist": "John Williams",
+   "title": "Close Encounters of the Third Kind",
+   "year": 1977,
+   "set": "soundtrack",
+   "deezer": 1208593
+  },
+  {
+   "artist": "John Williams",
+   "title": "Home Alone",
+   "year": 1990,
+   "set": "soundtrack",
+   "deezer": 1159193481
+  },
+  {
+   "artist": "John Williams",
+   "title": "Hook",
+   "year": 1991,
+   "set": "soundtrack",
+   "deezer": 115817
+  },
+  {
+   "artist": "John Williams",
+   "title": "Saving Private Ryan",
+   "year": 1998,
+   "set": "soundtrack",
+   "deezer": 119511
+  },
+  {
+   "artist": "John Williams",
+   "title": "Catch Me If You Can",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 223052
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Pirates of the Caribbean: Dead Man's Chest",
+   "year": 2006,
+   "set": "soundtrack",
+   "deezer": 321110577
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Man of Steel",
+   "year": 2013,
+   "set": "soundtrack",
+   "deezer": 90118312
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "The Dark Knight Rises",
+   "year": 2012,
+   "set": "soundtrack",
+   "deezer": 90169162
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Dune: Part Two",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 550485632
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Sherlock Holmes",
+   "year": 2009,
+   "set": "soundtrack",
+   "deezer": 90211872
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "The Last Samurai",
+   "year": 2003,
+   "set": "soundtrack",
+   "deezer": 339631
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Kung Fu Panda",
+   "year": 2008,
+   "set": "soundtrack",
+   "deezer": 12223982
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "The Thin Red Line",
+   "year": 1998,
+   "set": "soundtrack",
+   "deezer": 107625
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Dunkirk",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 90189482
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Blade Runner 2049",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 49296292
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "No Time to Die",
+   "year": 2021,
+   "set": "soundtrack",
+   "deezer": 261061602
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Top Gun: Maverick",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 453220585
+  },
+  {
+   "artist": "Howard Shore",
+   "title": "The Lord of the Rings: The Two Towers",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 68111962
+  },
+  {
+   "artist": "Howard Shore",
+   "title": "The Lord of the Rings: The Return of the King",
+   "year": 2003,
+   "set": "soundtrack",
+   "deezer": 338939
+  },
+  {
+   "artist": "Howard Shore",
+   "title": "The Hobbit: An Unexpected Journey",
+   "year": 2012,
+   "set": "soundtrack",
+   "deezer": 90104592
+  },
+  {
+   "artist": "James Horner",
+   "title": "Titanic",
+   "year": 1997,
+   "set": "soundtrack",
+   "deezer": 1589656
+  },
+  {
+   "artist": "James Horner",
+   "title": "A Beautiful Mind",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 73703852
+  },
+  {
+   "artist": "James Horner",
+   "title": "Legends of the Fall",
+   "year": 1994,
+   "set": "soundtrack",
+   "deezer": 112716
+  },
+  {
+   "artist": "Howard Shore",
+   "title": "The Silence of the Lambs",
+   "year": 1991,
+   "set": "soundtrack",
+   "deezer": 247451
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "Once Upon a Time in the West",
+   "year": 1968,
+   "set": "soundtrack",
+   "deezer": 14809633
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "The Mission",
+   "year": 1986,
+   "set": "soundtrack",
+   "deezer": 319779
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "Cinema Paradiso",
+   "year": 1988,
+   "set": "soundtrack",
+   "deezer": 7492040
+  },
+  {
+   "artist": "Nino Rota",
+   "title": "The Godfather Part II",
+   "year": 1974,
+   "set": "soundtrack",
+   "deezer": 118406
+  },
+  {
+   "artist": "Nino Rota",
+   "title": "La Dolce Vita",
+   "year": 1960,
+   "set": "soundtrack",
+   "deezer": 1046727162
+  },
+  {
+   "artist": "Jerry Goldsmith",
+   "title": "Star Trek: The Motion Picture",
+   "year": 1979,
+   "set": "soundtrack",
+   "deezer": 681830
+  },
+  {
+   "artist": "Jerry Goldsmith",
+   "title": "Alien",
+   "year": 1979,
+   "set": "soundtrack",
+   "deezer": 9491846
+  },
+  {
+   "artist": "Jerry Goldsmith",
+   "title": "The Omen",
+   "year": 1976,
+   "set": "soundtrack",
+   "deezer": 12548326
+  },
+  {
+   "artist": "Jerry Goldsmith",
+   "title": "Basic Instinct",
+   "year": 1992,
+   "set": "soundtrack",
+   "deezer": 41347251
+  },
+  {
+   "artist": "Jerry Goldsmith",
+   "title": "Planet of the Apes",
+   "year": 1968,
+   "set": "soundtrack",
+   "deezer": 12282020
+  },
+  {
+   "artist": "Bernard Herrmann",
+   "title": "Psycho",
+   "year": 1960,
+   "set": "soundtrack",
+   "deezer": 12980720
+  },
+  {
+   "artist": "Bernard Herrmann",
+   "title": "Vertigo",
+   "year": 1958,
+   "set": "soundtrack",
+   "deezer": 12920208
+  },
+  {
+   "artist": "Maurice Jarre",
+   "title": "Lawrence of Arabia",
+   "year": 1962,
+   "set": "soundtrack",
+   "deezer": 382188917
+  },
+  {
+   "artist": "Maurice Jarre",
+   "title": "Doctor Zhivago",
+   "year": 1965,
+   "set": "soundtrack",
+   "deezer": 90142202
+  },
+  {
+   "artist": "John Barry",
+   "title": "Out of Africa",
+   "year": 1985,
+   "set": "soundtrack",
+   "deezer": 12494834
+  },
+  {
+   "artist": "John Barry",
+   "title": "Dances with Wolves",
+   "year": 1990,
+   "set": "soundtrack",
+   "deezer": 74888
+  },
+  {
+   "artist": "John Barry",
+   "title": "Goldfinger",
+   "year": 1964,
+   "set": "soundtrack",
+   "deezer": 1020194731
+  },
+  {
+   "artist": "John Barry",
+   "title": "Somewhere in Time",
+   "year": 1980,
+   "set": "soundtrack",
+   "deezer": 12384468
+  },
+  {
+   "artist": "Elmer Bernstein",
+   "title": "The Magnificent Seven",
+   "year": 1960,
+   "set": "soundtrack",
+   "deezer": 410017307
+  },
+  {
+   "artist": "Henry Mancini",
+   "title": "The Pink Panther",
+   "year": 1963,
+   "set": "soundtrack",
+   "deezer": 9284166
+  },
+  {
+   "artist": "Henry Mancini",
+   "title": "Breakfast at Tiffany's",
+   "year": 1961,
+   "set": "soundtrack",
+   "deezer": 8270832
+  },
+  {
+   "artist": "Danny Elfman",
+   "title": "Batman",
+   "year": 1989,
+   "set": "soundtrack",
+   "deezer": 86285
+  },
+  {
+   "artist": "Danny Elfman",
+   "title": "Edward Scissorhands",
+   "year": 1990,
+   "set": "soundtrack",
+   "deezer": 118405
+  },
+  {
+   "artist": "Danny Elfman",
+   "title": "Spider-Man",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 1401753
+  },
+  {
+   "artist": "Danny Elfman",
+   "title": "Beetlejuice",
+   "year": 1988,
+   "set": "soundtrack",
+   "deezer": 8528675
+  },
+  {
+   "artist": "Danny Elfman",
+   "title": "Charlie and the Chocolate Factory",
+   "year": 2005,
+   "set": "soundtrack",
+   "deezer": 90129732
+  },
+  {
+   "artist": "Alan Silvestri",
+   "title": "Back to the Future",
+   "year": 1985,
+   "set": "soundtrack",
+   "deezer": 11603330
+  },
+  {
+   "artist": "Alan Silvestri",
+   "title": "Forrest Gump",
+   "year": 1994,
+   "set": "soundtrack",
+   "deezer": 111718
+  },
+  {
+   "artist": "Alan Silvestri",
+   "title": "Avengers: Endgame",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 94506802
+  },
+  {
+   "artist": "Alan Silvestri",
+   "title": "The Avengers",
+   "year": 2012,
+   "set": "soundtrack",
+   "deezer": 1674608
+  },
+  {
+   "artist": "Alan Silvestri",
+   "title": "Predator",
+   "year": 1987,
+   "set": "soundtrack",
+   "deezer": 587780332
+  },
+  {
+   "artist": "James Newton Howard",
+   "title": "The Hunger Games",
+   "year": 2012,
+   "set": "soundtrack",
+   "deezer": 1145684521
+  },
+  {
+   "artist": "James Newton Howard",
+   "title": "The Sixth Sense",
+   "year": 1999,
+   "set": "soundtrack",
+   "deezer": 12548774
+  },
+  {
+   "artist": "James Newton Howard",
+   "title": "Fantastic Beasts and Where to Find Them",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 90117112
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "Ratatouille",
+   "year": 2007,
+   "set": "soundtrack",
+   "deezer": 473893
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "The Incredibles",
+   "year": 2004,
+   "set": "soundtrack",
+   "deezer": 2310491
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "Star Trek",
+   "year": 2009,
+   "set": "soundtrack",
+   "deezer": 189253612
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "The Batman",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 300744257
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "Rogue One: A Star Wars Story",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 292930682
+  },
+  {
+   "artist": "Michael Giacchino",
+   "title": "Lost: Season 1",
+   "year": 2006,
+   "set": "soundtrack",
+   "deezer": 12494378
+  },
+  {
+   "artist": "Alexandre Desplat",
+   "title": "The Shape of Water",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 51833342
+  },
+  {
+   "artist": "Alexandre Desplat",
+   "title": "Harry Potter and the Deathly Hallows Part 2",
+   "year": 2011,
+   "set": "soundtrack",
+   "deezer": 90136162
+  },
+  {
+   "artist": "Alexandre Desplat",
+   "title": "The King's Speech",
+   "year": 2010,
+   "set": "soundtrack",
+   "deezer": 321198747
+  },
+  {
+   "artist": "Alexandre Desplat",
+   "title": "Little Women",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 119822732
+  },
+  {
+   "artist": "Thomas Newman",
+   "title": "American Beauty",
+   "year": 1999,
+   "set": "soundtrack",
+   "deezer": 74436772
+  },
+  {
+   "artist": "Thomas Newman",
+   "title": "The Shawshank Redemption",
+   "year": 1994,
+   "set": "soundtrack",
+   "deezer": 739936791
+  },
+  {
+   "artist": "Thomas Newman",
+   "title": "Finding Nemo",
+   "year": 2003,
+   "set": "soundtrack",
+   "deezer": 473879
+  },
+  {
+   "artist": "Thomas Newman",
+   "title": "1917",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 121283082
+  },
+  {
+   "artist": "Thomas Newman",
+   "title": "Skyfall",
+   "year": 2012,
+   "set": "soundtrack",
+   "deezer": 6025412
+  },
+  {
+   "artist": "Randy Newman",
+   "title": "Toy Story",
+   "year": 1995,
+   "set": "soundtrack",
+   "deezer": 100449162
+  },
+  {
+   "artist": "Randy Newman",
+   "title": "Monsters, Inc.",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 13632628
+  },
+  {
+   "artist": "Nicholas Hooper",
+   "title": "Harry Potter and the Half-Blood Prince",
+   "year": 2009,
+   "set": "soundtrack",
+   "deezer": 90112082
+  },
+  {
+   "artist": "Clint Mansell",
+   "title": "Requiem for a Dream",
+   "year": 2000,
+   "set": "soundtrack",
+   "deezer": 496099
+  },
+  {
+   "artist": "Clint Mansell",
+   "title": "The Fountain",
+   "year": 2006,
+   "set": "soundtrack",
+   "deezer": 81566
+  },
+  {
+   "artist": "Clint Mansell",
+   "title": "Moon",
+   "year": 2009,
+   "set": "soundtrack",
+   "deezer": 958256
+  },
+  {
+   "artist": "Trent Reznor and Atticus Ross",
+   "title": "Gone Girl",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 8709085
+  },
+  {
+   "artist": "Trent Reznor and Atticus Ross",
+   "title": "Challengers",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 572260071
+  },
+  {
+   "artist": "Jonny Greenwood",
+   "title": "There Will Be Blood",
+   "year": 2007,
+   "set": "soundtrack",
+   "deezer": 84427382
+  },
+  {
+   "artist": "Jonny Greenwood",
+   "title": "Phantom Thread",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 53869152
+  },
+  {
+   "artist": "Mica Levi",
+   "title": "Under the Skin",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 753730561
+  },
+  {
+   "artist": "Johann Johannsson",
+   "title": "Arrival",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 14520468
+  },
+  {
+   "artist": "Johann Johannsson",
+   "title": "Sicario",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 11149304
+  },
+  {
+   "artist": "Hildur Guðnadóttir",
+   "title": "Joker",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 636227501
+  },
+  {
+   "artist": "Ludwig Göransson",
+   "title": "Black Panther",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 57078512
+  },
+  {
+   "artist": "Ludwig Göransson",
+   "title": "Tenet",
+   "year": 2020,
+   "set": "soundtrack",
+   "deezer": 183724522
+  },
+  {
+   "artist": "Ludwig Göransson",
+   "title": "The Mandalorian: Season 1",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 186868802
+  },
+  {
+   "artist": "Ludwig Göransson",
+   "title": "Sinners",
+   "year": 2025,
+   "set": "soundtrack",
+   "deezer": 737889391
+  },
+  {
+   "artist": "Justin Hurwitz",
+   "title": "Whiplash",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 236287842
+  },
+  {
+   "artist": "Justin Hurwitz",
+   "title": "First Man",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 132628912
+  },
+  {
+   "artist": "Justin Hurwitz",
+   "title": "Babylon",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 382806607
+  },
+  {
+   "artist": "Nicholas Britell",
+   "title": "Moonlight",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 14340508
+  },
+  {
+   "artist": "Nicholas Britell",
+   "title": "Succession",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 134050672
+  },
+  {
+   "artist": "Nicholas Britell",
+   "title": "If Beale Street Could Talk",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 76822322
+  },
+  {
+   "artist": "Daniel Pemberton",
+   "title": "Spider-Man: Across the Spider-Verse (Score)",
+   "year": 2023,
+   "set": "soundtrack",
+   "deezer": 447947005
+  },
+  {
+   "artist": "Henry Jackman",
+   "title": "Captain America: The Winter Soldier",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 7514658
+  },
+  {
+   "artist": "Brian Tyler",
+   "title": "Iron Man 3",
+   "year": 2013,
+   "set": "soundtrack",
+   "deezer": 6516068
+  },
+  {
+   "artist": "Alan Silvestri",
+   "title": "Captain America: The First Avenger",
+   "year": 2011,
+   "set": "soundtrack",
+   "deezer": 5942059
+  },
+  {
+   "artist": "Ramin Djawadi",
+   "title": "Westworld",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 90121722
+  },
+  {
+   "artist": "Ramin Djawadi",
+   "title": "House of the Dragon",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 613789222
+  },
+  {
+   "artist": "Ramin Djawadi",
+   "title": "Pacific Rim",
+   "year": 2013,
+   "set": "soundtrack",
+   "deezer": 90120982
+  },
+  {
+   "artist": "Ramin Djawadi",
+   "title": "Game of Thrones: Season 8",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 97217062
+  },
+  {
+   "artist": "Bear McCreary",
+   "title": "The Lord of the Rings: The Rings of Power",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 361319587
+  },
+  {
+   "artist": "Bear McCreary",
+   "title": "Outlander",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 14144862
+  },
+  {
+   "artist": "Bear McCreary",
+   "title": "Battlestar Galactica",
+   "year": 2005,
+   "set": "soundtrack",
+   "deezer": 347040567
+  },
+  {
+   "artist": "John Powell",
+   "title": "How to Train Your Dragon 2",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 753523091
+  },
+  {
+   "artist": "John Powell",
+   "title": "Solo: A Star Wars Story",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 64093452
+  },
+  {
+   "artist": "John Powell",
+   "title": "The Bourne Identity",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 343419867
+  },
+  {
+   "artist": "Harry Gregson-Williams",
+   "title": "Shrek",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 12223946
+  },
+  {
+   "artist": "Harry Gregson-Williams",
+   "title": "The Chronicles of Narnia",
+   "year": 2005,
+   "set": "soundtrack",
+   "deezer": 1028336
+  },
+  {
+   "artist": "Klaus Badelt",
+   "title": "The Time Machine",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 12384360
+  },
+  {
+   "artist": "Steve Jablonsky",
+   "title": "Transformers",
+   "year": 2007,
+   "set": "soundtrack",
+   "deezer": 43518671
+  },
+  {
+   "artist": "Tyler Bates",
+   "title": "John Wick",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 434548147
+  },
+  {
+   "artist": "Junkie XL",
+   "title": "Mad Max: Fury Road",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 90111962
+  },
+  {
+   "artist": "Junkie XL",
+   "title": "Deadpool",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 140897202
+  },
+  {
+   "artist": "Daft Punk",
+   "title": "Tron: Legacy",
+   "year": 2010,
+   "set": "soundtrack",
+   "deezer": 321108967
+  },
+  {
+   "artist": "Mark Isham",
+   "title": "Crash",
+   "year": 2004,
+   "set": "soundtrack",
+   "deezer": 68131202
+  },
+  {
+   "artist": "Dario Marianelli",
+   "title": "Pride & Prejudice",
+   "year": 2005,
+   "set": "soundtrack",
+   "deezer": 187046542
+  },
+  {
+   "artist": "Dario Marianelli",
+   "title": "Atonement",
+   "year": 2007,
+   "set": "soundtrack",
+   "deezer": 284107
+  },
+  {
+   "artist": "Gabriel Yared",
+   "title": "The English Patient",
+   "year": 1996,
+   "set": "soundtrack",
+   "deezer": 232629832
+  },
+  {
+   "artist": "Rachel Portman",
+   "title": "Chocolat",
+   "year": 2000,
+   "set": "soundtrack",
+   "deezer": 6931128
+  },
+  {
+   "artist": "Yann Tiersen",
+   "title": "Amélie",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 239166352
+  },
+  {
+   "artist": "Craig Armstrong",
+   "title": "Love Actually",
+   "year": 2003,
+   "set": "soundtrack",
+   "deezer": 269969312
+  },
+  {
+   "artist": "Vangelis",
+   "title": "1492: Conquest of Paradise",
+   "year": 1992,
+   "set": "soundtrack",
+   "deezer": 86623
+  },
+  {
+   "artist": "Goblin",
+   "title": "Suspiria",
+   "year": 1977,
+   "set": "soundtrack",
+   "deezer": 630572
+  },
+  {
+   "artist": "Goblin",
+   "title": "Profondo Rosso",
+   "year": 1975,
+   "set": "soundtrack",
+   "deezer": 965400921
+  },
+  {
+   "artist": "John Carpenter",
+   "title": "Halloween",
+   "year": 1978,
+   "set": "soundtrack",
+   "deezer": 111211802
+  },
+  {
+   "artist": "John Carpenter",
+   "title": "Escape from New York",
+   "year": 1981,
+   "set": "soundtrack",
+   "deezer": 804423321
+  },
+  {
+   "artist": "Wendy Carlos",
+   "title": "The Shining",
+   "year": 1980,
+   "set": "soundtrack",
+   "deezer": 178795452
+  },
+  {
+   "artist": "Mark Mothersbaugh",
+   "title": "Thor: Ragnarok",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 49844262
+  },
+  {
+   "artist": "Danny Elfman",
+   "title": "Good Will Hunting",
+   "year": 1997,
+   "set": "soundtrack",
+   "deezer": 53942812
+  },
+  {
+   "artist": "Ryuichi Sakamoto",
+   "title": "Merry Christmas Mr. Lawrence",
+   "year": 1983,
+   "set": "soundtrack",
+   "deezer": 133940692
+  },
+  {
+   "artist": "Ryuichi Sakamoto",
+   "title": "The Revenant",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 152169872
+  },
+  {
+   "artist": "Gustavo Santaolalla",
+   "title": "Brokeback Mountain",
+   "year": 2005,
+   "set": "soundtrack",
+   "deezer": 9789716
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "A Fistful of Dollars",
+   "year": 1964,
+   "set": "soundtrack",
+   "deezer": 709123801
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "For a Few Dollars More",
+   "year": 1965,
+   "set": "soundtrack",
+   "deezer": 7492047
+  },
+  {
+   "artist": "Michael Nyman",
+   "title": "Gattaca",
+   "year": 1997,
+   "set": "soundtrack",
+   "deezer": 930420441
+  },
+  {
+   "artist": "Philip Glass",
+   "title": "The Hours",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 88110
+  },
+  {
+   "artist": "Philip Glass",
+   "title": "The Truman Show",
+   "year": 1998,
+   "set": "soundtrack",
+   "deezer": 191078232
+  },
+  {
+   "artist": "Siddhartha Khosla",
+   "title": "This Is Us",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 55789002
+  },
+  {
+   "artist": "Martin Phipps",
+   "title": "The Crown",
+   "year": 2016,
+   "set": "soundtrack",
+   "deezer": 118514582
+  },
+  {
+   "artist": "Lorne Balfe",
+   "title": "Mission: Impossible – Fallout",
+   "year": 2018,
+   "set": "soundtrack",
+   "deezer": 1125699452
+  },
+  {
+   "artist": "Daniel Pemberton",
+   "title": "The Man from U.N.C.L.E.",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 90119222
+  },
+  {
+   "artist": "Michael Abels",
+   "title": "Get Out",
+   "year": 2017,
+   "set": "soundtrack",
+   "deezer": 127074472
+  },
+  {
+   "artist": "Michael Abels",
+   "title": "Nope",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 336462777
+  },
+  {
+   "artist": "Theodore Shapiro",
+   "title": "Severance",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 292832162
+  },
+  {
+   "artist": "Natalie Holt",
+   "title": "Loki",
+   "year": 2021,
+   "set": "soundtrack",
+   "deezer": 512558871
+  },
+  {
+   "artist": "Christophe Beck",
+   "title": "WandaVision",
+   "year": 2021,
+   "set": "soundtrack",
+   "deezer": 211722122
+  },
+  {
+   "artist": "Kris Bowers",
+   "title": "Bridgerton",
+   "year": 2020,
+   "set": "soundtrack",
+   "deezer": 597504532
+  },
+  {
+   "artist": "Jeff Russo",
+   "title": "Fargo",
+   "year": 2014,
+   "set": "soundtrack",
+   "deezer": 7885321
+  },
+  {
+   "artist": "Lisa Gerrard",
+   "title": "Whale Rider",
+   "year": 2002,
+   "set": "soundtrack",
+   "deezer": 13635970
+  },
+  {
+   "artist": "Max Richter",
+   "title": "Ad Astra",
+   "year": 2019,
+   "set": "soundtrack",
+   "deezer": 114724532
+  },
+  {
+   "artist": "Jerskin Fendrix",
+   "title": "Poor Things",
+   "year": 2023,
+   "set": "soundtrack",
+   "deezer": 514606752
+  },
+  {
+   "artist": "Volker Bertelmann",
+   "title": "All Quiet on the Western Front",
+   "year": 2022,
+   "set": "soundtrack",
+   "deezer": 355156547
+  },
+  {
+   "artist": "Volker Bertelmann",
+   "title": "Conclave",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 646286401
+  },
+  {
+   "artist": "Daniel Blumberg",
+   "title": "The Brutalist",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 672035401
+  },
+  {
+   "artist": "Kris Bowers",
+   "title": "The Wild Robot",
+   "year": 2024,
+   "set": "soundtrack",
+   "deezer": 623644331
+  },
+  {
+   "artist": "Daniel Pemberton",
+   "title": "Steve Jobs",
+   "year": 2015,
+   "set": "soundtrack",
+   "deezer": 134879242
+  },
+  {
+   "artist": "Mychael Danna",
+   "title": "Life of Pi",
+   "year": 2012,
+   "set": "soundtrack",
+   "deezer": 6030684
+  },
+  {
+   "artist": "A.R. Rahman",
+   "title": "Slumdog Millionaire",
+   "year": 2008,
+   "set": "soundtrack",
+   "deezer": 697628431
+  },
+  {
+   "artist": "Ennio Morricone",
+   "title": "Malèna",
+   "year": 2000,
+   "set": "soundtrack",
+   "deezer": 71334312
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "The Holiday",
+   "year": 2006,
+   "set": "soundtrack",
+   "deezer": 648112111
+  },
+  {
+   "artist": "Hans Zimmer",
+   "title": "Pearl Harbor",
+   "year": 2001,
+   "set": "soundtrack",
+   "deezer": 339607
+  },
+  {
+   "artist": "Trevor Rabin",
+   "title": "Armageddon",
+   "year": 1998,
+   "set": "soundtrack",
+   "deezer": 78258
+  },
+  {
+   "artist": "Basil Poledouris",
+   "title": "RoboCop",
+   "year": 1987,
+   "set": "soundtrack",
+   "deezer": 133938582
+  },
+  {
+   "artist": "Brad Fiedel",
+   "title": "Terminator 2: Judgment Day",
+   "year": 1991,
+   "set": "soundtrack",
+   "deezer": 15443706
+  },
+  {
+   "artist": "Don Davis",
+   "title": "The Matrix",
+   "year": 1999,
+   "set": "soundtrack",
+   "deezer": 189250552
+  },
+  {
+   "artist": "Giorgio Moroder",
+   "title": "Midnight Express",
+   "year": 1978,
+   "set": "soundtrack",
+   "deezer": 240822
+  },
+  {
+   "artist": "Giorgio Moroder",
+   "title": "Scarface",
+   "year": 1983,
+   "set": "soundtrack",
+   "deezer": 342918347
+  },
+  {
+   "artist": "Bill Conti",
+   "title": "Rocky",
+   "year": 1976,
+   "set": "soundtrack",
+   "deezer": 10145688
+  },
+  {
+   "artist": "Vangelis",
+   "title": "Antarctica",
+   "year": 1983,
+   "set": "soundtrack",
+   "deezer": 40447321
   }
  ]
 }

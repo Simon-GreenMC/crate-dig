@@ -280,6 +280,1140 @@
    "year": 1951,
    "set": "classical",
    "deezer": 7062592
+  },
+  {
+   "artist": "Glenn Gould",
+   "title": "Bach: The Goldberg Variations (1955)",
+   "year": 1956,
+   "set": "classical",
+   "deezer": 6861603
+  },
+  {
+   "artist": "Glenn Gould",
+   "title": "Bach: The Well-Tempered Clavier",
+   "year": 1965,
+   "set": "classical",
+   "deezer": 7048128
+  },
+  {
+   "artist": "András Schiff",
+   "title": "Bach: The Well-Tempered Clavier",
+   "year": 2012,
+   "set": "classical",
+   "deezer": 613148302
+  },
+  {
+   "artist": "Murray Perahia",
+   "title": "Bach: English Suites",
+   "year": 1998,
+   "set": "classical",
+   "deezer": 7064360
+  },
+  {
+   "artist": "Itzhak Perlman",
+   "title": "Bach: Sonatas and Partitas for Solo Violin",
+   "year": 1988,
+   "set": "classical",
+   "deezer": 1242202
+  },
+  {
+   "artist": "Mstislav Rostropovich",
+   "title": "Bach: Cello Suites",
+   "year": 1995,
+   "set": "classical",
+   "deezer": 361866
+  },
+  {
+   "artist": "Karl Richter",
+   "title": "Bach: Brandenburg Concertos",
+   "year": 1967,
+   "set": "classical",
+   "deezer": 6517613
+  },
+  {
+   "artist": "Karl Richter",
+   "title": "Bach: St Matthew Passion",
+   "year": 1959,
+   "set": "classical",
+   "deezer": 641788
+  },
+  {
+   "artist": "John Eliot Gardiner",
+   "title": "Bach: Mass in B Minor",
+   "year": 1985,
+   "set": "classical",
+   "deezer": 580288551
+  },
+  {
+   "artist": "Trevor Pinnock",
+   "title": "Handel: Water Music",
+   "year": 1983,
+   "set": "classical",
+   "deezer": 124954422
+  },
+  {
+   "artist": "Trevor Pinnock",
+   "title": "Handel: Messiah",
+   "year": 1988,
+   "set": "classical",
+   "deezer": 161017
+  },
+  {
+   "artist": "Il Giardino Armonico",
+   "title": "Vivaldi: The Four Seasons",
+   "year": 1994,
+   "set": "classical",
+   "deezer": 6162739
+  },
+  {
+   "artist": "Academy of St Martin in the Fields",
+   "title": "Pachelbel: Canon",
+   "year": 1971,
+   "set": "classical",
+   "deezer": 308978
+  },
+  {
+   "artist": "Wilhelm Kempff",
+   "title": "Beethoven: Piano Sonatas Pathétique, Moonlight, Appassionata",
+   "year": 1965,
+   "set": "classical",
+   "deezer": 633111731
+  },
+  {
+   "artist": "Emil Gilels",
+   "title": "Beethoven: Piano Sonatas",
+   "year": 1985,
+   "set": "classical",
+   "deezer": 6517854
+  },
+  {
+   "artist": "Daniel Barenboim",
+   "title": "Beethoven: Piano Sonatas Moonlight, Pathétique, Appassionata",
+   "year": 1987,
+   "set": "classical",
+   "deezer": 6404863
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Beethoven: Symphony No. 3 \"Eroica\"",
+   "year": 1962,
+   "set": "classical",
+   "deezer": 599691222
+  },
+  {
+   "artist": "Anne-Sophie Mutter",
+   "title": "Beethoven: Violin Concerto",
+   "year": 1980,
+   "set": "classical",
+   "deezer": 6585209
+  },
+  {
+   "artist": "Krystian Zimerman",
+   "title": "Beethoven: Piano Concertos",
+   "year": 1991,
+   "set": "classical",
+   "deezer": 241437442
+  },
+  {
+   "artist": "Alfred Brendel",
+   "title": "Schubert: Impromptus",
+   "year": 1975,
+   "set": "classical",
+   "deezer": 6454336
+  },
+  {
+   "artist": "Dietrich Fischer-Dieskau",
+   "title": "Schubert: Winterreise",
+   "year": 1962,
+   "set": "classical",
+   "deezer": 14249284
+  },
+  {
+   "artist": "Mitsuko Uchida",
+   "title": "Mozart: Piano Sonatas",
+   "year": 1989,
+   "set": "classical",
+   "deezer": 6490606
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Mozart: Eine kleine Nachtmusik",
+   "year": 1966,
+   "set": "classical",
+   "deezer": 6585436
+  },
+  {
+   "artist": "Jack Brymer",
+   "title": "Mozart: Clarinet Concerto",
+   "year": 1972,
+   "set": "classical",
+   "deezer": 6485198
+  },
+  {
+   "artist": "Georg Solti",
+   "title": "Mozart: The Magic Flute",
+   "year": 1969,
+   "set": "classical",
+   "deezer": 756109241
+  },
+  {
+   "artist": "Carlo Maria Giulini",
+   "title": "Mozart: Don Giovanni",
+   "year": 1961,
+   "set": "classical",
+   "deezer": 242805462
+  },
+  {
+   "artist": "Arthur Rubinstein",
+   "title": "Chopin: Waltzes",
+   "year": 1964,
+   "set": "classical",
+   "deezer": 8736795
+  },
+  {
+   "artist": "Arthur Rubinstein",
+   "title": "Chopin: Polonaises",
+   "year": 1964,
+   "set": "classical",
+   "deezer": 579272921
+  },
+  {
+   "artist": "Maurizio Pollini",
+   "title": "Chopin: Études",
+   "year": 1972,
+   "set": "classical",
+   "deezer": 6687246
+  },
+  {
+   "artist": "Martha Argerich",
+   "title": "Chopin: Preludes",
+   "year": 1977,
+   "set": "classical",
+   "deezer": 6517686
+  },
+  {
+   "artist": "Krystian Zimerman",
+   "title": "Chopin: Piano Concertos",
+   "year": 1999,
+   "set": "classical",
+   "deezer": 6585298
+  },
+  {
+   "artist": "Seong-Jin Cho",
+   "title": "Chopin: Piano Concerto No. 1 & Ballades",
+   "year": 2016,
+   "set": "classical",
+   "deezer": 253061282
+  },
+  {
+   "artist": "Vladimir Horowitz",
+   "title": "Horowitz Plays Liszt",
+   "year": 1992,
+   "set": "classical",
+   "deezer": 7064290
+  },
+  {
+   "artist": "Lang Lang",
+   "title": "Liszt: My Piano Hero",
+   "year": 2011,
+   "set": "classical",
+   "deezer": 7061789
+  },
+  {
+   "artist": "Sviatoslav Richter",
+   "title": "Rachmaninoff: Piano Concerto No. 2",
+   "year": 1959,
+   "set": "classical",
+   "deezer": 6684430
+  },
+  {
+   "artist": "Van Cliburn",
+   "title": "Tchaikovsky: Piano Concerto No. 1",
+   "year": 1958,
+   "set": "classical",
+   "deezer": 148366692
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Tchaikovsky: Swan Lake",
+   "year": 1966,
+   "set": "classical",
+   "deezer": 6436172
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Tchaikovsky: Symphony No. 6 \"Pathétique\"",
+   "year": 1977,
+   "set": "classical",
+   "deezer": 920142331
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Tchaikovsky: 1812 Overture",
+   "year": 1962,
+   "set": "classical",
+   "deezer": 77304
+  },
+  {
+   "artist": "Itzhak Perlman",
+   "title": "Tchaikovsky & Sibelius: Violin Concertos",
+   "year": 1980,
+   "set": "classical",
+   "deezer": 7064344
+  },
+  {
+   "artist": "Jascha Heifetz",
+   "title": "Tchaikovsky: Violin Concerto",
+   "year": 1957,
+   "set": "classical",
+   "deezer": 156408422
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Mahler: Symphony No. 5",
+   "year": 1988,
+   "set": "classical",
+   "deezer": 7057539
+  },
+  {
+   "artist": "Claudio Abbado",
+   "title": "Mahler: Symphony No. 2 \"Resurrection\"",
+   "year": 2004,
+   "set": "classical",
+   "deezer": 599697392
+  },
+  {
+   "artist": "Bruno Walter",
+   "title": "Mahler: Das Lied von der Erde",
+   "year": 1952,
+   "set": "classical",
+   "deezer": 7056838
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Brahms: Symphonies",
+   "year": 1978,
+   "set": "classical",
+   "deezer": 6419324
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Dvořák: Symphony No. 9",
+   "year": 1962,
+   "set": "classical",
+   "deezer": 7064310
+  },
+  {
+   "artist": "Jacqueline du Pré",
+   "title": "Dvořák: Cello Concerto",
+   "year": 1971,
+   "set": "classical",
+   "deezer": 49488772
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Dvořák: Symphony No. 9 \"From the New World\"",
+   "year": 1977,
+   "set": "classical",
+   "deezer": 609872
+  },
+  {
+   "artist": "Georg Solti",
+   "title": "Wagner: Der Ring des Nibelungen Highlights",
+   "year": 1985,
+   "set": "classical",
+   "deezer": 6894568
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Wagner: Overtures",
+   "year": 1974,
+   "set": "classical",
+   "deezer": 6517821
+  },
+  {
+   "artist": "Luciano Pavarotti",
+   "title": "Puccini: La Bohème",
+   "year": 1973,
+   "set": "classical",
+   "deezer": 734173451
+  },
+  {
+   "artist": "Maria Callas",
+   "title": "Puccini: Tosca",
+   "year": 1953,
+   "set": "classical",
+   "deezer": 488427325
+  },
+  {
+   "artist": "Maria Callas",
+   "title": "Bizet: Carmen",
+   "year": 1964,
+   "set": "classical",
+   "deezer": 299700
+  },
+  {
+   "artist": "Luciano Pavarotti",
+   "title": "The Three Tenors in Concert",
+   "year": 1990,
+   "set": "classical",
+   "deezer": 9226135
+  },
+  {
+   "artist": "Luciano Pavarotti",
+   "title": "O Sole Mio",
+   "year": 1979,
+   "set": "classical",
+   "deezer": 197531
+  },
+  {
+   "artist": "Plácido Domingo",
+   "title": "Verdi: La Traviata",
+   "year": 1977,
+   "set": "classical",
+   "deezer": 6405026
+  },
+  {
+   "artist": "Cecilia Bartoli",
+   "title": "The Vivaldi Album",
+   "year": 1999,
+   "set": "classical",
+   "deezer": 6469733
+  },
+  {
+   "artist": "Renée Fleming",
+   "title": "The Beautiful Voice",
+   "year": 1998,
+   "set": "classical",
+   "deezer": 387638
+  },
+  {
+   "artist": "Kiri Te Kanawa",
+   "title": "Canteloube: Songs of the Auvergne",
+   "year": 1983,
+   "set": "classical",
+   "deezer": 11203111
+  },
+  {
+   "artist": "Jessye Norman",
+   "title": "Strauss: Four Last Songs",
+   "year": 1983,
+   "set": "classical",
+   "deezer": 6481406
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Strauss: Also sprach Zarathustra",
+   "year": 1974,
+   "set": "classical",
+   "deezer": 6519000
+  },
+  {
+   "artist": "Wiener Philharmoniker",
+   "title": "New Year's Concert 2002",
+   "year": 2002,
+   "set": "classical",
+   "deezer": 6415089
+  },
+  {
+   "artist": "Seiji Ozawa",
+   "title": "Ravel: Boléro",
+   "year": 1974,
+   "set": "classical",
+   "deezer": 387627
+  },
+  {
+   "artist": "Pierre Boulez",
+   "title": "Ravel: Daphnis et Chloé",
+   "year": 1995,
+   "set": "classical",
+   "deezer": 6684411
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Debussy: La Mer",
+   "year": 1989,
+   "set": "classical",
+   "deezer": 6516354
+  },
+  {
+   "artist": "Alexis Weissenberg",
+   "title": "Debussy: Clair de Lune",
+   "year": 1985,
+   "set": "classical",
+   "deezer": 6489431
+  },
+  {
+   "artist": "Jean-Yves Thibaudet",
+   "title": "Debussy: Complete Works for Solo Piano",
+   "year": 1996,
+   "set": "classical",
+   "deezer": 641579
+  },
+  {
+   "artist": "Eugene Ormandy",
+   "title": "Orff: Carmina Burana",
+   "year": 1960,
+   "set": "classical",
+   "deezer": 226306
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Gershwin: An American in Paris",
+   "year": 1959,
+   "set": "classical",
+   "deezer": 6879670
+  },
+  {
+   "artist": "Aaron Copland",
+   "title": "Copland: Appalachian Spring",
+   "year": 1974,
+   "set": "classical",
+   "deezer": 7065866
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Bernstein: Symphonic Dances from West Side Story",
+   "year": 1962,
+   "set": "classical",
+   "deezer": 121395
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Stravinsky: The Rite of Spring",
+   "year": 1958,
+   "set": "classical",
+   "deezer": 77300
+  },
+  {
+   "artist": "Pierre Boulez",
+   "title": "Stravinsky: Petrushka",
+   "year": 1971,
+   "set": "classical",
+   "deezer": 6472186
+  },
+  {
+   "artist": "Sviatoslav Richter",
+   "title": "Mussorgsky: Pictures at an Exhibition",
+   "year": 1958,
+   "set": "classical",
+   "deezer": 8780475
+  },
+  {
+   "artist": "Valery Gergiev",
+   "title": "Prokofiev: Romeo and Juliet",
+   "year": 1991,
+   "set": "classical",
+   "deezer": 64197582
+  },
+  {
+   "artist": "Leonard Bernstein",
+   "title": "Prokofiev: Peter and the Wolf",
+   "year": 1960,
+   "set": "classical",
+   "deezer": 75677282
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Grieg: Peer Gynt",
+   "year": 1982,
+   "set": "classical",
+   "deezer": 6685045
+  },
+  {
+   "artist": "Leif Ove Andsnes",
+   "title": "Grieg: Piano Concerto",
+   "year": 2003,
+   "set": "classical",
+   "deezer": 302786
+  },
+  {
+   "artist": "Herbert von Karajan",
+   "title": "Sibelius: Finlandia",
+   "year": 1984,
+   "set": "classical",
+   "deezer": 6575566
+  },
+  {
+   "artist": "Neville Marriner",
+   "title": "Vaughan Williams: The Lark Ascending",
+   "year": 1972,
+   "set": "classical",
+   "deezer": 6481310
+  },
+  {
+   "artist": "Hilary Hahn",
+   "title": "Elgar: Violin Concerto / Vaughan Williams: The Lark Ascending",
+   "year": 2004,
+   "set": "classical",
+   "deezer": 6415095
+  },
+  {
+   "artist": "Adrian Boult",
+   "title": "Holst: The Planets",
+   "year": 1978,
+   "set": "classical",
+   "deezer": 5748221
+  },
+  {
+   "artist": "Benjamin Britten",
+   "title": "Britten: War Requiem",
+   "year": 1963,
+   "set": "classical",
+   "deezer": 618040691
+  },
+  {
+   "artist": "Samuel Barber",
+   "title": "Barber: Adagio for Strings",
+   "year": 1958,
+   "set": "classical",
+   "deezer": 13180598
+  },
+  {
+   "artist": "Yo-Yo Ma",
+   "title": "Yo-Yo Ma Plays Ennio Morricone",
+   "year": 2004,
+   "set": "classical",
+   "deezer": 7067107
+  },
+  {
+   "artist": "Yo-Yo Ma",
+   "title": "Songs of Comfort and Hope",
+   "year": 2020,
+   "set": "classical",
+   "deezer": 190086032
+  },
+  {
+   "artist": "Sheku Kanneh-Mason",
+   "title": "Inspiration",
+   "year": 2018,
+   "set": "classical",
+   "deezer": 55335532
+  },
+  {
+   "artist": "Joshua Bell",
+   "title": "Romance of the Violin",
+   "year": 2003,
+   "set": "classical",
+   "deezer": 6864554
+  },
+  {
+   "artist": "Itzhak Perlman",
+   "title": "Cinema Serenade",
+   "year": 1997,
+   "set": "classical",
+   "deezer": 112820
+  },
+  {
+   "artist": "Hilary Hahn",
+   "title": "Paganini: Violin Concerto No. 1",
+   "year": 2006,
+   "set": "classical",
+   "deezer": 74439372
+  },
+  {
+   "artist": "Nicola Benedetti",
+   "title": "Silver Violin",
+   "year": 2012,
+   "set": "classical",
+   "deezer": 321095777
+  },
+  {
+   "artist": "Lang Lang",
+   "title": "Piano Book 2",
+   "year": 2023,
+   "set": "classical",
+   "deezer": 807816731
+  },
+  {
+   "artist": "Lang Lang",
+   "title": "Disney Book",
+   "year": 2023,
+   "set": "classical",
+   "deezer": 485343325
+  },
+  {
+   "artist": "Lang Lang",
+   "title": "The Chopin Album",
+   "year": 2012,
+   "set": "classical",
+   "deezer": 7066164
+  },
+  {
+   "artist": "Khatia Buniatishvili",
+   "title": "Labyrinth",
+   "year": 2020,
+   "set": "classical",
+   "deezer": 174718162
+  },
+  {
+   "artist": "Yuja Wang",
+   "title": "Sonatas & Etudes",
+   "year": 2009,
+   "set": "classical",
+   "deezer": 605819
+  },
+  {
+   "artist": "Yuja Wang",
+   "title": "The Vienna Recital",
+   "year": 2024,
+   "set": "classical",
+   "deezer": 539463572
+  },
+  {
+   "artist": "Víkingur Ólafsson",
+   "title": "Debussy Rameau",
+   "year": 2020,
+   "set": "classical",
+   "deezer": 137558022
+  },
+  {
+   "artist": "Víkingur Ólafsson",
+   "title": "Mozart & Contemporaries",
+   "year": 2021,
+   "set": "classical",
+   "deezer": 254625462
+  },
+  {
+   "artist": "Víkingur Ólafsson",
+   "title": "Goldberg Variations",
+   "year": 2023,
+   "set": "classical",
+   "deezer": 454988065
+  },
+  {
+   "artist": "Alice Sara Ott",
+   "title": "Echoes of Life",
+   "year": 2021,
+   "set": "classical",
+   "deezer": 483095565
+  },
+  {
+   "artist": "Hélène Grimaud",
+   "title": "Memory",
+   "year": 2018,
+   "set": "classical",
+   "deezer": 73301342
+  },
+  {
+   "artist": "Philip Glass",
+   "title": "Koyaanisqatsi",
+   "year": 1983,
+   "set": "classical",
+   "deezer": 231840
+  },
+  {
+   "artist": "Philip Glass",
+   "title": "Solo Piano",
+   "year": 1989,
+   "set": "classical",
+   "deezer": 116040
+  },
+  {
+   "artist": "Philip Glass",
+   "title": "Einstein on the Beach",
+   "year": 1979,
+   "set": "classical",
+   "deezer": 7061834
+  },
+  {
+   "artist": "Steve Reich",
+   "title": "Different Trains",
+   "year": 1989,
+   "set": "classical",
+   "deezer": 711383
+  },
+  {
+   "artist": "Arvo Pärt",
+   "title": "Alina",
+   "year": 1999,
+   "set": "classical",
+   "deezer": 6450669
+  },
+  {
+   "artist": "Arvo Pärt",
+   "title": "Spiegel im Spiegel",
+   "year": 2019,
+   "set": "classical",
+   "deezer": 455353555
+  },
+  {
+   "artist": "Henryk Górecki",
+   "title": "Symphony No. 3 \"Symphony of Sorrowful Songs\"",
+   "year": 1992,
+   "set": "classical",
+   "deezer": 83823312
+  },
+  {
+   "artist": "John Adams",
+   "title": "Harmonielehre",
+   "year": 1985,
+   "set": "classical",
+   "deezer": 365473
+  },
+  {
+   "artist": "Max Richter",
+   "title": "Memoryhouse",
+   "year": 2002,
+   "set": "classical",
+   "deezer": 232940232
+  },
+  {
+   "artist": "Max Richter",
+   "title": "Infra",
+   "year": 2010,
+   "set": "classical",
+   "deezer": 320916997
+  },
+  {
+   "artist": "Max Richter",
+   "title": "Voices",
+   "year": 2020,
+   "set": "classical",
+   "deezer": 219580112
+  },
+  {
+   "artist": "Max Richter",
+   "title": "Songs from Before",
+   "year": 2006,
+   "set": "classical",
+   "deezer": 320937267
+  },
+  {
+   "artist": "Max Richter",
+   "title": "The Leftovers",
+   "year": 2015,
+   "set": "classical",
+   "deezer": 90101572
+  },
+  {
+   "artist": "Ludovico Einaudi",
+   "title": "Le Onde",
+   "year": 1996,
+   "set": "classical",
+   "deezer": 165866432
+  },
+  {
+   "artist": "Ludovico Einaudi",
+   "title": "Nightbook",
+   "year": 2009,
+   "set": "classical",
+   "deezer": 669283
+  },
+  {
+   "artist": "Ludovico Einaudi",
+   "title": "In a Time Lapse",
+   "year": 2013,
+   "set": "classical",
+   "deezer": 6211583
+  },
+  {
+   "artist": "Ludovico Einaudi",
+   "title": "Seven Days Walking",
+   "year": 2019,
+   "set": "classical",
+   "deezer": 111244692
+  },
+  {
+   "artist": "Ludovico Einaudi",
+   "title": "Underwater",
+   "year": 2022,
+   "set": "classical",
+   "deezer": 287542182
+  },
+  {
+   "artist": "Ludovico Einaudi",
+   "title": "Islands: Essential Einaudi",
+   "year": 2011,
+   "set": "classical",
+   "deezer": 6788962
+  },
+  {
+   "artist": "Yiruma",
+   "title": "From the Yellow Room",
+   "year": 2006,
+   "set": "classical",
+   "deezer": 104812282
+  },
+  {
+   "artist": "Yiruma",
+   "title": "P.N.O.N.I",
+   "year": 2008,
+   "set": "classical",
+   "deezer": 125504042
+  },
+  {
+   "artist": "Ólafur Arnalds",
+   "title": "Found Songs",
+   "year": 2009,
+   "set": "classical",
+   "deezer": 86038922
+  },
+  {
+   "artist": "Ólafur Arnalds",
+   "title": "Broadchurch",
+   "year": 2013,
+   "set": "classical",
+   "deezer": 39233931
+  },
+  {
+   "artist": "Ólafur Arnalds",
+   "title": "some kind of peace",
+   "year": 2020,
+   "set": "classical",
+   "deezer": 182976112
+  },
+  {
+   "artist": "Nils Frahm",
+   "title": "Felt",
+   "year": 2011,
+   "set": "classical",
+   "deezer": 85947042
+  },
+  {
+   "artist": "Nils Frahm",
+   "title": "Screws",
+   "year": 2012,
+   "set": "classical",
+   "deezer": 86033952
+  },
+  {
+   "artist": "Nils Frahm",
+   "title": "All Melody",
+   "year": 2018,
+   "set": "classical",
+   "deezer": 86017202
+  },
+  {
+   "artist": "Jóhann Jóhannsson",
+   "title": "Orphée",
+   "year": 2016,
+   "set": "classical",
+   "deezer": 14047400
+  },
+  {
+   "artist": "Jóhann Jóhannsson",
+   "title": "Englabörn",
+   "year": 2002,
+   "set": "classical",
+   "deezer": 1009995601
+  },
+  {
+   "artist": "Hildur Guðnadóttir",
+   "title": "Chernobyl",
+   "year": 2019,
+   "set": "classical",
+   "deezer": 98188932
+  },
+  {
+   "artist": "Dustin O'Halloran",
+   "title": "Lumiere",
+   "year": 2011,
+   "set": "classical",
+   "deezer": 423933277
+  },
+  {
+   "artist": "Poppy Ackroyd",
+   "title": "Escapement",
+   "year": 2012,
+   "set": "classical",
+   "deezer": 537898212
+  },
+  {
+   "artist": "Hania Rani",
+   "title": "Home",
+   "year": 2020,
+   "set": "classical",
+   "deezer": 248919702
+  },
+  {
+   "artist": "Alexis Ffrench",
+   "title": "Evolution",
+   "year": 2018,
+   "set": "classical",
+   "deezer": 65184632
+  },
+  {
+   "artist": "Rachel Portman",
+   "title": "Ever",
+   "year": 2024,
+   "set": "classical",
+   "deezer": 141634922
+  },
+  {
+   "artist": "Joep Beving",
+   "title": "Prehension",
+   "year": 2017,
+   "set": "classical",
+   "deezer": 39231321
+  },
+  {
+   "artist": "Erik Satie",
+   "title": "Satie: Piano Works",
+   "year": 1990,
+   "set": "classical",
+   "deezer": 14656168
+  },
+  {
+   "artist": "Kronos Quartet",
+   "title": "Black Angels",
+   "year": 1990,
+   "set": "classical",
+   "deezer": 500882
+  },
+  {
+   "artist": "Wim Mertens",
+   "title": "Struggle for Pleasure",
+   "year": 1983,
+   "set": "classical",
+   "deezer": 9345012
+  },
+  {
+   "artist": "Michael Nyman",
+   "title": "The Piano",
+   "year": 1993,
+   "set": "classical",
+   "deezer": 319700
+  },
+  {
+   "artist": "Craig Armstrong",
+   "title": "The Space Between Us",
+   "year": 1998,
+   "set": "classical",
+   "deezer": 10472838
+  },
+  {
+   "artist": "Zbigniew Preisner",
+   "title": "Requiem for My Friend",
+   "year": 1998,
+   "set": "classical",
+   "deezer": 1667709
+  },
+  {
+   "artist": "Karl Jenkins",
+   "title": "Adiemus: Songs of Sanctuary",
+   "year": 1995,
+   "set": "classical",
+   "deezer": 82874862
+  },
+  {
+   "artist": "Karl Jenkins",
+   "title": "The Armed Man: A Mass for Peace",
+   "year": 2001,
+   "set": "classical",
+   "deezer": 83403262
+  },
+  {
+   "artist": "Eric Whitacre",
+   "title": "Light & Gold",
+   "year": 2010,
+   "set": "classical",
+   "deezer": 664630
+  },
+  {
+   "artist": "Morten Lauridsen",
+   "title": "Lux Aeterna",
+   "year": 1998,
+   "set": "classical",
+   "deezer": 467100435
+  },
+  {
+   "artist": "The Sixteen",
+   "title": "Allegri: Miserere",
+   "year": 2003,
+   "set": "classical",
+   "deezer": 6423833
+  },
+  {
+   "artist": "Tallis Scholars",
+   "title": "Allegri: Miserere",
+   "year": 1980,
+   "set": "classical",
+   "deezer": 134892972
+  },
+  {
+   "artist": "Gabriel Fauré",
+   "title": "Fauré: Requiem",
+   "year": 1985,
+   "set": "classical",
+   "deezer": 6423733
+  },
+  {
+   "artist": "Andrea Bocelli",
+   "title": "Sogno",
+   "year": 1999,
+   "set": "classical",
+   "deezer": 310966837
+  },
+  {
+   "artist": "Andrea Bocelli",
+   "title": "Sacred Arias",
+   "year": 1999,
+   "set": "classical",
+   "deezer": 233556462
+  },
+  {
+   "artist": "Andrea Bocelli",
+   "title": "Amore",
+   "year": 2006,
+   "set": "classical",
+   "deezer": 9564940
+  },
+  {
+   "artist": "Il Divo",
+   "title": "Il Divo",
+   "year": 2004,
+   "set": "classical",
+   "deezer": 96374
+  },
+  {
+   "artist": "Sarah Brightman",
+   "title": "Time to Say Goodbye",
+   "year": 1997,
+   "set": "classical",
+   "deezer": 1233249
+  },
+  {
+   "artist": "Katherine Jenkins",
+   "title": "Premiere",
+   "year": 2004,
+   "set": "classical",
+   "deezer": 257485
+  },
+  {
+   "artist": "André Rieu",
+   "title": "Strauss & Co",
+   "year": 1994,
+   "set": "classical",
+   "deezer": 650602821
+  },
+  {
+   "artist": "Vanessa-Mae",
+   "title": "The Violin Player",
+   "year": 1995,
+   "set": "classical",
+   "deezer": 99103742
+  },
+  {
+   "artist": "2CELLOS",
+   "title": "2Cellos",
+   "year": 2011,
+   "set": "classical",
+   "deezer": 8294598
+  },
+  {
+   "artist": "2CELLOS",
+   "title": "Score",
+   "year": 2017,
+   "set": "classical",
+   "deezer": 15658512
+  },
+  {
+   "artist": "The Piano Guys",
+   "title": "The Piano Guys",
+   "year": 2012,
+   "set": "classical",
+   "deezer": 6103501
   }
  ]
 }
