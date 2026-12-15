@@ -1,5 +1,5 @@
 {
- "source": "Added by request: whole discographies (Rush, live albums included; Indochine's studio albums), albums an artist's top five miss (PSY's, some kept without previews where Deezer cannot play them), The Amazing Digital Circus music, and hit singles that are on no album (Ren's Hi Ren, Geoff Castellucci's covers). Each keeps its artist and goes in the set given.",
+ "source": "Added by request: whole discographies (Rush, live albums included; Indochine's studio albums), albums an artist's top five miss (PSY's, some kept without previews where Deezer cannot play them), The Amazing Digital Circus music, and hit singles that are on no album (Ren's Hi Ren, Geoff Castellucci's covers). Each keeps its artist and goes in the set given, and famous live jazz albums (Waltz for Debby, The Köln Concert, Ellington at Newport and more).",
  "albums": [
   {
    "artist": "Rush",
@@ -1082,6 +1082,206 @@
    "year": 1991,
    "set": "blues",
    "deezer": 114677
+  },
+  {
+   "artist": "Bill Evans",
+   "title": "Sunday at the Village Vanguard",
+   "year": 1961,
+   "set": "jazz",
+   "deezer": 125746,
+   "live": true
+  },
+  {
+   "artist": "Bill Evans",
+   "title": "Waltz for Debby",
+   "year": 1962,
+   "set": "jazz",
+   "deezer": 126240,
+   "live": true
+  },
+  {
+   "artist": "Bill Evans",
+   "title": "At the Montreux Jazz Festival",
+   "year": 1968,
+   "set": "jazz",
+   "deezer": 70483862,
+   "live": true
+  },
+  {
+   "artist": "Keith Jarrett",
+   "title": "The Köln Concert",
+   "year": 1975,
+   "set": "jazz",
+   "deezer": 125834,
+   "live": true
+  },
+  {
+   "artist": "Duke Ellington",
+   "title": "Ellington at Newport",
+   "year": 1956,
+   "set": "jazz",
+   "deezer": 10517468,
+   "live": true
+  },
+  {
+   "artist": "The Dave Brubeck Quartet",
+   "title": "Jazz at Oberlin",
+   "year": 1953,
+   "set": "jazz",
+   "deezer": 547988552,
+   "live": true
+  },
+  {
+   "artist": "Cannonball Adderley",
+   "title": "The Cannonball Adderley Quintet in San Francisco",
+   "year": 1959,
+   "set": "jazz",
+   "deezer": 387405,
+   "live": true
+  },
+  {
+   "artist": "Cannonball Adderley",
+   "title": "Mercy, Mercy, Mercy! Live at \"The Club\"",
+   "year": 1967,
+   "set": "jazz",
+   "deezer": 301833,
+   "live": true
+  },
+  {
+   "artist": "Art Blakey",
+   "title": "A Night at Birdland, Vol. 1",
+   "year": 1954,
+   "set": "jazz",
+   "deezer": 8929111,
+   "live": true
+  },
+  {
+   "artist": "Sonny Rollins",
+   "title": "A Night at the Village Vanguard",
+   "year": 1958,
+   "set": "jazz",
+   "deezer": 311664,
+   "live": true
+  },
+  {
+   "artist": "John Coltrane",
+   "title": "Live at the Village Vanguard",
+   "year": 1962,
+   "set": "jazz",
+   "deezer": 102684,
+   "live": true
+  },
+  {
+   "artist": "John Coltrane",
+   "title": "Live at Birdland",
+   "year": 1964,
+   "set": "jazz",
+   "deezer": 80673142,
+   "live": true
+  },
+  {
+   "artist": "Miles Davis",
+   "title": "Miles Davis at Carnegie Hall",
+   "year": 1962,
+   "set": "jazz",
+   "apple": 205999347,
+   "live": true
+  },
+  {
+   "artist": "Miles Davis",
+   "title": "\"Four\" & More",
+   "year": 1966,
+   "set": "jazz",
+   "deezer": 107573,
+   "live": true
+  },
+  {
+   "artist": "Ella Fitzgerald",
+   "title": "Ella in Berlin: Mack the Knife",
+   "year": 1960,
+   "set": "jazz",
+   "deezer": 79090112,
+   "live": true
+  },
+  {
+   "artist": "Erroll Garner",
+   "title": "Concert by the Sea",
+   "year": 1955,
+   "set": "jazz",
+   "deezer": 121318,
+   "live": true
+  },
+  {
+   "artist": "Ahmad Jamal",
+   "title": "At the Pershing: But Not for Me",
+   "year": 1958,
+   "set": "jazz",
+   "deezer": 81457122,
+   "live": true
+  },
+  {
+   "artist": "Wes Montgomery",
+   "title": "Smokin' at the Half Note",
+   "year": 1965,
+   "set": "jazz",
+   "deezer": 144486322,
+   "live": true
+  },
+  {
+   "artist": "Oscar Peterson",
+   "title": "At the Stratford Shakespearean Festival",
+   "year": 1956,
+   "set": "jazz",
+   "deezer": 685659,
+   "live": true
+  },
+  {
+   "artist": "Thelonious Monk",
+   "title": "Misterioso",
+   "year": 1958,
+   "set": "jazz",
+   "deezer": 3198451,
+   "live": true
+  },
+  {
+   "artist": "Eric Dolphy",
+   "title": "At the Five Spot, Vol. 1",
+   "year": 1961,
+   "set": "jazz",
+   "deezer": 160651,
+   "live": true
+  },
+  {
+   "artist": "Les McCann & Eddie Harris",
+   "title": "Swiss Movement",
+   "year": 1969,
+   "set": "jazz",
+   "deezer": 7688820,
+   "live": true
+  },
+  {
+   "artist": "Benny Goodman",
+   "title": "The Famous 1938 Carnegie Hall Jazz Concert",
+   "year": 1950,
+   "set": "jazz",
+   "deezer": 6942624,
+   "live": true
+  },
+  {
+   "artist": "Charles Mingus",
+   "title": "Mingus at Antibes",
+   "year": 1976,
+   "set": "jazz",
+   "deezer": 86848,
+   "live": true
+  },
+  {
+   "artist": "Dexter Gordon",
+   "title": "Homecoming: Live at the Village Vanguard",
+   "year": 1977,
+   "set": "jazz",
+   "deezer": 8305106,
+   "live": true
   }
  ]
 }
