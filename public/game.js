@@ -1441,24 +1441,43 @@ function craftAll() {
 
 // ---------- achievements ----------
 // Long-term goals. Each pays coins once, the moment it's reached.
-const ACH_TIERS = (key, name, text, get, steps) => steps.map(([n, pay], i) => ({ key: `${key}${n}`, group: key, name: `${name} ${['I', 'II', 'III', 'IV', 'V', 'VI'][i]}`, text: text(n), n, pay, get }));
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const ACH_TIERS = (key, name, text, get, steps) => steps.map(([n, pay], i) => ({ key: `${key}${n}`, group: key, name: steps.length > 1 ? `${name} ${NUMERALS[i]}` : name, text: text(n), n, pay, get }));
 const genresHad = () => { const c = crateCounts(); return SET_LIST.filter(s => c.have[s.key] > 0).length; };
 const artistsDone = () => ARTISTS.filter(r => r.albums.length && r.albums.every(a => artistAlbumDone(r, a))).length;
+const ownedCards = () => distinct().map(id => BY_ID[id]);
+const ownedWhere = test => ownedCards().filter(test).length;
+const albumsWhere = test => ALBUMS.filter(a => test(a) && complete(a)).length;
 // Built at boot, once the sets are known.
 let ACHS = [];
 const buildAchs = () => ACHS = [
-  ...ACH_TIERS('songs', 'Crate Digger', n => `Collect ${fmt(n)} different songs`, () => distinct().length, [[100, 100], [500, 250], [1000, 500], [2500, 1000], [5000, 2500], [10000, 5000]]),
-  ...ACH_TIERS('albums', 'Completist', n => `Complete ${fmt(n)} album${n > 1 ? 's' : ''}`, () => albumsDone().length, [[1, 100], [10, 300], [25, 600], [50, 1200], [100, 2500], [250, 6000]]),
-  ...ACH_TIERS('crates', 'Regular', n => `Open ${fmt(n)} crates`, () => S.opened, [[10, 100], [100, 400], [500, 1500], [1000, 3000]]),
-  ...ACH_TIERS('diamonds', 'Diamond Hands', n => `Pull ${fmt(n)} Diamond card${n > 1 ? 's' : ''}`, () => (S.stats?.pulls || [])[4] || 0, [[1, 200], [10, 800], [50, 3000]]),
-  ...ACH_TIERS('foils', 'Shiny', n => `Own ${fmt(n)} foil songs`, () => distinct().filter(id => S.owned[id].f > 0).length, [[10, 150], [50, 500], [200, 2000]]),
-  ...ACH_TIERS('clash', 'Chart Topper', n => `Win ${fmt(n)} Chart Clash game${n > 1 ? 's' : ''}`, () => S.clash.w, [[1, 100], [10, 400], [50, 1500]]),
-  ...ACH_TIERS('drop', 'Golden Ears', n => `Name ${fmt(n)} songs right in Needle Drop`, () => S.drop?.right || 0, [[10, 150], [100, 600], [500, 2500]]),
-  ...ACH_TIERS('streak', 'Every Day', n => `Finish every daily goal ${n} days running`, () => S.stats?.bestStreak || 0, [[3, 200], [7, 600], [30, 3000]]),
-  ...ACH_TIERS('artists', 'Discography', n => `Complete every album of ${n} artist${n > 1 ? 's' : ''}`, artistsDone, [[1, 300], [10, 1500], [50, 6000]]),
+  ...ACH_TIERS('songs', 'Crate Digger', n => `Collect ${fmt(n)} different songs`, () => distinct().length, [[100, 100], [500, 250], [1000, 500], [2500, 1000], [5000, 2500], [10000, 5000], [25000, 10000], [50000, 20000], [100000, 50000]]),
+  ...ACH_TIERS('albums', 'Completist', n => `Complete ${fmt(n)} album${n > 1 ? 's' : ''}`, () => albumsDone().length, [[1, 100], [10, 300], [25, 600], [50, 1200], [100, 2500], [250, 6000], [500, 12000], [1000, 25000]]),
+  ...ACH_TIERS('crates', 'Regular', n => `Open ${fmt(n)} crates`, () => S.opened, [[10, 100], [100, 400], [500, 1500], [1000, 3000], [2500, 6000], [5000, 12000]]),
+  ...ACH_TIERS('diamonds', 'Diamond Hands', n => `Pull ${fmt(n)} Diamond card${n > 1 ? 's' : ''}`, () => (S.stats?.pulls || [])[4] || 0, [[1, 200], [10, 800], [50, 3000], [250, 8000], [1000, 25000]]),
+  ...ACH_TIERS('diamondset', 'Diamond Collection', n => `Own ${fmt(n)} different Diamond songs`, () => ownedWhere(c => c.rarity === 4), [[10, 300], [50, 1000], [250, 4000], [1000, 15000]]),
+  ...ACH_TIERS('platinum', 'Platinum Shelf', n => `Own ${fmt(n)} different Platinum songs`, () => ownedWhere(c => c.rarity === 3), [[25, 200], [100, 600], [500, 2500], [2500, 10000]]),
+  ...ACH_TIERS('foils', 'Shiny', n => `Own ${fmt(n)} foil songs`, () => distinct().filter(id => S.owned[id].f > 0).length, [[10, 150], [50, 500], [200, 2000], [1000, 6000]]),
+  ...ACH_TIERS('goldrec', 'Gold Record', n => `Complete ${n} album${n > 1 ? 's' : ''} with every song in foil`, () => albumsWhere(a => a.songs.every(id => owned(id)?.f > 0)), [[1, 500], [10, 3000], [50, 12000]]),
+  ...ACH_TIERS('no1s', 'Number One Fan', n => `Own ${fmt(n)} Billboard No. 1 hit${n > 1 ? 's' : ''}`, () => ownedWhere(c => c.no1), [[1, 100], [25, 600], [100, 2500], [300, 8000]]),
+  ...ACH_TIERS('rssongs', 'Rolling Stone', n => `Own ${n} of Rolling Stone's 500 Greatest Songs`, () => ownedWhere(c => c.rs), [[1, 100], [25, 500], [100, 2000], [250, 5000], [500, 15000]]),
+  ...ACH_TIERS('rsalbums', 'Hall of Fame', n => `Complete ${n} of Rolling Stone's 500 Greatest Albums`, () => albumsWhere(a => a.rs), [[1, 300], [10, 1500], [50, 6000], [100, 12000]]),
+  ...ACH_TIERS('aoty', 'And the Grammy Goes To', n => `Complete ${n} Grammy Album${n > 1 ? 's' : ''} of the Year`, () => albumsWhere(a => a.aoty), [[1, 300], [10, 2000], [25, 6000]]),
+  ...ACH_TIERS('oldies', 'Golden Oldies', n => `Own ${fmt(n)} songs released before 1960`, () => ownedWhere(c => c.year && c.year < 1960), [[10, 150], [100, 800], [500, 3000]]),
+  ...ACH_TIERS('decades', 'Time Traveller', n => n >= DECADES.length ? 'Own a song from every decade' : `Own songs from ${n} different decades`, () => { const c = crateCounts(); return DECADES.filter(d => c.have[d.key] > 0).length; }, [[4, 200], [DECADES.length, 800]]),
+  ...ACH_TIERS('live', 'Front Row', n => `Own ${fmt(n)} songs from live albums`, () => ownedWhere(c => ALBUM[c.album]?.live), [[10, 150], [100, 800], [500, 3000]]),
+  ...ACH_TIERS('names', 'Name Dropper', n => `Own songs by ${fmt(n)} different artists`, () => new Set(ownedCards().map(c => c.artist)).size, [[50, 200], [250, 800], [1000, 3000], [5000, 12000]]),
+  ...ACH_TIERS('specialist', 'Specialist', n => `Own ${fmt(n)} songs from a single crate`, () => { const c = crateCounts(); return Math.max(0, ...SET_LIST.map(s => c.have[s.key] || 0)); }, [[250, 300], [1000, 1200], [5000, 5000], [10000, 12000]]),
+  ...ACH_TIERS('clash', 'Chart Topper', n => `Win ${fmt(n)} Chart Clash game${n > 1 ? 's' : ''}`, () => S.clash.w, [[1, 100], [10, 400], [50, 1500], [250, 5000]]),
+  ...ACH_TIERS('drop', 'Golden Ears', n => `Name ${fmt(n)} songs right in Needle Drop`, () => S.drop?.right || 0, [[10, 150], [100, 600], [500, 2500], [2000, 8000]]),
+  ...ACH_TIERS('perfect', 'Perfect Pitch', () => 'Name all 5 songs right in one Needle Drop round', () => S.drop?.best || 0, [[5, 500]]),
+  ...ACH_TIERS('streak', 'Every Day', n => `Finish every daily goal ${n} days running`, () => S.stats?.bestStreak || 0, [[3, 200], [7, 600], [30, 3000], [100, 10000]]),
+  ...ACH_TIERS('artists', 'Discography', n => `Complete every album of ${n} artist${n > 1 ? 's' : ''}`, artistsDone, [[1, 300], [10, 1500], [50, 6000], [100, 12000], [250, 25000]]),
   ...ACH_TIERS('genres', 'Eclectic', n => n >= SET_LIST.length ? 'Own a song from every crate' : `Own songs from ${n} different crates`, genresHad, [[10, 200], [SET_LIST.length, 800]]),
-  ...ACH_TIERS('trades', 'Wheeler-Dealer', n => `Trade in duplicates ${n} time${n > 1 ? 's' : ''}`, () => S.stats?.trades || 0, [[1, 100], [25, 600]]),
-  ...ACH_TIERS('crafted', 'Polisher', n => `Make ${n} foil${n > 1 ? 's' : ''} from duplicates`, () => S.stats?.crafted || 0, [[1, 100], [25, 600]]),
+  ...ACH_TIERS('colls', 'Curator', n => `Claim ${n} collection reward${n > 1 ? 's' : ''}`, () => Object.values(S.colls || {}).reduce((a, b) => a + b, 0), [[1, 100], [10, 600], [25, 2000]]),
+  ...ACH_TIERS('rich', 'High Roller', n => `Have ${fmt(n)} coins at once`, () => S.coins, [[10000, 500], [100000, 3000], [1000000, 20000]]),
+  ...ACH_TIERS('trades', 'Wheeler-Dealer', n => `Trade in duplicates ${n} time${n > 1 ? 's' : ''}`, () => S.stats?.trades || 0, [[1, 100], [25, 600], [100, 1500], [500, 5000]]),
+  ...ACH_TIERS('crafted', 'Polisher', n => `Make ${n} foil${n > 1 ? 's' : ''} from duplicates`, () => S.stats?.crafted || 0, [[1, 100], [25, 600], [100, 1500], [500, 5000]]),
 ];
 // Achievements and crate milestones are checked a moment after the save changes, and not while a
 // crate is being opened, so nothing gives away a card before it flips.
@@ -1480,7 +1499,7 @@ function checkRewards() {
   S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue();
   renderWallet();
   const pay = got.reduce((n, a) => n + a.pay, 0);
-  const msg = [got.length === 1 ? `Achievement: ${got[0].name}. +${fmt(pay)} coins` : got.length ? `${got.length} achievements: ${got.map(a => a.name).join(', ')}. +${fmt(pay)} coins` : '', ...steps].filter(Boolean).join(' · ');
+  const msg = [got.length === 1 ? `Achievement: ${got[0].name}. +${fmt(pay)} coins` : got.length > 3 ? `${got.length} achievements. +${fmt(pay)} coins` : got.length ? `${got.length} achievements: ${got.map(a => a.name).join(', ')}. +${fmt(pay)} coins` : '', ...steps].filter(Boolean).join(' · ');
   toast(msg);
   if (!$('#view-dig').hidden) renderCrates();
 }
