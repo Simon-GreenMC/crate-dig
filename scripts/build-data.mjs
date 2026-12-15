@@ -153,7 +153,8 @@ const COMPILATION = new RegExp([
   /b[- ]sides|\brarities\b|\barchives\b|peel sessions|demo album|retrospect|underground years|dead formats|very beast|\balive at\b|soundtrack \+ score/, // odds and ends
   /grandes (é|e)xitos|mejores (é|e)xitos|(é|e)xitos para siempre|de colecci[oó]n|historia de (la|un)|la esencia de|20th century masters?|premiadas|\b2 ?en ?1\b|o melhor d[oa]|los grandes temas|early recordings|milestones of jazz|cool classics|dance masters/, // Latin label compilations
   /riverside profiles|jazz profiles?\b|verve jazz masters|super ep\b|djangologie|jazz immortal|memorial,? (album|vol)|ken burns jazz|finest in jazz|\b2-fer\b|the great st[ée]phane grappelli|i got that swing/, // jazz label compilations
-  /\btour 20\d\d\b|\b(19|20)\d\d\.\d\d\.\d\d\b|\b(at|in) (tokyo|kyocera|nippon) (dome|budokan)|\bextra edition\b|\bsux sessions\b/, // dated tour/live recordings, reissues
+  /\btour 20\d\d\b|\b(19|20)\d\d\.\d\d\.\d\d\b|\b(at|in) (tokyo|kyocera|nippon) (dome|budokan)|\bsux sessions\b/, // dated tour/live recordings, reissues
+  /jhankar|\(karaoke\)|karaoke tracks|golden (melodies|years|era)\b|legend forever|forever legend|kishore kumar: the legend|rare kishore|rare gems|timeless at 50|celebrating the legend|audiobiography|\b(romantic|heroic|rain|burlesque|baila|guitar|supernatural) songs of\b|lullabies of maestro|romantic (songs|safar|moods)\b|superhits|\b(party|punjabi) mix\b|nusrat's \(club mix\)|\bsings,? vol|world class classics|(summer|magical) melodies|melodies that always|open stage melodies|melodic masters|revival,? vol|classical revival|pancham beats|showcase southasia|treasures nusrat|unforgettable evening|^nusrat fateh ali khan,? vol|^tribute to asha|^a tribute to kk|the melody of r\.?d|ilaiyaraaja's classics|personal memories|asha reveals|marathi classics/, // Indian label compilations, Jhankar remakes
   /platinum edition|total recall vol|over the years vol|black label reggae|the pama years|reggae (masters|legends|jamdown)\b|trojan classics|early years vol|dub master vol|great reggae musicians|dancehall generals|\bselects reggae|^dancehall: |clarks de mix ?tape|trend setterz|\bcoffret\b|reedit series|alive and well at|au th[ée][âa]tre|deezer sessions|\breggae-up\b|\briddims?\b(?! (wise|machine|time))/, // reggae label series, riddim compilations
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
@@ -346,7 +347,10 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       || (a.rg?.['secondary-types'] || []).some(t => t === 'Compilation' || t === 'Live'));
     // A live album keeps its live recordings, and its songs say Live in their titles later on.
     const live = !!a.listed?.live || (a.rg?.['secondary-types'] || []).includes('Live') || /\blive\b/i.test(a.title);
-    const liveOk = t => live && !extra({ ...t, title_version: (t.title_version || t.title.slice((t.title_short || '').length)).replace(/\b(live|acoustic|unplugged)\b/gi, '') });
+    // A listed live album keeps the takes its record used (Waltz for Debby's Take 2, Sonny Rollins's
+    // Evening Take), one of each song; alternate takes stay out.
+    const liveWords = a.listed?.live ? /\b(live|acoustic|unplugged|takes?|afternoon|evening)\b/gi : /\b(live|acoustic|unplugged)\b/gi;
+    const liveOk = t => live && !extra({ ...t, title_version: (t.title_version || t.title.slice((t.title_short || '').length)).replace(liveWords, '') });
     const listedHere = (listed?.songs || []).filter(x => x.album === a.id).map(x => x.title);
     // A listed album's track Deezer cannot play takes another release's recording of the song when
     // Deezer has one (PSY's Gangnam Style EP plays the single's); otherwise it stays without a preview.
@@ -367,7 +371,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       if (mute) Object.assign(t, { link: null, rank: 0 });
       const sid = t.apple ? 'p' + t.id : t.mbOnly || mute ? 'm' + t.id : a.mbBuilt ? `v${t.id}-${String(a.id).slice(1)}` : 't' + t.id;
       if ((t.readable === false && !mute) || (extra(t) && !isListed && !liveOk(t)) || seen.has(sid)) return;
-      if (mute && chosen.some(c => keyOf(c) === key)) return;
+      if ((mute || a.listed?.live) && chosen.some(c => keyOf(c) === key)) return;
       // Another version of a song the same artist already has here (a 12" mix on Dirty Dancing).
       if (ost && chosen.some(c => keyOf(c) === key && c.artist?.id === t.artist?.id)) return;
       // A title an earlier album already has waits in reserve: if this album's original tracklist
