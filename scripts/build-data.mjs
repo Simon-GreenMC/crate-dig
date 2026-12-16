@@ -158,6 +158,7 @@ const COMPILATION = new RegExp([
   /\b\d+ grandes sucessos|^grandes sucessos$|^bis - |essencial \(box\)|^o melhor\b|\b\d+ sucessos|^meus momentos|^vinteum|grandes mestres da mpb|^série aplauso|golden japanese album|^retirante, vol|^duetos com|raro & inédito|100 anos de música|^chico 50 anos/, // Brazilian label compilations
   /platinum edition|total recall vol|over the years vol|black label reggae|the pama years|reggae (masters|legends|jamdown)\b|trojan classics|early years vol|dub master vol|great reggae musicians|dancehall generals|\bselects reggae|^dancehall: |clarks de mix ?tape|trend setterz|\bcoffret\b|reedit series|alive and well at|au th[ée][âa]tre|deezer sessions|\breggae-up\b|\briddims?\b(?! (wise|machine|time))/, // reggae label series, riddim compilations
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
+  /\((trilha sonora original em portugu[eê]s|banda sonora original en castellano|vietnamese original motion picture soundtrack)\)/, // dubbed editions of an English soundtrack
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
 ].map(r => r.source).join('|'), 'i');
