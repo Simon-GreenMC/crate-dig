@@ -158,7 +158,6 @@ const COMPILATION = new RegExp([
   /\b\d+ grandes sucessos|^grandes sucessos$|^bis - |essencial \(box\)|^o melhor\b|\b\d+ sucessos|^meus momentos|^vinteum|grandes mestres da mpb|^série aplauso|golden japanese album|^retirante, vol|^duetos com|raro & inédito|100 anos de música|^chico 50 anos/, // Brazilian label compilations
   /platinum edition|total recall vol|over the years vol|black label reggae|the pama years|reggae (masters|legends|jamdown)\b|trojan classics|early years vol|dub master vol|great reggae musicians|dancehall generals|\bselects reggae|^dancehall: |clarks de mix ?tape|trend setterz|\bcoffret\b|reedit series|alive and well at|au th[ée][âa]tre|deezer sessions|\breggae-up\b|\briddims?\b(?! (wise|machine|time))/, // reggae label series, riddim compilations
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
-  /\((trilha sonora original em portugu[eê]s|banda sonora original en castellano|vietnamese original motion picture soundtrack)\)/, // dubbed editions of an English soundtrack
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
 ].map(r => r.source).join('|'), 'i');
@@ -1001,6 +1000,26 @@ async function main() {
   if (twins.size) {
     keepOnly(albums, a => !twins.has(a.id));
     keepOnly(songs, s => !twins.has(s.album));
+  }
+  // Dubbed editions of a soundtrack (Toy Story 4 in Portuguese, Polish, Vietnamese…) go when the
+  // artist has the original album of the same name; an original in another language stays.
+  const LANGS = 'japanese|korean|vietnamese|thai|chinese|mandarin|cantonese|taiwanese|hindi|tamil|telugu|german|deutsche[rn]?|french|fran[cç]aise?|italian|italiano|spanish|espa[ñn]ol|castellano|castilian|latin american|latino|portuguese|portugu[eê]s|brasil(eir[ao])?|brazilian|polish|dutch|nederlandse?|flemish|danish|dansk|swedish|svensk|norwegian|norsk|finnish|suomi|russian|ukrainian|czech|hungarian|greek|romanian|turkish|hebrew|arabic|indonesian|malay|filipino';
+  const DUB = new RegExp(`(?<![\\p{L}])(trilha sonora|banda sonora|colonna sonora|bande originale|ścieżka dźwiękowa|filmmusik|film-?soundtrack|originalsoundtrack|originele soundtrack|soundtrack z filmu|dubbed|doblaje|japan release|(${LANGS})\\b[^)\\]]*\\b(soundtrack|version|versi[oó]n|release|cast))\\b|\\b(en|em|auf|in) (${LANGS})\\b`, 'iu');
+  const ENGLISH = /\b(soundtrack|motion picture|music from|original score|cast recording)\b/i;
+  const titleBase = t => t.toLowerCase().split(/\s*[([]|\s+[-–—]\s+/)[0].trim();
+  const extra = t => (t.match(/[([]([^)\]]*)[)\]]/g) || []).join(' ');
+  const dubs = new Set();
+  const byArtistTitle = new Map();
+  for (const a of albums) { const k = a.artist + '\u0000' + titleBase(a.title); if (!byArtistTitle.has(k)) byArtistTitle.set(k, []); byArtistTitle.get(k).push(a); }
+  for (const group of byArtistTitle.values()) {
+    if (group.length < 2) continue;
+    const isDub = a => !a.listed && DUB.test(extra(a.title));
+    if (!group.some(a => !isDub(a) && ENGLISH.test(a.title))) continue;
+    for (const a of group) if (isDub(a)) { dubs.add(a.id); console.log(`  ${a.artist} – ${a.title}: a dubbed edition; left out`); }
+  }
+  if (dubs.size) {
+    keepOnly(albums, a => !dubs.has(a.id));
+    keepOnly(songs, s => !dubs.has(s.album));
   }
   console.log('Matching albums to MusicBrainz…');
   const byId = new Map(albums.map(a => [a.id, a]));
