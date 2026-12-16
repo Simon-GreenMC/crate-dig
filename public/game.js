@@ -4,7 +4,7 @@ const WEIGHTS = [60, 27.5, 9.5, 2.4, 0.6];
 const SELL = [5, 12, 30, 90, 300];
 const ALBUM_BONUS = [50, 80, 120, 200, 400];
 const PACK_PRICE = 100, FREE_MAX = 10, FREE_EVERY = 60e3, FOIL = 1 / 24, PITY = 15, START_COINS = 150;
-const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', games: 'Games', musicals: 'Musicals', classical: 'Classical', holiday: 'Holiday', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', french: 'French', soundtrack: 'OST' };
+const SHORT = { pop: 'Pop', hiphop: 'Hip-Hop', rock: 'Rock', blues: 'Blues', rnb: 'R&B', electronic: 'Electro', indie: 'Alt', country: 'Country', heavy: 'Heavy', latin: 'Latin', kpop: 'K-Pop', jazz: 'Jazz', reggae: 'Reggae', afro: 'Afro', jpop: 'J-Pop', jrock: 'J-Rock', anime: 'Anime', games: 'Games', musicals: 'Musicals', classical: 'Classical', holiday: 'Holiday', desi: 'Desi', gospel: 'Gospel', disco: 'Disco', brazil: 'Brazil', french: 'French', cpop: 'C-Pop', mideast: 'Mid-East', german: 'German', italian: 'Italian', soundtrack: 'OST' };
 // A card is in its own set and any it is also in (a soundtrack is in Soundtracks and its genre).
 // A key is a genre set, or a decade (dec1960 for the 1960s, dec0 for everything before 1960).
 const inDecade = (c, from) => !!c.year && (from ? c.year >= from && c.year < from + 10 : c.year < 1960);
@@ -372,6 +372,7 @@ const weekEnds = (w = weekNo()) => (7 * w + 4) * DAY;              // next Monda
 const FEATURE_ROTA = [['pop'], ['hiphop'], ['rock'], ['blues'], ['rnb'], ['electronic'], ['indie'], ['country'], ['heavy'],
   ['latin'], ['kpop'], ['jazz'], ['reggae'], ['afro'], ['jpop'], ['jrock'], ['desi'], ['gospel'], ['disco'], ['brazil'],
   ['french', 2972], // from Mon 14 Dec 2026
+  ['cpop', 2973], ['mideast', 2973], ['german', 2973], ['italian', 2973], // from Mon 21 Dec 2026
   ['classical'], ['anime'], ['games'], ['musicals'], ['holiday'], ['soundtrack']];
 function featuredKey(w = weekNo()) {
   // Holiday only in weeks that start in December, so the list never changes mid-week.
