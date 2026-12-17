@@ -170,6 +170,7 @@ const COMPILATION = new RegExp([
   /instrumentals?\b|sped up|slowed|screwed|chopped|a ?cappellas?|re-recorded|nightcore/, // versions of another album
   /\bmixed by\b|\(mixed\)|\bdj[- ]?mix\b|\bunmixed\b|dj[- ]kicks|fabric(live)? presents|selected by|year mix|\bdj box\b|a state of trance|in search of sunrise|anjunabeats volume/, // DJ mixes
   /mix compilation|\bmini mix\b|club life,? vol|\bmagik (one|two|three|four|five|six|seven)\b|trance world|planet perfecto|four seasons - (spring|summer|autumn|winter)|ultra music festival|\bunfiltered \d|\bselects,? vol|global underground|pure intec/,
+  /golden (songs|selection|rollers)\b|^golden \d|\bklasikleri\b|d[üu]nden bug[üu]ne|ta[şs] plaklar|k[ıi]r[ıi]k plaklar|unutulmayan plaklar|an[ıi]lar[ıi]m,? vol|assolistleri|arabeskin devleri|man[çc]oloji|la l[ée]gende,? vol|^the king,? vol|kings of ra[ïi]|123 ra[ïi]|l'alg[ée]rie en musique|legend of ra[ïi]|bei sing meinen song|\bdas beste\b|\bnur das beste\b|grandi successi|\b\d+ successi\b|il meglio di|raccolta di successi|le pi[ùu] belle canzoni|\(primo piano\)|ritratto di|basi musicali|gli anni '70|mastersonic|the melody andy|true legend 101/, // Turkish, Persian, Raï, German and Italian label compilations
 ].map(r => r.source).join('|'), 'i');
 
 // Names Deezer search gets wrong (another artist with the same name ranks first).
