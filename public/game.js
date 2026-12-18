@@ -268,37 +268,118 @@ function soundButton() {
 // Fast open skips the tear and turns every card over at once.
 const fastButton = () => `<button class="btn ghost small" id="fast" aria-pressed="${!!S.fast}">Fast open</button>`;
 
+// ---------- Christmas ----------
+// From 18 December to 1 January by the player's own calendar, every year: the Holiday crate is
+// half price, any crate opened may hold a present, there's a present under the tree each day,
+// one daily goal is festive and it snows (unless you turn the snow off).
+const xmasOn = (d = new Date()) => (d.getMonth() === 11 && d.getDate() >= 18) || (d.getMonth() === 0 && d.getDate() === 1);
+const isXmasDay = (d = new Date()) => d.getMonth() === 11 && d.getDate() === 25;
+const PRESENT_ODDS = 1 / 8, GIFT = { coins: 150, plat: 1 }, XMAS_GIFT = { coins: 500, plat: 3 };
+// Opens one present from a crate: coins, a free crate or a Holiday Platinum crate.
+function unwrap() {
+  const r = Math.random();
+  (S.stats ||= {}).presents = (S.stats.presents || 0) + 1;
+  if (r < 0.5) { const coins = 100 + 50 * Math.floor(Math.random() * 4); S.coins += coins; return { coins }; }
+  if (r < 0.8 || !SETS.holiday) { S.free++; return { free: 1 }; }
+  (S.plat ||= {}).holiday = platOf('holiday') + 1; return { plat: 1 };
+}
+function giftText(list) {
+  const sum = k => list.reduce((n, g) => n + (g[k] || 0), 0), coins = sum('coins'), free = sum('free'), plat = sum('plat');
+  const parts = [coins ? `${fmt(coins)} coins` : '', free ? (free > 1 ? `${free} free crates` : 'a free crate') : '', plat ? (plat > 1 ? `${plat} Holiday Platinum crates` : 'a Holiday Platinum crate') : ''].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0] || '';
+}
+function renderXmas() {
+  const on = xmasOn() && !!SETS.holiday, el = $('#xmas');
+  document.body.classList.toggle('snow', on && !S.noSnow);
+  if (!el) return;
+  el.hidden = !on;
+  if (!on) { el.innerHTML = ''; return; }
+  const got = S.xmasGift === today(), xday = isXmasDay(), gift = xday ? XMAS_GIFT : GIFT;
+  el.innerHTML = `<div class="xmas-card"><div class="xmas-text"><p class="eyebrow">Christmas at the record store · until 1 January</p><h2>${xday ? 'Merry Christmas!' : 'Happy holidays'}</h2>
+      <p>The Holiday crate is half price, any crate you open might have a present inside, and there's a present under the tree every day${xday ? ', a bigger one today' : ''}.</p></div>
+    <div class="row"><button class="btn" id="xmas-gift" ${got ? 'disabled' : ''}>${got ? 'Opened. Another one tomorrow' : xday ? 'Open your Christmas present' : "Open today's present"}</button>
+      <button class="btn ghost small" data-crate="holiday">Dig the Holiday crate</button>
+      <button class="btn ghost small" id="snow" aria-pressed="${!S.noSnow}">Snow ${S.noSnow ? 'off' : 'on'}</button></div></div>`;
+  $('#xmas-gift').onclick = () => {
+    if (S.xmasGift === today()) return;
+    S.xmasGift = today();
+    S.coins += gift.coins; (S.plat ||= {}).holiday = platOf('holiday') + gift.plat;
+    save(); renderWallet(); renderCrates(); renderXmas();
+    toast(`Under the tree: ${giftText([gift])}.`);
+  };
+  $('#snow').onclick = () => { S.noSnow = !S.noSnow; save(); renderXmas(); };
+}
+
 // ---------- daily goals ----------
 // Three goals a day, the same for everyone on a given date. Each pays coins; all three add a
-// free crate and keep the streak going, and every seventh day in a row pays a bonus.
-const GOAL_PAY = 40, STREAK_EVERY = 7, STREAK_PAY = 250;
+// free crate and keep the streak going, and every seventh day in a row pays a bonus. A fourth,
+// harder bonus goal pays more but isn't needed for the streak.
+const GOAL_PAY = 40, BONUS_PAY = 150, STREAK_EVERY = 7, STREAK_PAY = 250;
 const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return today(d); };
 const decadeOf = c => c.year ? Math.floor(c.year / 10) * 10 : 0;
+const decadeName = d => d ? `${d}s` : 'years before 1960';
+// A new song for an album you already had a song from.
+const startedAlbum = c => { const a = ALBUM[c.album]; return !!a && a.songs.some(id => id !== c.id && copies(owned(id))); };
+// on: what moves the goal (see track); pre: an arg picked for the day; needs: false where it can't be done.
 const GOALS = {
   crates: { n: 3, text: () => 'Open 3 crates', on: 'crate' },
-  newset: { n: 2, text: g => `Find 2 new ${SETS[g.arg].name} songs`, on: 'new', match: (g, c) => inSet(c, g.arg) },
-  decade: { n: 1, text: g => `Find a new song from the ${g.arg}s`, on: 'new', match: (g, c) => decadeOf(c) === g.arg },
+  newset: { n: 2, text: g => `Find 2 new ${SETS[g.arg].name} songs`, on: 'new', match: (g, c) => inSet(c, g.arg), pre: 'set' },
+  decade: { n: 1, text: g => `Find a new song from the ${decadeName(g.arg)}`, on: 'new', match: (g, c) => decadeOf(c) === g.arg, pre: 'decade' },
   gold: { n: 1, text: () => 'Pull a Gold or better card', on: 'pull', match: (g, p) => p.card.rarity >= 2 },
   foil: { n: 1, text: () => 'Pull a foil card', on: 'pull', match: (g, p) => p.foil },
   clash: { n: 1, text: () => 'Win a Chart Clash', on: 'clashwin' },
-  drop: { n: 4, text: () => 'Name 4 songs in Needle Drop', on: 'dropright' },
+  drop: { n: 4, text: () => 'Name 4 songs in Needle Drop', on: 'dropright', needs: () => !ATLAS },
   sell: { n: 5, text: () => 'Sell 5 duplicates', on: 'sell' },
+  newany: { n: 8, text: () => 'Find 8 new songs', on: 'new' },
+  hitplus: { n: 3, text: () => 'Find 3 new Hit or better songs', on: 'new', match: (g, c) => c.rarity >= 1 },
+  albumfill: { n: 3, text: () => "Find 3 new songs for albums you've started", on: 'new', match: (g, c) => startedAlbum(c) },
+  setcrate: { n: 2, text: g => `Open 2 ${SETS[g.arg].name} crates`, on: 'crate', match: (g, x) => x.key === g.arg, pre: 'set' },
+  deccrate: { n: 1, text: g => `Open a ${DECADES.find(d => d.key === g.arg).name} crate`, on: 'crate', match: (g, x) => x.key === g.arg, pre: 'deccrate' },
+  mixed: { n: 1, text: () => 'Open a Mixed crate', on: 'crate', match: (g, x) => x.key === 'all' },
+  featured: { n: 1, text: () => "Open this week's featured crate", on: 'crate', match: (g, x) => x.key === featuredKey() },
+  bulk: { n: 1, text: () => 'Open 5 or more crates at once', on: 'crate', match: (g, x) => x.n >= 5, count: () => 1 },
+  spend: { n: 300, text: () => 'Spend 300 coins on crates', on: 'spend' },
+  clashplay: { n: 2, text: () => 'Play 2 Chart Clash games', on: 'clashend' },
+  dropround: { n: 1, text: () => 'Play a round of Needle Drop', on: 'dropround', needs: () => !ATLAS },
+  trade: { n: 1, text: () => 'Trade in duplicates', on: 'trade' },
+  // Christmas only (see xmasOn): one of the three goals each day of the event.
+  xmas: { n: 2, text: () => 'Open 2 Holiday crates', on: 'crate', match: (g, x) => x.key === 'holiday', needs: () => false },
 };
+const BONUS_GOALS = {
+  plat: { n: 1, text: () => 'Pull a Platinum or better card', on: 'pull', match: (g, p) => p.card.rarity >= 3 },
+  newlots: { n: 25, text: () => 'Find 25 new songs', on: 'new' },
+  album: { n: 1, text: () => 'Complete an album', on: 'albumdone' },
+  crates10: { n: 10, text: () => 'Open 10 crates', on: 'crate' },
+  clash3: { n: 3, text: () => 'Win 3 Chart Clash games', on: 'clashwin' },
+  foils2: { n: 2, text: () => 'Pull 2 foil cards', on: 'pull', match: (g, p) => p.foil },
+  drop4: { n: 1, text: () => 'Name 4 or more songs in one Needle Drop round', on: 'dropround', match: (g, x) => x >= 4, count: () => 1, needs: () => !ATLAS },
+  oldie: { n: 1, text: () => 'Find a new song from before 1960', on: 'new', match: (g, c) => !!c.year && c.year < 1960 },
+};
+const goalDef = g => (g.bonus ? BONUS_GOALS : GOALS)[g.k];
 function seeded(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+function goalArg(t, pick) {
+  if (t.pre === 'set') return pick(SET_LIST.filter(s => s.size > 400)).key;
+  if (t.pre === 'decade') return pick([...new Set(CARDS.map(decadeOf))].filter(d => d >= 1950 && CARDS.filter(c => decadeOf(c) === d).length > 500));
+  if (t.pre === 'deccrate') return pick(DECADES.filter(d => POOL[d.key])).key;
+  return null;
+}
 function rollGoals(day) {
   const r = seeded(day), pick = a => a[Math.floor(r() * a.length)];
-  const kinds = Object.keys(GOALS);
-  const chosen = [];
+  const kinds = Object.keys(GOALS).filter(k => !GOALS[k].needs || GOALS[k].needs());
+  const chosen = xmasOn(new Date(day + 'T12:00')) && SETS.holiday ? ['xmas'] : [];
   while (chosen.length < 3) { const k = pick(kinds); if (!chosen.includes(k)) chosen.push(k); }
-  const decades = [...new Set(CARDS.map(decadeOf))].filter(d => d >= 1950 && CARDS.filter(c => decadeOf(c) === d).length > 500);
-  return chosen.map(k => ({ k, arg: k === 'newset' ? pick(SET_LIST.filter(s => s.size > 400)).key : k === 'decade' ? pick(decades) : null, have: 0, paid: false }));
+  return chosen.map(k => ({ k, arg: goalArg(GOALS[k], pick), have: 0, paid: false }));
+}
+function rollBonus(day) {
+  const r = seeded('bonus ' + day), kinds = Object.keys(BONUS_GOALS).filter(k => !BONUS_GOALS[k].needs || BONUS_GOALS[k].needs());
+  return { k: kinds[Math.floor(r() * kinds.length)], bonus: true, arg: null, have: 0, paid: false };
 }
 function dailyNow() {
   const day = today();
-  if (S.daily?.day === day) return S.daily;
+  if (S.daily?.day === day) { if (!S.daily.extra) { S.daily.extra = rollBonus(day); save(); } return S.daily; }
   const keep = S.daily?.lastDone === yesterday() || S.daily?.lastDone === day;
-  S.daily = { day, goals: rollGoals(day), streak: keep ? S.daily.streak : 0, lastDone: S.daily?.lastDone || null };
+  S.daily = { day, goals: rollGoals(day), extra: rollBonus(day), streak: keep ? S.daily.streak : 0, lastDone: S.daily?.lastDone || null };
   save();
   return S.daily;
 }
@@ -306,11 +387,14 @@ function dailyNow() {
 function track(on, x, n = 1) {
   const d = dailyNow();
   let moved = false;
-  for (const g of d.goals) {
-    const t = GOALS[g.k];
-    if (g.paid || t.on !== on || (t.match && !t.match(g, x))) continue;
-    g.have = Math.min(t.n, g.have + n); moved = true;
-    if (g.have === t.n) { g.paid = true; S.coins += GOAL_PAY; toast(`Goal done: ${t.text(g)}. +${GOAL_PAY} coins`); }
+  for (const g of [...d.goals, d.extra]) {
+    const t = goalDef(g);
+    if (!t || g.paid || t.on !== on || (t.match && !t.match(g, x))) continue;
+    g.have = Math.min(t.n, g.have + (t.count ? t.count(n) : n)); moved = true;
+    if (g.have === t.n) {
+      g.paid = true; const pay = g.bonus ? BONUS_PAY : GOAL_PAY; S.coins += pay;
+      toast(`${g.bonus ? 'Bonus goal' : 'Goal'} done: ${t.text(g)}. +${pay} coins`);
+    }
   }
   if (moved && d.goals.every(g => g.paid) && d.lastDone !== d.day) {
     d.streak = d.lastDone === yesterday() ? d.streak + 1 : 1;
@@ -321,23 +405,27 @@ function track(on, x, n = 1) {
     if (bonus) S.coins += STREAK_PAY;
     setTimeout(() => toast(`All three goals done: a free crate${bonus ? ` and ${STREAK_PAY} coins for a ${d.streak}-day streak` : ''}. Streak: ${d.streak} day${d.streak > 1 ? 's' : ''}.`), 2700);
   }
-  if (moved) { save(); renderWallet(); }
+  if (moved) { save(); renderWallet(); if (!$('#view-dig').hidden && $('#pack').hidden) renderGoals(); }
 }
 function renderGoals() {
   const d = dailyNow(), allDone = d.lastDone === d.day;
   const streak = allDone || d.lastDone === yesterday() ? d.streak : 0;
   const toNext = STREAK_EVERY - (streak % STREAK_EVERY);
+  const goal = g => {
+    const t = goalDef(g);
+    if (!t) return '';
+    const pay = g.bonus ? BONUS_PAY : GOAL_PAY;
+    return `<div class="goal${g.paid ? ' done' : ''}${g.bonus ? ' bonus' : ''}">${g.bonus ? '<span class="eyebrow">Bonus</span>' : ''}<b>${esc(t.text(g))}</b><div class="bar"><i style="width:${(g.have / t.n * 100).toFixed(0)}%"></i></div>
+        <small>${g.paid ? 'Done' : `${fmt(g.have)} of ${fmt(t.n)}`} · +${pay} coins</small></div>`;
+  };
   $('#goals').innerHTML = `<div class="goals-head"><h2>Today's goals</h2>
-      <p class="streak"><b>${streak}</b> day streak · ${allDone ? 'done for today, back tomorrow' : `finish all three for a free crate`}${streak ? ` · ${toNext} more day${toNext > 1 ? 's' : ''} to the ${STREAK_PAY}-coin bonus` : ''}</p></div>
-    <div class="goal-row">${d.goals.map(g => {
-      const t = GOALS[g.k];
-      return `<div class="goal${g.paid ? ' done' : ''}"><b>${esc(t.text(g))}</b><div class="bar"><i style="width:${(g.have / t.n * 100).toFixed(0)}%"></i></div>
-        <small>${g.paid ? 'Done' : `${g.have} of ${t.n}`} · +${GOAL_PAY} coins</small></div>`;
-    }).join('')}</div>`;
+      <p class="streak"><b>${streak}</b> day streak · ${allDone ? 'done for today, back tomorrow' : `finish the first three for a free crate`}${streak ? ` · ${toNext} more day${toNext > 1 ? 's' : ''} to the ${STREAK_PAY}-coin bonus` : ''}</p></div>
+    <div class="goal-row">${d.goals.map(goal).join('')}${goal(d.extra)}</div>`;
 }
 
 // ---------- dig ----------
 function renderDig() {
+  renderXmas();
   renderGoals();
   renderChase();
   $('#tally').innerHTML = [['Songs', `${fmt(distinct().length)}<small>of ${fmt(CARDS.length)}</small>`], ['Albums complete', `${fmt(albumsDone().length)}<small>of ${fmt(ALBUMS.length)}</small>`], ['Crates opened', fmt(S.opened)]]
@@ -392,7 +480,7 @@ function featuredLeft() {
   const when = new Date(end).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   return `Changes in ${untilText(end - Date.now())} (${when})`;
 }
-const priceOf = key => key === featuredKey() ? PACK_PRICE / 2 : PACK_PRICE;
+const priceOf = key => key === featuredKey() || (key === 'holiday' && xmasOn()) ? PACK_PRICE / 2 : PACK_PRICE;
 // Platinum crates: rewards for collecting a genre crate. Each opens that crate free with a
 // Platinum or better fifth card. Milestones at 10%, 25%, 50%, 75% and all of the crate; the last
 // one also gilds the crate's sleeve.
@@ -451,7 +539,7 @@ function renderCrates() {
     const genre = !!SETS[key] && !key.startsWith('dec') && key !== 'all';
     const steps = genre ? (S.crateSteps || {})[key] || 0 : 0, next = genre && CRATE_STEPS[steps];
     const gold = genre && steps === CRATE_STEPS.length;
-    const flags = [key === feat ? '<span class="flag feat">Featured · half price</span>' : '', plat ? `<span class="flag plat">${plat} Platinum crate${plat > 1 ? 's' : ''}</span>` : ''].join('');
+    const flags = [key === feat ? '<span class="flag feat">Featured · half price</span>' : key === 'holiday' && xmasOn() ? '<span class="flag xmas">Christmas · half price</span>' : '', plat ? `<span class="flag plat">${plat} Platinum crate${plat > 1 ? 's' : ''}</span>` : ''].join('');
     return `<button class="crate${key === 'all' ? ' mixed' : ''}${gold ? ' gold' : ''}" data-crate="${esc(key)}">${sleeveHTML(key)}${flags ? `<div class="flags">${flags}</div>` : ''}
       <div class="price"><span>${price}</span><span>${fmt(have)}/${fmt(total)} found</span></div>
       ${genre ? `<div class="bar steps" title="${next ? `${fmt(Math.ceil(total * next[0]) - have)} more for ${next[1]} Platinum crate${next[1] > 1 ? 's' : ''}` : 'Every reward collected'}">${CRATE_STEPS.slice(0, -1).map(([f]) => `<span style="left:${f * 100}%"></span>`).join('')}<i style="width:${(total ? have / total * 100 : 0).toFixed(1)}%"></i></div>
@@ -497,6 +585,7 @@ function openCrate(key, want = bulkCount(key)) {
   if (plan.plat) S.plat[key] -= plan.plat;
   if (plan.free) { if (S.free >= FREE_MAX) S.freeAt = Date.now(); S.free -= plan.free; }
   S.coins -= plan.coins;
+  if (plan.coins) track('spend', null, plan.coins);
   // Each crate is rolled on its own (the fifth card and the pity count work per crate), then
   // they're dealt together, rarest last.
   const pulls = Array.from({ length: n }, (_, i) => rollPack(key, i < plan.plat ? 3 : feat ? FEATURED_MIN : 1)).flat();
@@ -591,11 +680,19 @@ function showPack(key, pulls, crates = 1) {
       hint.textContent = `That completes ${p.completes.title}! +${ALBUM_BONUS[p.completes.rarity]} coins`;
       if (p.card.rarity < 4) { const f = document.createElement('div'); f.className = 'flash'; document.body.append(f); setTimeout(() => f.remove(), 950); }
     }
-    track('pull', p); if (p.isNew) track('new', p.card);
+    track('pull', p); if (p.isNew) track('new', p.card); if (p.completes) track('albumdone', p.completes);
     if (++opened === pulls.length) finish();
   }
   function finish() {
-    track('crate', null, crates);
+    track('crate', { key, n: crates }, crates);
+    if (xmasOn()) {
+      const got = [];
+      for (let i = 0; i < crates; i++) if (Math.random() < PRESENT_ODDS) got.push(unwrap());
+      if (got.length) {
+        save(); renderWallet();
+        hint.insertAdjacentHTML('afterend', `<p class="present-note"><b>${got.length > 1 ? `${got.length} presents` : 'A present'} in the crate!</b> ${esc(giftText(got))}</p>`);
+      }
+    }
     const fresh = pulls.filter(p => p.isNew).length;
     const done = pulls.filter(p => p.completes).map(p => p.completes);
     const plural = (k, w) => `${k} ${w}${k > 1 ? 's' : ''}`;
@@ -637,7 +734,7 @@ const B = { page: 0, list: [], view: 'songs' };
 const OWN_OPTS = {
   songs: [['own', 'Owned'], ['', 'Owned and missing'], ['miss', 'Missing'], ['dupe', 'Duplicates'], ['new', 'New since last visit']],
   albums: [['', 'All albums'], ['done', 'Complete'], ['part', 'In progress'], ['none', 'Not started']],
-  artists: [['', 'All artists'], ['part', 'Started'], ['none', 'Not started'], ['done', 'Every album complete']],
+  artists: [['', 'All artists'], ['part', 'Started'], ['none', 'Not started'], ['badge', 'With a badge'], ['done', 'Every album complete']],
   colls: [],
 };
 const SORT_OPTS = {
@@ -681,11 +778,33 @@ const artistAlbumSongs = (r, a) => r.only?.[a.id] || a.songs;
 const artistSongs = r => r.albums.flatMap(a => artistAlbumSongs(r, a));
 const artistAlbumDone = (r, a) => r.only?.[a.id] ? r.only[a.id].every(id => copies(owned(id))) : complete(a);
 const artistProgress = r => { const ids = artistSongs(r); return { have: ids.filter(id => copies(owned(id))).length, total: ids.length }; };
+// Artist badges: Bronze, Silver, Gold and Platinum for a quarter, half, three quarters and all of
+// an artist's songs. Each pays coins once, more for artists with more songs. Artists with only a
+// few songs (most guests on someone else's album) don't have badges.
+const BADGES = [[0.25, 'Bronze', 1], [0.5, 'Silver', 2], [0.75, 'Gold', 3], [1, 'Platinum', 6]], BADGE_MIN = 8;
+const badgePay = (i, total) => Math.max(25, Math.round(total * BADGES[i][2] / 5) * 5);
+const badgeNeed = (i, total) => Math.ceil(total * BADGES[i][0]);
+const badgeOf = (r, p = artistProgress(r)) => p.total < BADGE_MIN ? -1 : BADGES.filter((b, i) => p.have >= badgeNeed(i, p.total)).length - 1;
+const badgeChip = t => t >= 0 ? `<span class="abadge b${t}">${BADGES[t][1]}</span>` : '';
+// Pays any badges reached since the last check; returns how many and the coins.
+function payBadges() {
+  const paid = S.badges ||= {};
+  let n = 0, coins = 0, top = null;
+  for (const r of ARTISTS) {
+    const p = artistProgress(r), t = badgeOf(r, p), had = paid[r.id] ?? -1;
+    if (t <= had) continue;
+    for (let i = had + 1; i <= t; i++) { coins += badgePay(i, p.total); n++; }
+    paid[r.id] = t; top = { r, t };
+  }
+  S.coins += coins;
+  return n ? { n, coins, top } : null;
+}
+const badgeCount = (min = 0) => Object.values(S.badges || {}).filter(t => t >= min).length;
 function artistTile(r) {
   const p = artistProgress(r), done = r.albums.filter(a => artistAlbumDone(r, a)).length;
   return `<button class="artist-tile" data-artist="${esc(r.id)}" style="--c:${esc(SETS[r.set].color)}">
     <div class="stack">${r.albums.slice(0, 3).map(a => coverImg(a.cover, ' loading="lazy" decoding="async"')).join('')}</div>
-    <b>${esc(r.name)}</b><small>${esc(SETS[r.set].name)} · ${r.albums.length} album${r.albums.length > 1 ? 's' : ''}</small>
+    <b>${esc(r.name)}${badgeChip(badgeOf(r, p))}</b><small>${esc(SETS[r.set].name)} · ${r.albums.length} album${r.albums.length > 1 ? 's' : ''}</small>
     <small>${p.have} of ${p.total} song${p.total > 1 ? 's' : ''}${done ? ` · ${done} complete` : ''}</small>
     <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div></button>`;
 }
@@ -698,6 +817,7 @@ function renderArtists(q, set, own, sort) {
     if (own === 'part' && !p.have) return false;
     if (own === 'none' && p.have) return false;
     if (own === 'done' && !r.albums.every(a => artistAlbumDone(r, a))) return false;
+    if (own === 'badge' && badgeOf(r, p) < 0) return false;
     return !q || fold(r.name).includes(q);
   });
   const sorts = {
@@ -873,6 +993,7 @@ function giveCard(card) {
   if (a && !S.claimed[a.id] && complete(a)) { S.claimed[a.id] = 1; bonus = ALBUM_BONUS[a.rarity]; S.coins += bonus; }
   save(); renderWallet();
   track('new', card);
+  if (bonus) track('albumdone', a);
   toast(bonus ? `${card.title} completes ${a.title}! +${bonus} coins` : `Traded for ${card.title}`);
 }
 const T = { pick: [], key: '', target: null, rar: '', q: '' };
@@ -949,6 +1070,7 @@ function doTrade() {
   for (const k of T.pick) { const o = S.owned[k.replace('*', '')]; k.endsWith('*') ? o.f-- : o.n--; }
   T.pick = [];
   (S.stats ||= {}).trades = (S.stats.trades || 0) + 1;
+  track('trade');
   $('#tradein').hidden = true;
   giveCard(card);
   if (!$('#view-binder').hidden) renderBinder(true);
@@ -1148,6 +1270,12 @@ function tracklistHTML(songs) {
     return `<li class="${have ? 'have' : 'miss'}"><span class="no">${c.track || ''}</span>${title}<span class="len">${mmss(c.duration)}</span><span class="own">${tag}</span><span class="rar r${c.rarity}">${RAR[c.rarity]}</span></li>`;
   }).join('')}</ol>`;
 }
+function badgeRow(r, p) {
+  if (p.total < BADGE_MIN) return '';
+  const t = badgeOf(r, p), next = BADGES[t + 1];
+  return `<div class="badge-row">${BADGES.map(([, name], i) => `<span class="abadge b${i}${i <= t ? '' : ' off'}" title="${name}: ${fmt(badgeNeed(i, p.total))} songs, +${fmt(badgePay(i, p.total))} coins">${name}</span>`).join('')}
+    <small>${next ? `${fmt(badgeNeed(t + 1, p.total) - p.have)} more song${badgeNeed(t + 1, p.total) - p.have > 1 ? 's' : ''} for ${next[1]} · +${fmt(badgePay(t + 1, p.total))} coins` : 'Every badge earned'}</small></div>`;
+}
 function openArtist(id) {
   const r = ARTIST[id];
   if (!r) return;
@@ -1160,7 +1288,7 @@ function openArtist(id) {
   ov.innerHTML = `<div class="artist-page" style="--c:${esc(set.color)}">
     <div class="artist-head"><div><p class="eyebrow">${esc(set.name)}</p><h2>${esc(r.name)}</h2>
       <p class="sub">${r.albums.length} album${r.albums.length > 1 ? 's' : ''} · ${p.have} of ${p.total} songs collected</p>
-      <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div></div>
+      <div class="bar"><i style="width:${(p.have / p.total * 100).toFixed(1)}%"></i></div>${badgeRow(r, p)}</div>
       <button class="btn ghost" data-close>Close</button></div>
     ${r.albums.map(a => {
       const guest = r.only?.[a.id], songs = artistAlbumSongs(r, a).map(sid => BY_ID[sid]).filter(Boolean);
@@ -1237,6 +1365,7 @@ function endClash() {
   const out = w > l ? 'w' : w < l ? 'l' : 'd';
   if (!C.paid) {
     C.paid = true; S.clash[out]++;
+    track('clashend');
     if (out === 'w') track('clashwin');
     S.coins += out === 'w' ? 60 : out === 'd' ? 20 : 0;
     save(); renderWallet();
@@ -1323,6 +1452,7 @@ function answerDrop(n) {
   if (D.i === DROP_ROUND - 1) {
     S.drop.rounds++; S.drop.right += D.right; S.drop.best = Math.max(S.drop.best, D.right);
     if (D.right === DROP_ROUND) { S.coins += DROP_PERFECT; D.coins += DROP_PERFECT; D.perfect = true; }
+    track('dropround', D.right);
   }
   save(); renderWallet(); renderDrop();
 }
@@ -1403,6 +1533,7 @@ function openStats() {
       ${tile('Songs', fmt(ids.length), `${pct(ids.length, CARDS.length)} of ${fmt(CARDS.length)}`)}
       ${tile('Albums complete', fmt(albumsDone().length), `of ${fmt(ALBUMS.length)}`)}
       ${tile('Artists', fmt(started), `started, ${fmt(allDone)} with every album`)}
+      ${tile('Artist badges', fmt(badgeCount()), BADGES.map(([, name], i) => `${fmt(Object.values(S.badges || {}).filter(t => t === i).length)} ${name}`).join(', '))}
       ${tile('Crates opened', fmt(S.opened))}
       ${tile('Cards held', fmt(allCopies), `${fmt(allCopies - ids.length)} duplicates`)}
       ${tile('Foil songs', fmt(foils))}
@@ -1473,11 +1604,13 @@ const buildAchs = () => ACHS = [
   ...ACH_TIERS('drop', 'Golden Ears', n => `Name ${fmt(n)} songs right in Needle Drop`, () => S.drop?.right || 0, [[10, 150], [100, 600], [500, 2500], [2000, 8000]]),
   ...ACH_TIERS('perfect', 'Perfect Pitch', () => 'Name all 5 songs right in one Needle Drop round', () => S.drop?.best || 0, [[5, 500]]),
   ...ACH_TIERS('streak', 'Every Day', n => `Finish every daily goal ${n} days running`, () => S.stats?.bestStreak || 0, [[3, 200], [7, 600], [30, 3000], [100, 10000]]),
+  ...ACH_TIERS('fanclub', 'Fan Club', n => `Earn ${n} Gold or Platinum artist badge${n > 1 ? 's' : ''}`, () => badgeCount(2), [[1, 200], [10, 1000], [50, 4000], [200, 12000]]),
   ...ACH_TIERS('artists', 'Discography', n => `Complete every album of ${n} artist${n > 1 ? 's' : ''}`, artistsDone, [[1, 300], [10, 1500], [50, 6000], [100, 12000], [250, 25000]]),
   ...ACH_TIERS('genres', 'Eclectic', n => n >= SET_LIST.length ? 'Own a song from every crate' : `Own songs from ${n} different crates`, genresHad, [[10, 200], [SET_LIST.length, 800]]),
   ...ACH_TIERS('colls', 'Curator', n => `Claim ${n} collection reward${n > 1 ? 's' : ''}`, () => Object.values(S.colls || {}).reduce((a, b) => a + b, 0), [[1, 100], [10, 600], [25, 2000]]),
   ...ACH_TIERS('rich', 'High Roller', n => `Have ${fmt(n)} coins at once`, () => S.coins, [[10000, 500], [100000, 3000], [1000000, 20000]]),
   ...ACH_TIERS('trades', 'Wheeler-Dealer', n => `Trade in duplicates ${n} time${n > 1 ? 's' : ''}`, () => S.stats?.trades || 0, [[1, 100], [25, 600], [100, 1500], [500, 5000]]),
+  ...ACH_TIERS('presents', "Season's Greetings", n => `Open ${n} present${n > 1 ? 's' : ''} found in crates at Christmas`, () => S.stats?.presents || 0, [[1, 100], [10, 400], [30, 1200]]),
   ...ACH_TIERS('crafted', 'Polisher', n => `Make ${n} foil${n > 1 ? 's' : ''} from duplicates`, () => S.stats?.crafted || 0, [[1, 100], [25, 600], [100, 1500], [500, 5000]]),
 ];
 // Achievements and crate milestones are checked a moment after the save changes, and not while a
@@ -1495,12 +1628,14 @@ function checkRewards() {
     if (!cache.has(a.group)) cache.set(a.group, a.get());
     if (cache.get(a.group) >= a.n) { done[a.key] = Date.now(); S.coins += a.pay; got.push(a); }
   }
-  const steps = payCrateSteps();
-  if (!got.length && !steps.length) return;
+  const steps = payCrateSteps(), badges = payBadges();
+  if (badges) { for (const a of ACHS) if (!done[a.key] && a.group === 'fanclub' && a.get() >= a.n) { done[a.key] = Date.now(); S.coins += a.pay; got.push(a); } }
+  if (!got.length && !steps.length && !badges) return;
   S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue();
   renderWallet();
   const pay = got.reduce((n, a) => n + a.pay, 0);
-  const msg = [got.length === 1 ? `Achievement: ${got[0].name}. +${fmt(pay)} coins` : got.length > 3 ? `${got.length} achievements. +${fmt(pay)} coins` : got.length ? `${got.length} achievements: ${got.map(a => a.name).join(', ')}. +${fmt(pay)} coins` : '', ...steps].filter(Boolean).join(' · ');
+  const msg = [got.length === 1 ? `Achievement: ${got[0].name}. +${fmt(pay)} coins` : got.length > 3 ? `${got.length} achievements. +${fmt(pay)} coins` : got.length ? `${got.length} achievements: ${got.map(a => a.name).join(', ')}. +${fmt(pay)} coins` : '', ...steps,
+    badges ? (badges.n === 1 ? `${BADGES[badges.top.t][1]} badge for ${badges.top.r.name}. +${fmt(badges.coins)} coins` : `${badges.n} artist badges. +${fmt(badges.coins)} coins`) : ''].filter(Boolean).join(' · ');
   toast(msg);
   if (!$('#view-dig').hidden) renderCrates();
 }
@@ -1520,6 +1655,7 @@ function achievementsHTML() {
 function route(keepPage) {
   const tab = ['dig', 'binder', 'clash', 'drop'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dig';
   if (tab !== 'drop') leaveDrop();
+  renderXmas();
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab === 'dig') renderDig();
