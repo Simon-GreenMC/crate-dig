@@ -179,6 +179,7 @@ function cardHTML(c, { foil = false, badge = '', locked = false } = {}) {
 }
 
 function sleeveHTML(key) {
+  if (isCollector(key)) return collectorSleeve(key);
   const mixed = key === 'all';
   const name = mixed ? 'Mixed crate' : `${SETS[key].name} crate`;
   const covers = mixed
@@ -354,6 +355,7 @@ const BONUS_GOALS = {
   clash3: { n: 3, text: () => 'Win 3 Chart Clash games', on: 'clashwin' },
   foils2: { n: 2, text: () => 'Pull 2 foil cards', on: 'pull', match: (g, p) => p.foil },
   drop4: { n: 1, text: () => 'Name 4 or more songs in one Needle Drop round', on: 'dropround', match: (g, x) => x >= 4, count: () => 1, needs: () => !ATLAS },
+  collector: { n: 1, text: () => 'Open a Collector crate', on: 'crate', match: (g, x) => isCollector(x.key) },
   oldie: { n: 1, text: () => 'Find a new song from before 1960', on: 'new', match: (g, c) => !!c.year && c.year < 1960 },
 };
 const goalDef = g => (g.bonus ? BONUS_GOALS : GOALS)[g.k];
@@ -480,7 +482,7 @@ function featuredLeft() {
   const when = new Date(end).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   return `Changes in ${untilText(end - Date.now())} (${when})`;
 }
-const priceOf = key => key === featuredKey() || (key === 'holiday' && xmasOn()) ? PACK_PRICE / 2 : PACK_PRICE;
+const priceOf = key => isCollector(key) ? COLLECTOR_PRICE : key === featuredKey() || (key === 'holiday' && xmasOn()) ? PACK_PRICE / 2 : PACK_PRICE;
 // Platinum crates: rewards for collecting a genre crate. Each opens that crate free with a
 // Platinum or better fifth card. Milestones at 10%, 25%, 50%, 75% and all of the crate; the last
 // one also gilds the crate's sleeve.
@@ -489,10 +491,10 @@ const platOf = key => (S.plat || {})[key] || 0;
 // Opening several crates at once: 1, 5, 10 or as many as you can pay for, up to MAX_BULK, dealt
 // as one big pack. Platinum crates go first, then free crates, then coins.
 const MAX_BULK = 100, BULK_OPTS = [1, 5, 10, 'max'];
-const canOpen = (key = 'all') => Math.min(MAX_BULK, platOf(key) + S.free + Math.floor(S.coins / priceOf(key)));
+const canOpen = (key = 'all') => Math.min(MAX_BULK, platOf(key) + (isCollector(key) ? 0 : S.free) + Math.floor(S.coins / priceOf(key)));
 const bulkCount = key => Math.max(1, Math.min(S.bulk === 'max' ? MAX_BULK : S.bulk || 1, canOpen(key)));
 function payPlan(key, n) {
-  const plat = Math.min(platOf(key), n), free = Math.min(S.free, n - plat);
+  const plat = Math.min(platOf(key), n), free = isCollector(key) ? 0 : Math.min(S.free, n - plat);
   return { plat, free, coins: (n - plat - free) * priceOf(key) };
 }
 function costText(n, key = 'all') {
@@ -524,9 +526,10 @@ function payCrateSteps(counts = crateCounts()) {
 }
 let shownFeat = null;
 function renderCrates() {
-  const counts = crateCounts(), feat = featuredKey(), room = canOpen(), n = bulkCount();
+  const tab = ['decade', 'collector'].includes(S.crateTab) ? S.crateTab : 'genre', ref = tab === 'collector' ? Object.keys(CPOOL)[0] || 'all' : 'all';
+  const counts = crateCounts(), feat = featuredKey(), room = canOpen(ref), n = bulkCount(ref);
   $('#bulk').innerHTML = BULK_OPTS.map(o => `<button data-bulk="${o}" aria-pressed="${(S.bulk || 1) === o}">${o === 'max' ? `Max${room > 1 ? ` (${room})` : ''}` : o}</button>`).join('');
-  $('#bulk-cost').textContent = room ? `${n > 1 ? `Opens ${n} crates as one pack` : 'Opens one crate'} · ${costText(n)}` : `Not enough coins for a crate`;
+  $('#bulk-cost').textContent = room ? `${n > 1 ? `Opens ${n} crates as one pack` : 'Opens one crate'} · ${costText(n, ref)}` : `Not enough coins for ${tab === 'collector' ? 'a Collector crate' : 'a crate'}`;
   $('#featured').innerHTML = SETS[feat] ? `<button class="feat-card" data-crate="${esc(feat)}" style="--c:${esc(SETS[feat].color)}"><span class="eyebrow">Featured this week</span>
     <b>${esc(SETS[feat].name)} crate</b><span>Half price (${PACK_PRICE / 2} coins) and the fifth card is ${RAR[FEATURED_MIN]} or better.</span><small class="feat-left">${featuredLeft()}</small></button>` : '';
   shownFeat = feat;
@@ -545,9 +548,83 @@ function renderCrates() {
       ${genre ? `<div class="bar steps" title="${next ? `${fmt(Math.ceil(total * next[0]) - have)} more for ${next[1]} Platinum crate${next[1] > 1 ? 's' : ''}` : 'Every reward collected'}">${CRATE_STEPS.slice(0, -1).map(([f]) => `<span style="left:${f * 100}%"></span>`).join('')}<i style="width:${(total ? have / total * 100 : 0).toFixed(1)}%"></i></div>
       <small class="next">${next ? `${fmt(Math.ceil(total * next[0]) - have)} more for ${next[1]} Platinum crate${next[1] > 1 ? 's' : ''}` : 'Complete · gold sleeve'}</small>` : ''}</button>`;
   };
-  const tab = S.crateTab === 'decade' ? 'decade' : 'genre';
   document.querySelectorAll('[data-crates]').forEach(b => b.setAttribute('aria-pressed', b.dataset.crates === tab));
+  if (tab === 'collector') {
+    $('#featured').innerHTML = `<div class="coll-note"><b>Collector crates</b><span>${COLLECTOR_PRICE} coins each, coins only. Each card has a 1 in 2 chance of coming from the crate's collection when the collection has songs of the rarity it rolled, picked from songs you don't have yet where possible (songs on its albums, for an album collection). The fifth card is ${RAR[COLLECTOR_MIN]} or better, and half the time it's a song from the collection you don't have yet, whatever its rarity. The rest come from the Mixed crate.</span></div>`;
+    $('#crates').innerHTML = Object.keys(CPOOL).map(collectorTile).join('');
+    return;
+  }
   $('#crates').innerHTML = crate('all') + (tab === 'decade' ? DECADES.map(d => crate(d.key)) : SET_LIST.map(s => crate(s.key))).join('');
+}
+
+// ---------- collector crates ----------
+// One for each collection except the decades (which have crates of their own): twice the price
+// of a crate, paid in coins only. Each of the first four cards has a COLLECTOR_ODDS chance of
+// coming from the collection when it has songs of the rarity the card rolled, picked from songs
+// you don't have yet where there are any (songs on its albums, for an album collection). The
+// fifth card is Gold or better, and with the same chance it's a song from the collection you
+// don't have yet, whatever rarities the collection holds (so the Rolling Stone songs, all of
+// them Diamond, can turn up). Only missing songs come that way, so it can't make duplicates.
+const COLLECTOR_PRICE = PACK_PRICE * 2, COLLECTOR_ODDS = 0.5, COLLECTOR_MIN = 2;
+const isCollector = key => String(key).startsWith('coll:');
+const collOf = key => COLL[key.slice(5)];
+const crateColor = key => isCollector(key) ? collOf(key).color : key === 'all' ? 'var(--hot)' : SETS[key].color;
+let CPOOL = {};
+function buildCollectorPools() {
+  CPOOL = {};
+  for (const c of COLLS) {
+    if (c.key.startsWith('dec')) continue;
+    const songs = new Set(c.kind === 'albums' ? c.items.flatMap(a => a.songs.map(id => BY_ID[id]).filter(Boolean)) : c.items);
+    const pool = [[], [], [], [], []];
+    for (const x of songs) pool[x.rarity].push(x);
+    CPOOL['coll:' + c.key] = pool;
+  }
+}
+function weighted(w) {
+  let t = Math.random() * w.reduce((a, b) => a + b);
+  for (let i = 0; i < w.length; i++) if ((t -= w[i]) < 0) return i;
+  return w.length - 1;
+}
+// taken: songs already dealt in this opening, which count as found when picking.
+function rollCollector(key, taken) {
+  const cp = CPOOL[key], used = new Set(), out = [];
+  const isNew = c => !used.has(c.id) && !taken.has(c.id) && !copies(owned(c.id));
+  for (let i = 0; i < 5; i++) {
+    const min = i === 4 ? Math.max(COLLECTOR_MIN, S.pity >= PITY - 1 ? 3 : 1) : 0;
+    let card = null, coll = false;
+    if (Math.random() < COLLECTOR_ODDS) {
+      if (i === 4) {
+        const miss = cp.map(l => l.filter(isNew));
+        let w = miss.map((l, r) => r >= min && l.length ? WEIGHTS[r] : 0);
+        if (!w.some(Boolean) && min < 3) w = miss.map(l => l.length ? 1 : 0).map((x, r) => x * WEIGHTS[r]);
+        if (w.some(Boolean)) card = rand(miss[weighted(w)]);
+      } else {
+        const list = (cp[rollRarity(0)] || []).filter(c => !used.has(c.id)), miss = list.filter(isNew);
+        card = miss.length ? rand(miss) : list.length ? rand(list) : null;
+      }
+      coll = !!card;
+    }
+    if (!card) card = pickFrom(POOL.all, rollRarity(min), used);
+    used.add(card.id); taken.add(card.id);
+    out.push({ card, foil: !!card.foil || Math.random() < FOIL, coll });
+  }
+  S.pity = out.some(p => p.card.rarity >= 3) ? 0 : S.pity + 1;
+  return out.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
+}
+function collectorSleeve(key) {
+  const c = collOf(key), covers = [];
+  for (const x of c.items) { if (x.cover && !covers.includes(x.cover)) covers.push(x.cover); if (covers.length === 4) break; }
+  return `<div class="sleeve collector" style="--c:${esc(c.color)}"><div class="crimp"></div>
+    <div class="mosaic">${covers.map(m => coverImg(m)).join('')}</div>
+    <div class="name"><small>Collector crate</small>${esc(c.name)}</div></div>`;
+}
+function collectorTile(key) {
+  const c = collOf(key), st = collState(c), k = bulkCount(key);
+  const missing = CPOOL[key].flat().filter(x => !copies(owned(x.id))).length;
+  const price = k > 1 ? `×${k} · ${fmt(k * COLLECTOR_PRICE)} coins` : `${COLLECTOR_PRICE} coins`;
+  return `<button class="crate collector" data-crate="${esc(key)}">${sleeveHTML(key)}
+    <div class="price"><span>${price}</span><span>${fmt(st.have)}/${fmt(st.total)}${c.kind === 'albums' ? ' albums' : ''}</span></div>
+    <small class="next">${missing ? `${fmt(missing)} song${missing > 1 ? 's' : ''} still to find` : 'Every song found'}</small></button>`;
 }
 
 function rollRarity(min) {
@@ -588,7 +665,9 @@ function openCrate(key, want = bulkCount(key)) {
   if (plan.coins) track('spend', null, plan.coins);
   // Each crate is rolled on its own (the fifth card and the pity count work per crate), then
   // they're dealt together, rarest last.
-  const pulls = Array.from({ length: n }, (_, i) => rollPack(key, i < plan.plat ? 3 : feat ? FEATURED_MIN : 1)).flat();
+  const taken = new Set();
+  const pulls = Array.from({ length: n }, (_, i) => isCollector(key) ? rollCollector(key, taken) : rollPack(key, i < plan.plat ? 3 : feat ? FEATURED_MIN : 1)).flat();
+  if (isCollector(key)) (S.stats ||= {}).collector = (S.stats.collector || 0) + n;
   if (n > 1) pulls.sort((a, b) => a.card.rarity - b.card.rarity || a.foil - b.foil);
   for (const p of pulls) {
     const o = S.owned[p.card.id] || (S.owned[p.card.id] = { n: 0, f: 0, at: 0 });
@@ -621,7 +700,7 @@ function showPack(key, pulls, crates = 1) {
   let opened = 0;
   ov.hidden = false;
   ov.innerHTML = `<div class="pack-top">${fastButton()}${soundButton()}</div><div class="pack-stage"><p class="pack-hint" aria-live="polite">Tap the crate to tear it open</p>
-    ${bulk ? `<p class="pack-count">${crates} crates · ${pulls.length} cards</p>` : ''}<button class="bigpack${bulk ? ' stack' : ''}" style="--c:${key === 'all' ? 'var(--hot)' : esc(SETS[key].color)}" aria-label="Tear the crate open">${sleeveHTML(key)}</button></div>`;
+    ${bulk ? `<p class="pack-count">${crates} crates · ${pulls.length} cards</p>` : ''}<button class="bigpack${bulk ? ' stack' : ''}" style="--c:${esc(crateColor(key))}" aria-label="Tear the crate open">${sleeveHTML(key)}</button></div>`;
   const hint = ov.querySelector('.pack-hint');
   const pack = ov.querySelector('.bigpack');
   pack.focus();
@@ -653,7 +732,7 @@ function showPack(key, pulls, crates = 1) {
     // A big pack puts the buttons above its cards, and its cards deal in quickly.
     const summary = '<div class="summary"><button class="btn ghost" id="reveal-all">Reveal all</button></div>';
     stage.insertAdjacentHTML('beforeend', `${bulk ? summary : ''}<div class="hand${bulk ? ' bulk' : ''}">${pulls.map((p, i) => `<button class="flip g${p.card.rarity}" style="--i:${bulk ? (Math.min(i, 40) * 0.2).toFixed(1) : i}" aria-label="Flip card ${i + 1}">
-      <div class="in"><div class="back">Crate Dig</div><div class="face">${cardHTML(p.card, { foil: p.foil, badge: p.isNew ? '<span class="badge">New</span>' : `<span class="badge dup">×${p.count}</span>` })}</div></div></button>`).join('')}</div>
+      <div class="in"><div class="back">Crate Dig</div><div class="face">${cardHTML(p.card, { foil: p.foil, badge: (p.isNew ? '<span class="badge">New</span>' : `<span class="badge dup">×${p.count}</span>`) + (p.coll ? '<span class="cbadge">Collection</span>' : '') })}</div></div></button>`).join('')}</div>
       ${bulk ? '' : summary}`);
     stage.querySelectorAll('.flip').forEach((b, i) => b.addEventListener('click', () => flip(b, pulls[i])));
     $('#reveal-all').addEventListener('click', () => {
@@ -701,6 +780,7 @@ function showPack(key, pulls, crates = 1) {
       ...(pulls.some(p => p.foil) ? [plural(pulls.filter(p => p.foil).length, 'foil')] : [])].join(' · ') : '';
     hint.textContent = done.length ? `Album${done.length > 1 ? 's' : ''} complete: ${done.map(a => a.title).join(', ')}${bulk ? ` · ${tally}` : ''}`
       : bulk ? `${crates} crates: ${tally}` : fresh ? `${fresh} new song${fresh > 1 ? 's' : ''} for your binder` : 'All repeats this time. Sell the spares in your binder.';
+    if (isCollector(key)) { const k = pulls.filter(p => p.coll).length, kn = pulls.filter(p => p.coll && p.isNew).length; hint.textContent += ` · ${k} from ${collOf(key).name}${k ? `, ${kn} new` : ''}`; }
     if (bulk && !S.muted) { const top = pulls[pulls.length - 1]; if (previewTrack(top.card)) playPreview(top.card); }
     if (done.length) ov.querySelector(bulk ? '.hand' : '.pack-stage').insertAdjacentHTML(bulk ? 'beforebegin' : 'beforeend', `<div class="unlocks"><h2>Album unlocked</h2>
       <div class="unlock-row">${done.map(a => `<button class="unlock" data-open="${esc(a.id)}" aria-label="${esc(a.title)} album, +${ALBUM_BONUS[a.rarity]} coins">${cardHTML(a)}<span>+${ALBUM_BONUS[a.rarity]} coins</span></button>`).join('')}</div></div>`);
@@ -1611,6 +1691,7 @@ const buildAchs = () => ACHS = [
   ...ACH_TIERS('rich', 'High Roller', n => `Have ${fmt(n)} coins at once`, () => S.coins, [[10000, 500], [100000, 3000], [1000000, 20000]]),
   ...ACH_TIERS('trades', 'Wheeler-Dealer', n => `Trade in duplicates ${n} time${n > 1 ? 's' : ''}`, () => S.stats?.trades || 0, [[1, 100], [25, 600], [100, 1500], [500, 5000]]),
   ...ACH_TIERS('presents', "Season's Greetings", n => `Open ${n} present${n > 1 ? 's' : ''} found in crates at Christmas`, () => S.stats?.presents || 0, [[1, 100], [10, 400], [30, 1200]]),
+  ...ACH_TIERS('collector', "Collector's Edition", n => `Open ${n} Collector crate${n > 1 ? 's' : ''}`, () => S.stats?.collector || 0, [[1, 100], [25, 800], [100, 2500], [500, 8000]]),
   ...ACH_TIERS('crafted', 'Polisher', n => `Make ${n} foil${n > 1 ? 's' : ''} from duplicates`, () => S.stats?.crafted || 0, [[1, 100], [25, 600], [100, 1500], [500, 5000]]),
 ];
 // Achievements and crate milestones are checked a moment after the save changes, and not while a
@@ -1736,6 +1817,7 @@ async function boot() {
   for (const r of ARTISTS) for (const ids of Object.values(r.only || {})) ids.sort((x, y) => BY_ID[x].track - BY_ID[y].track);
   ARTISTS.forEach(r => r.albums.sort((x, y) => (x.year || 9999) - (y.year || 9999)));
   buildCollections();
+  buildCollectorPools();
   buildAchs();
   for (const key of ['all', ...SET_LIST.map(s => s.key), ...DECADES.map(d => d.key)]) {
     POOL[key] = [[], [], [], [], []];
