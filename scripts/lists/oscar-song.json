@@ -1,0 +1,788 @@
+{
+ "source": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Original_Song (December 2026). year: the film year (the ceremony is the year after). artists: who sang it in the film, then well-known recordings, tried in order.",
+ "songs": [
+  {
+   "year": 1934,
+   "title": "The Continental",
+   "film": "The Gay Divorcee",
+   "artists": [
+    "Fred Astaire",
+    "Ginger Rogers"
+   ]
+  },
+  {
+   "year": 1935,
+   "title": "Lullaby of Broadway",
+   "film": "Gold Diggers of 1935",
+   "artists": [
+    "Dick Powell",
+    "Wini Shaw"
+   ]
+  },
+  {
+   "year": 1936,
+   "title": "The Way You Look Tonight",
+   "film": "Swing Time",
+   "artists": [
+    "Fred Astaire",
+    "Frank Sinatra",
+    "Tony Bennett"
+   ]
+  },
+  {
+   "year": 1937,
+   "title": "Sweet Leilani",
+   "film": "Waikiki Wedding",
+   "artists": [
+    "Bing Crosby"
+   ]
+  },
+  {
+   "year": 1938,
+   "title": "Thanks for the Memory",
+   "film": "The Big Broadcast of 1938",
+   "artists": [
+    "Bob Hope",
+    "Shirley Ross"
+   ]
+  },
+  {
+   "year": 1939,
+   "title": "Over the Rainbow",
+   "film": "The Wizard of Oz",
+   "artists": [
+    "Judy Garland"
+   ]
+  },
+  {
+   "year": 1940,
+   "title": "When You Wish Upon a Star",
+   "film": "Pinocchio",
+   "artists": [
+    "Cliff Edwards"
+   ]
+  },
+  {
+   "year": 1941,
+   "title": "The Last Time I Saw Paris",
+   "film": "Lady Be Good",
+   "artists": [
+    "Ann Sothern",
+    "Kate Smith"
+   ]
+  },
+  {
+   "year": 1942,
+   "title": "White Christmas",
+   "film": "Holiday Inn",
+   "artists": [
+    "Bing Crosby"
+   ]
+  },
+  {
+   "year": 1943,
+   "title": "You'll Never Know",
+   "film": "Hello, Frisco, Hello",
+   "artists": [
+    "Alice Faye",
+    "Dick Haymes"
+   ]
+  },
+  {
+   "year": 1944,
+   "title": "Swinging on a Star",
+   "film": "Going My Way",
+   "artists": [
+    "Bing Crosby"
+   ]
+  },
+  {
+   "year": 1945,
+   "title": "It Might as Well Be Spring",
+   "film": "State Fair",
+   "artists": [
+    "Dick Haymes",
+    "Jeanne Crain"
+   ]
+  },
+  {
+   "year": 1946,
+   "title": "On the Atchison, Topeka and the Santa Fe",
+   "film": "The Harvey Girls",
+   "artists": [
+    "Judy Garland",
+    "Johnny Mercer"
+   ]
+  },
+  {
+   "year": 1947,
+   "title": "Zip-a-Dee-Doo-Dah",
+   "film": "Song of the South",
+   "artists": [
+    "James Baskett"
+   ]
+  },
+  {
+   "year": 1948,
+   "title": "Buttons and Bows",
+   "film": "The Paleface",
+   "artists": [
+    "Dinah Shore",
+    "Bob Hope"
+   ]
+  },
+  {
+   "year": 1949,
+   "title": "Baby, It's Cold Outside",
+   "film": "Neptune's Daughter",
+   "artists": [
+    "Ella Fitzgerald",
+    "Dean Martin",
+    "Ray Charles"
+   ]
+  },
+  {
+   "year": 1950,
+   "title": "Mona Lisa",
+   "film": "Captain Carey, U.S.A.",
+   "artists": [
+    "Nat King Cole"
+   ]
+  },
+  {
+   "year": 1951,
+   "title": "In the Cool, Cool, Cool of the Evening",
+   "film": "Here Comes the Groom",
+   "artists": [
+    "Bing Crosby"
+   ]
+  },
+  {
+   "year": 1952,
+   "title": "High Noon (Do Not Forsake Me, Oh My Darlin')",
+   "film": "High Noon",
+   "artists": [
+    "Tex Ritter",
+    "Frankie Laine"
+   ]
+  },
+  {
+   "year": 1953,
+   "title": "Secret Love",
+   "film": "Calamity Jane",
+   "artists": [
+    "Doris Day"
+   ]
+  },
+  {
+   "year": 1954,
+   "title": "Three Coins in the Fountain",
+   "film": "Three Coins in the Fountain",
+   "artists": [
+    "Frank Sinatra",
+    "The Four Aces"
+   ]
+  },
+  {
+   "year": 1955,
+   "title": "Love Is a Many-Splendored Thing",
+   "film": "Love Is a Many-Splendored Thing",
+   "artists": [
+    "The Four Aces"
+   ]
+  },
+  {
+   "year": 1956,
+   "title": "Que Sera, Sera",
+   "film": "The Man Who Knew Too Much",
+   "artists": [
+    "Doris Day"
+   ]
+  },
+  {
+   "year": 1957,
+   "title": "All the Way",
+   "film": "The Joker Is Wild",
+   "artists": [
+    "Frank Sinatra"
+   ]
+  },
+  {
+   "year": 1958,
+   "title": "Gigi",
+   "film": "Gigi",
+   "artists": [
+    "Louis Jourdan"
+   ]
+  },
+  {
+   "year": 1959,
+   "title": "High Hopes",
+   "film": "A Hole in the Head",
+   "artists": [
+    "Frank Sinatra"
+   ]
+  },
+  {
+   "year": 1960,
+   "title": "Never on Sunday",
+   "film": "Never on Sunday",
+   "artists": [
+    "Melina Mercouri",
+    "Manos Hatzidakis"
+   ]
+  },
+  {
+   "year": 1961,
+   "title": "Moon River",
+   "film": "Breakfast at Tiffany's",
+   "artists": [
+    "Audrey Hepburn",
+    "Henry Mancini",
+    "Andy Williams"
+   ]
+  },
+  {
+   "year": 1962,
+   "title": "Days of Wine and Roses",
+   "film": "Days of Wine and Roses",
+   "artists": [
+    "Andy Williams",
+    "Henry Mancini"
+   ]
+  },
+  {
+   "year": 1963,
+   "title": "Call Me Irresponsible",
+   "film": "Papa's Delicate Condition",
+   "artists": [
+    "Frank Sinatra",
+    "Jack Jones"
+   ]
+  },
+  {
+   "year": 1964,
+   "title": "Chim Chim Cher-ee",
+   "film": "Mary Poppins",
+   "artists": [
+    "Dick Van Dyke",
+    "Julie Andrews"
+   ]
+  },
+  {
+   "year": 1965,
+   "title": "The Shadow of Your Smile",
+   "film": "The Sandpiper",
+   "artists": [
+    "Tony Bennett",
+    "Astrud Gilberto"
+   ]
+  },
+  {
+   "year": 1966,
+   "title": "Born Free",
+   "film": "Born Free",
+   "artists": [
+    "Matt Monro",
+    "Andy Williams"
+   ]
+  },
+  {
+   "year": 1967,
+   "title": "Talk to the Animals",
+   "film": "Doctor Dolittle",
+   "artists": [
+    "Rex Harrison"
+   ]
+  },
+  {
+   "year": 1968,
+   "title": "The Windmills of Your Mind",
+   "film": "The Thomas Crown Affair",
+   "artists": [
+    "Noel Harrison",
+    "Dusty Springfield"
+   ]
+  },
+  {
+   "year": 1969,
+   "title": "Raindrops Keep Fallin' on My Head",
+   "film": "Butch Cassidy and the Sundance Kid",
+   "artists": [
+    "B.J. Thomas"
+   ]
+  },
+  {
+   "year": 1970,
+   "title": "For All We Know",
+   "film": "Lovers and Other Strangers",
+   "artists": [
+    "Carpenters"
+   ]
+  },
+  {
+   "year": 1971,
+   "title": "Theme from Shaft",
+   "film": "Shaft",
+   "artists": [
+    "Isaac Hayes"
+   ]
+  },
+  {
+   "year": 1972,
+   "title": "The Morning After",
+   "film": "The Poseidon Adventure",
+   "artists": [
+    "Maureen McGovern"
+   ]
+  },
+  {
+   "year": 1973,
+   "title": "The Way We Were",
+   "film": "The Way We Were",
+   "artists": [
+    "Barbra Streisand"
+   ]
+  },
+  {
+   "year": 1974,
+   "title": "We May Never Love Like This Again",
+   "film": "The Towering Inferno",
+   "artists": [
+    "Maureen McGovern"
+   ]
+  },
+  {
+   "year": 1975,
+   "title": "I'm Easy",
+   "film": "Nashville",
+   "artists": [
+    "Keith Carradine"
+   ]
+  },
+  {
+   "year": 1976,
+   "title": "Evergreen",
+   "film": "A Star Is Born",
+   "artists": [
+    "Barbra Streisand"
+   ]
+  },
+  {
+   "year": 1977,
+   "title": "You Light Up My Life",
+   "film": "You Light Up My Life",
+   "artists": [
+    "Debby Boone"
+   ]
+  },
+  {
+   "year": 1978,
+   "title": "Last Dance",
+   "film": "Thank God It's Friday",
+   "artists": [
+    "Donna Summer"
+   ]
+  },
+  {
+   "year": 1979,
+   "title": "It Goes Like It Goes",
+   "film": "Norma Rae",
+   "artists": [
+    "Jennifer Warnes"
+   ]
+  },
+  {
+   "year": 1980,
+   "title": "Fame",
+   "film": "Fame",
+   "artists": [
+    "Irene Cara"
+   ]
+  },
+  {
+   "year": 1981,
+   "title": "Arthur's Theme (Best That You Can Do)",
+   "film": "Arthur",
+   "artists": [
+    "Christopher Cross"
+   ]
+  },
+  {
+   "year": 1982,
+   "title": "Up Where We Belong",
+   "film": "An Officer and a Gentleman",
+   "artists": [
+    "Joe Cocker",
+    "Jennifer Warnes"
+   ]
+  },
+  {
+   "year": 1983,
+   "title": "Flashdance... What a Feeling",
+   "film": "Flashdance",
+   "artists": [
+    "Irene Cara"
+   ]
+  },
+  {
+   "year": 1984,
+   "title": "I Just Called to Say I Love You",
+   "film": "The Woman in Red",
+   "artists": [
+    "Stevie Wonder"
+   ]
+  },
+  {
+   "year": 1985,
+   "title": "Say You, Say Me",
+   "film": "White Nights",
+   "artists": [
+    "Lionel Richie"
+   ]
+  },
+  {
+   "year": 1986,
+   "title": "Take My Breath Away",
+   "film": "Top Gun",
+   "artists": [
+    "Berlin"
+   ]
+  },
+  {
+   "year": 1987,
+   "title": "(I've Had) The Time of My Life",
+   "film": "Dirty Dancing",
+   "artists": [
+    "Bill Medley",
+    "Jennifer Warnes"
+   ]
+  },
+  {
+   "year": 1988,
+   "title": "Let the River Run",
+   "film": "Working Girl",
+   "artists": [
+    "Carly Simon"
+   ]
+  },
+  {
+   "year": 1989,
+   "title": "Under the Sea",
+   "film": "The Little Mermaid",
+   "artists": [
+    "Samuel E. Wright"
+   ]
+  },
+  {
+   "year": 1990,
+   "title": "Sooner or Later",
+   "film": "Dick Tracy",
+   "artists": [
+    "Madonna"
+   ]
+  },
+  {
+   "year": 1991,
+   "title": "Beauty and the Beast",
+   "film": "Beauty and the Beast",
+   "artists": [
+    "Celine Dion",
+    "Peabo Bryson",
+    "Angela Lansbury"
+   ]
+  },
+  {
+   "year": 1992,
+   "title": "A Whole New World",
+   "film": "Aladdin",
+   "artists": [
+    "Peabo Bryson",
+    "Regina Belle",
+    "Brad Kane"
+   ]
+  },
+  {
+   "year": 1993,
+   "title": "Streets of Philadelphia",
+   "film": "Philadelphia",
+   "artists": [
+    "Bruce Springsteen"
+   ]
+  },
+  {
+   "year": 1994,
+   "title": "Can You Feel the Love Tonight",
+   "film": "The Lion King",
+   "artists": [
+    "Elton John"
+   ]
+  },
+  {
+   "year": 1995,
+   "title": "Colors of the Wind",
+   "film": "Pocahontas",
+   "artists": [
+    "Vanessa Williams",
+    "Judy Kuhn"
+   ]
+  },
+  {
+   "year": 1996,
+   "title": "You Must Love Me",
+   "film": "Evita",
+   "artists": [
+    "Madonna"
+   ]
+  },
+  {
+   "year": 1997,
+   "title": "My Heart Will Go On",
+   "film": "Titanic",
+   "artists": [
+    "Celine Dion"
+   ]
+  },
+  {
+   "year": 1998,
+   "title": "When You Believe",
+   "film": "The Prince of Egypt",
+   "artists": [
+    "Whitney Houston",
+    "Mariah Carey"
+   ]
+  },
+  {
+   "year": 1999,
+   "title": "You'll Be in My Heart",
+   "film": "Tarzan",
+   "artists": [
+    "Phil Collins"
+   ]
+  },
+  {
+   "year": 2000,
+   "title": "Things Have Changed",
+   "film": "Wonder Boys",
+   "artists": [
+    "Bob Dylan"
+   ]
+  },
+  {
+   "year": 2001,
+   "title": "If I Didn't Have You",
+   "film": "Monsters, Inc.",
+   "artists": [
+    "Randy Newman",
+    "Billy Crystal"
+   ]
+  },
+  {
+   "year": 2002,
+   "title": "Lose Yourself",
+   "film": "8 Mile",
+   "artists": [
+    "Eminem"
+   ]
+  },
+  {
+   "year": 2003,
+   "title": "Into the West",
+   "film": "The Lord of the Rings: The Return of the King",
+   "artists": [
+    "Annie Lennox"
+   ]
+  },
+  {
+   "year": 2004,
+   "title": "Al otro lado del río",
+   "film": "The Motorcycle Diaries",
+   "artists": [
+    "Jorge Drexler"
+   ]
+  },
+  {
+   "year": 2005,
+   "title": "It's Hard out Here for a Pimp",
+   "film": "Hustle & Flow",
+   "artists": [
+    "Three 6 Mafia",
+    "Terrence Howard"
+   ]
+  },
+  {
+   "year": 2006,
+   "title": "I Need to Wake Up",
+   "film": "An Inconvenient Truth",
+   "artists": [
+    "Melissa Etheridge"
+   ]
+  },
+  {
+   "year": 2007,
+   "title": "Falling Slowly",
+   "film": "Once",
+   "artists": [
+    "Glen Hansard",
+    "The Swell Season",
+    "Markéta Irglová"
+   ]
+  },
+  {
+   "year": 2008,
+   "title": "Jai Ho",
+   "film": "Slumdog Millionaire",
+   "artists": [
+    "A. R. Rahman",
+    "A.R. Rahman"
+   ]
+  },
+  {
+   "year": 2009,
+   "title": "The Weary Kind",
+   "film": "Crazy Heart",
+   "artists": [
+    "Ryan Bingham"
+   ]
+  },
+  {
+   "year": 2010,
+   "title": "We Belong Together",
+   "film": "Toy Story 3",
+   "artists": [
+    "Randy Newman"
+   ]
+  },
+  {
+   "year": 2011,
+   "title": "Man or Muppet",
+   "film": "The Muppets",
+   "artists": [
+    "Jason Segel",
+    "Walter"
+   ]
+  },
+  {
+   "year": 2012,
+   "title": "Skyfall",
+   "film": "Skyfall",
+   "artists": [
+    "Adele"
+   ]
+  },
+  {
+   "year": 2013,
+   "title": "Let It Go",
+   "film": "Frozen",
+   "artists": [
+    "Idina Menzel"
+   ]
+  },
+  {
+   "year": 2014,
+   "title": "Glory",
+   "film": "Selma",
+   "artists": [
+    "Common",
+    "John Legend"
+   ]
+  },
+  {
+   "year": 2015,
+   "title": "Writing's on the Wall",
+   "film": "Spectre",
+   "artists": [
+    "Sam Smith"
+   ]
+  },
+  {
+   "year": 2016,
+   "title": "City of Stars",
+   "film": "La La Land",
+   "artists": [
+    "Ryan Gosling",
+    "Emma Stone"
+   ]
+  },
+  {
+   "year": 2017,
+   "title": "Remember Me",
+   "film": "Coco",
+   "artists": [
+    "Anthony Gonzalez",
+    "Benjamin Bratt",
+    "Miguel"
+   ]
+  },
+  {
+   "year": 2018,
+   "title": "Shallow",
+   "film": "A Star Is Born",
+   "artists": [
+    "Lady Gaga",
+    "Bradley Cooper"
+   ]
+  },
+  {
+   "year": 2019,
+   "title": "(I'm Gonna) Love Me Again",
+   "film": "Rocketman",
+   "artists": [
+    "Elton John",
+    "Taron Egerton"
+   ]
+  },
+  {
+   "year": 2020,
+   "title": "Fight for You",
+   "film": "Judas and the Black Messiah",
+   "artists": [
+    "H.E.R."
+   ]
+  },
+  {
+   "year": 2021,
+   "title": "No Time to Die",
+   "film": "No Time to Die",
+   "artists": [
+    "Billie Eilish"
+   ]
+  },
+  {
+   "year": 2022,
+   "title": "Naatu Naatu",
+   "film": "RRR",
+   "artists": [
+    "Rahul Sipligunj",
+    "M.M. Keeravaani",
+    "Kaala Bhairava"
+   ]
+  },
+  {
+   "year": 2023,
+   "title": "What Was I Made For?",
+   "film": "Barbie",
+   "artists": [
+    "Billie Eilish"
+   ]
+  },
+  {
+   "year": 2024,
+   "title": "El Mal",
+   "film": "Emilia Pérez",
+   "artists": [
+    "Zoe Saldaña",
+    "Zoe Saldana"
+   ]
+  },
+  {
+   "year": 2025,
+   "title": "Golden",
+   "film": "KPop Demon Hunters",
+   "artists": [
+    "HUNTR/X",
+    "EJAE"
+   ]
+  }
+ ]
+}

@@ -415,7 +415,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       cover: a.md5_image, coverUrl: a.cover_medium, link: a.link, label: a.label,
       songs: chosen.map(t => t.sid), rg: a.rg, live, listed: !!a.listed,
       // Places on the lists: rs is the Rolling Stone 500 albums rank, sold 4 (30 million or more) or 3.
-      ...(a.listed?.rs ? { rs: a.listed.rs } : {}), ...(a.listed?.sold ? { sold: a.listed.sold } : {}), ...(a.listed?.aoty ? { aoty: a.listed.aoty } : {}),
+      ...(a.listed?.rs ? { rs: a.listed.rs } : {}), ...(a.listed?.sold ? { sold: a.listed.sold } : {}), ...(a.listed?.aoty ? { aoty: a.listed.aoty } : {}), ...(a.listed?.mercury ? { mercury: a.listed.mercury } : {}),
     };
     albums.push(album);
     const card = t => ({
@@ -841,12 +841,13 @@ async function resolveLists() {
       if (entry.rs) same[1].rs = Math.min(same[1].rs || 999, entry.rs);
       if (entry.sold) same[1].sold = Math.max(same[1].sold || 0, entry.sold);
       if (entry.aoty) same[1].aoty = entry.aoty;
+      if (entry.mercury) same[1].mercury = entry.mercury;
       if (entry.soundtrack) Object.assign(same[1], { soundtrack: true, set: entry.set, title: entry.title });
       if (entry.curated) Object.assign(same[1], { curated: true, set: entry.set, title: entry.title });
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, songTitle: entry.songTitle, skipTracks: entry.skipTracks, mbid: entry.mbid, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty });
+      soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty, mercury: entry.mercury });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -866,6 +867,13 @@ async function resolveLists() {
   for (const e of grammy) {
     const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
     if (a) add(a, { ...e, floor: 3, aoty: e.grammy }); else missing.push(`grammy ${e.grammy}: ${e.artist} – ${e.title}`);
+  }
+  // Mercury Prize winners: at least Gold.
+  const mercury = JSON.parse(await readFile(path.join(LISTS, 'mercury.json'), 'utf8')).albums;
+  console.log('Finding the Mercury Prize winners…');
+  for (const e of mercury) {
+    const a = e.deezer ? await api(`/album/${e.deezer}`) : await findDeezerAlbum(e) || await mbAlbum(e);
+    if (a) add(a, { ...e, floor: 2, mercury: e.prize }); else missing.push(`mercury ${e.prize}: ${e.artist} – ${e.title}`);
   }
   // Film, TV, musical and game soundtracks: in Soundtracks and the set their music belongs to.
   const osts = [...JSON.parse(await readFile(path.join(LISTS, 'soundtracks.json'), 'utf8')).albums,
@@ -899,8 +907,7 @@ async function resolveLists() {
     r.songs.push({ album: id, title: e.title, artist: e.artist, tagged: true });
   }
   console.log('Finding the 500 greatest songs and their albums…');
-  for (const e0 of songsList) {
-    const f = fix.songs[e0.rank], e = f?.title ? { ...e0, title: f.title } : e0;
+  const findSong = async (e, f) => {
     let a = f?.deezer ? await api(`/album/${f.deezer}`) : null, entry = { ...e };
     // 1. A listed album by the same artist that has the song.
     for (const [aid, r] of byArtist) {
@@ -935,9 +942,37 @@ async function resolveLists() {
       if (a && !a.tracks.data.some(t => songMatch(t, e.title))) a = null;
       if (a) { entry = { ...e, year: year(rel.date), title: rel.title }; break; }
     }
-    if (!a) { missing.push(`song ${e.rank}: ${e.artist} – ${e.title}`); continue; }
-    const { r, id } = add(a, entry);
+    return a ? { a, entry } : null;
+  };
+  for (const e0 of songsList) {
+    const f = fix.songs[e0.rank], e = f?.title ? { ...e0, title: f.title } : e0;
+    const got = await findSong(e, f);
+    if (!got) { missing.push(`song ${e.rank}: ${e.artist} – ${e.title}`); continue; }
+    const { r, id } = add(got.a, got.entry);
     r.songs.push({ album: id, title: f?.title || e.title, artist: e.artist, rank: e0.rank });
+  }
+  // Award-winning songs, found the same way: Grammy Records of the Year, Oscar-winning songs and
+  // Eurovision winners. An Oscar song lists who sang it in the film first, then famous recordings.
+  const awards = [
+    ['roty', 'grammy-roty.json', e => ({ ...e, year: e.grammy - 1, tag: e.grammy })],
+    ['oscar', 'oscar-song.json', e => ({ ...e, tag: e.year })],
+    ['esc', 'eurovision.json', e => ({ ...e, tag: e.year })],
+  ];
+  for (const [key, file, shape] of awards) {
+    const list = JSON.parse(await readFile(path.join(LISTS, file), 'utf8')).songs.map(shape);
+    console.log(`Finding the ${key} songs…`);
+    let found = 0;
+    for (const e of list) {
+      for (const who of e.artists || [e.artist]) {
+        const artist = fix.artists[mainArtist(who)] ? who.replace(mainArtist(who), fix.artists[mainArtist(who)]) : who;
+        const got = await findSong({ artist, title: e.title, year: e.year }).catch(() => null);
+        if (!got) continue;
+        const { r, id } = add(got.a, got.entry);
+        r.songs.push({ album: id, title: e.title, artist, award: [key, e.tag] });
+        found++; break;
+      }
+    }
+    console.log(`  ${found} of ${list.length} found`);
   }
   console.log(`  ${missing.length} not found on Deezer`);
   return { byArtist, missing };
@@ -1159,7 +1194,8 @@ async function main() {
     let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || pool.find(s => sameSong(s.title, x.title)) || (pool.length === 1 ? pool[0] : null);
     // The song can sit on another album of the same artist.
     if (!hit) hit = songs.find(s => (home ? byId.get(s.album)?.artist === home.artist : artistLike(x.artist, s.artist)) && same(s));
-    if (hit) hit.star = Math.min(hit.star || 999, x.rank); else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
+    if (hit && x.award) hit[x.award[0]] = Math.min(hit[x.award[0]] || 9999, x.award[1]);
+    else if (hit) hit.star = Math.min(hit.star || 999, x.rank); else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
   }
   console.log(`  ${songs.filter(s => s.star).length} listed songs marked; not found: ${unmarked.length}`);
   // Box sets and compilations keep only the songs no other album of the artist has (The Supremes'
@@ -1178,7 +1214,8 @@ async function main() {
     for (const sid of box.songs) {
       const s = songById.get(sid), twin = others.find(o => norm(o.title) === norm(s.title) || songKey(o.title) === songKey(s.title) || loose(o.title) === loose(s.title));
       if (!twin && !gone.has(sid)) continue;
-      if (s.star && twin) twin.star = s.star; else if (s.star) { gone.delete(sid); continue; }
+      const tags = ['star', 'roty', 'oscar', 'esc'].filter(k => s[k]);
+      if (tags.length && twin) for (const k of tags) twin[k] = s[k]; else if (tags.length) { gone.delete(sid); continue; }
       gone.add(sid);
     }
     box.songs = box.songs.filter(sid => !gone.has(sid));
@@ -1218,6 +1255,17 @@ async function main() {
     best.no1 = Math.max(best.no1 || 0, e.weeks); no1Found++;
   }
   console.log(`  ${no1Found} of ${no1.length} Billboard No. 1 hits are in the game`);
+  // UK No. 1 singles already in the game, the same way: at least Gold, Platinum after 5 weeks at No. 1.
+  const ukNo1 = JSON.parse(await readFile(path.join(LISTS, 'uk-no1.json'), 'utf8')).songs;
+  let ukFound = 0;
+  for (const e of ukNo1) {
+    const hits = songs.filter(s => titleLike(s.title, e.title) && artistLike(e.artist, s.artist));
+    if (!hits.length) continue;
+    const yr = s => byId.get(s.album)?.year || 9999;
+    const best = hits.sort((x, y) => !!byId.get(x.album)?.live - !!byId.get(y.album)?.live || Math.abs(yr(x) - e.year) - Math.abs(yr(y) - e.year))[0];
+    best.uk = Math.max(best.uk || 0, e.weeks || 1); ukFound++;
+  }
+  console.log(`  ${ukFound} of ${ukNo1.length} UK No. 1 singles are in the game`);
   await writeFile(path.join(CACHE, 'lists-report.json'), JSON.stringify({ notOnDeezer: lists.missing, unmarked }, null, 1));
 
   // Song rarity follows Deezer's play rank; album rarity follows fan count.
@@ -1234,6 +1282,12 @@ async function main() {
   }
   for (const s of songs) if (s.star) Object.assign(s, { rarity: 4, foil: true });
   for (const s of songs) if (s.no1) s.rarity = Math.max(s.rarity, s.no1 >= 10 ? 4 : 3);
+  // Award songs: a Grammy Record of the Year is at least Platinum, an Oscar or Eurovision winner Gold.
+  for (const s of songs) {
+    if (s.uk) s.rarity = Math.max(s.rarity, s.uk >= 5 ? 3 : 2);
+    if (s.roty) s.rarity = Math.max(s.rarity, 3);
+    if (s.oscar || s.esc) s.rarity = Math.max(s.rarity, 2);
+  }
   // Songs from live albums are marked live.
   for (const s of songs) if (byId.get(s.album)?.live && !/\blive\b/i.test(s.title)) s.title += ' (Live)';
   // Albums with a floor (best-selling albums, Grammy winners, a soundtrack given one): at least that rarity.

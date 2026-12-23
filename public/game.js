@@ -30,7 +30,7 @@ let CARDS = [], BY_ID = {}, ALBUMS = [], ALBUM = {}, SETS = {}, SET_LIST = [], P
 let S;
 
 // ---------- save ----------
-const fresh = () => ({ v: 1, coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 }, drop: { rounds: 0, right: 0, best: 0 } });
+const fresh = () => ({ v: 1, since: new Date().getFullYear(), coins: START_COINS, owned: {}, claimed: {}, free: FREE_MAX, freeAt: Date.now(), opened: 0, pity: 0, seq: 0, clash: { w: 0, l: 0, d: 0 }, drop: { rounds: 0, right: 0, best: 0 } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return { ...fresh(), ...s }; } catch {} return fresh(); }
 function save() { S.savedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} cloudQueue(); scheduleRewards(); }
 
@@ -343,6 +343,8 @@ const GOALS = {
   spend: { n: 300, text: () => 'Spend 300 coins on crates', on: 'spend' },
   clashplay: { n: 2, text: () => 'Play 2 Chart Clash games', on: 'clashend' },
   dropround: { n: 1, text: () => 'Play a round of Needle Drop', on: 'dropround', needs: () => !ATLAS },
+  cover: { n: 4, text: () => 'Name 4 album covers in Cover Quiz', on: 'coverright' },
+  coverround: { n: 1, text: () => 'Play a round of Cover Quiz', on: 'coverround' },
   trade: { n: 1, text: () => 'Trade in duplicates', on: 'trade' },
   // Christmas only (see xmasOn): one of the three goals each day of the event.
   xmas: { n: 2, text: () => 'Open 2 Holiday crates', on: 'crate', match: (g, x) => x.key === 'holiday', needs: () => false },
@@ -356,6 +358,7 @@ const BONUS_GOALS = {
   foils2: { n: 2, text: () => 'Pull 2 foil cards', on: 'pull', match: (g, p) => p.foil },
   drop4: { n: 1, text: () => 'Name 4 or more songs in one Needle Drop round', on: 'dropround', match: (g, x) => x >= 4, count: () => 1, needs: () => !ATLAS },
   collector: { n: 1, text: () => 'Open a Collector crate', on: 'crate', match: (g, x) => isCollector(x.key) },
+  cover4: { n: 1, text: () => 'Name 4 or more covers in one Cover Quiz round', on: 'coverround', match: (g, x) => x >= 4, count: () => 1 },
   oldie: { n: 1, text: () => 'Find a new song from before 1960', on: 'new', match: (g, c) => !!c.year && c.year < 1960 },
 };
 const goalDef = g => (g.bonus ? BONUS_GOALS : GOALS)[g.k];
@@ -387,6 +390,7 @@ function dailyNow() {
 }
 // Report something that happened; goals that count it move along and pay when they fill.
 function track(on, x, n = 1) {
+  tallyYear(on, x, n);
   const d = dailyNow();
   let moved = false;
   for (const g of [...d.goals, d.extra]) {
@@ -1187,6 +1191,21 @@ function buildCollections() {
     { key: 'aoty', name: 'Grammy Albums of the Year', kind: 'albums', color: 'var(--gold)', num: a => a.aoty,
       blurb: 'Every Grammy Album of the Year winner in the game, by the year it won. Each is at least Platinum. An album counts once you\'ve found every song on it.',
       items: ALBUMS.filter(a => a.aoty).sort((a, b) => a.aoty - b.aoty) },
+    { key: 'roty', name: 'Grammy Records of the Year', kind: 'songs', color: '#f4a259',
+      blurb: 'Every Grammy Record of the Year winner in the game, by the year it won. Each is at least Platinum.',
+      items: CARDS.filter(c => c.roty).sort((a, b) => a.roty - b.roty) },
+    { key: 'oscar', name: 'Oscar-Winning Songs', kind: 'songs', color: '#e0b84f',
+      blurb: 'Songs that won the Academy Award for Best Original Song, by the year of the film. Each is at least Gold.',
+      items: CARDS.filter(c => c.oscar).sort((a, b) => a.oscar - b.oscar) },
+    { key: 'esc', name: 'Eurovision Winners', kind: 'songs', color: '#4f8dff',
+      blurb: 'Songs that won the Eurovision Song Contest, by the year they won. Each is at least Gold.',
+      items: CARDS.filter(c => c.esc).sort((a, b) => a.esc - b.esc) },
+    { key: 'uk', name: 'UK No. 1 Singles', kind: 'songs', color: '#e5383b',
+      blurb: 'Songs in the game that reached No. 1 on the UK Singles Chart, oldest first. Each is at least Gold, and Platinum after 5 weeks at No. 1.',
+      items: CARDS.filter(c => c.uk).sort((a, b) => (a.year || 0) - (b.year || 0) || b.uk - a.uk) },
+    { key: 'mercury', name: 'Mercury Prize Winners', kind: 'albums', color: '#b388ff',
+      blurb: 'Every Mercury Prize winner in the game, the award for the best album from the UK or Ireland, by the year it won. Each is at least Gold. An album counts once you\'ve found every song on it.',
+      items: ALBUMS.filter(a => a.mercury).sort((a, b) => a.mercury - b.mercury) },
     decade(0, 1959, 'Before 1960'),
     ...[1960, 1970, 1980, 1990, 2000, 2010, 2020].map(y => decade(y, y + 9, `The ${y}s`)),
   ].filter(c => c.items.length);
@@ -1273,6 +1292,11 @@ function honours(c) {
   if (c.rs) h.push(`Rolling Stone 500 ${c.kind === 'album' ? 'Albums' : 'Songs'}, no. ${c.rs}`);
   if (c.no1) h.push(`Billboard Hot 100 No. 1, ${c.no1} week${c.no1 > 1 ? 's' : ''}`);
   if (c.aoty) h.push(`Grammy Album of the Year, ${c.aoty}`);
+  if (c.uk) h.push(`UK Singles Chart No. 1, ${c.uk} week${c.uk > 1 ? 's' : ''}`);
+  if (c.roty) h.push(`Grammy Record of the Year, ${c.roty}`);
+  if (c.oscar) h.push(`Academy Award for Best Original Song, ${c.oscar}`);
+  if (c.esc) h.push(`Eurovision Song Contest winner, ${c.esc}`);
+  if (c.mercury) h.push(`Mercury Prize, ${c.mercury}`);
   if (c.sold) h.push(`Best-selling albums, ${c.sold === 4 ? '30 million copies or more' : '20 million copies or more'}`);
   return h.length ? ['On the lists', h.map(esc).join('<br>')] : null;
 }
@@ -1586,6 +1610,296 @@ function renderDrop() {
 }
 function leaveDrop() { if (!D) return; clearInterval(D.timer); stopPreview(); D = null; }
 
+// ---------- cover quiz ----------
+// An album cover comes slowly into focus and you name the album from four choices. The sooner you
+// answer, the more it pays. It needs no previews, so it plays in builds that can't reach Deezer.
+const COVER_ROUND = 5, COVER_TIME = 15, COVER_PAY = { hits: 5, deep: 10 }, COVER_OWNED = 2, COVER_PERFECT = 25;
+const COVER_BLUR = 28;
+const coverMult = secs => secs <= 4 ? 2 : secs <= 8 ? 1.5 : 1;
+let Q = null, quizGame = null;
+const coverCounts = {};
+function coverPool(key, mode) {
+  const seen = new Set();
+  return ALBUMS.filter(a => a.cover && inSet(a, key) && (mode === 'deep' || (a.rarity >= 2 && a.tracks >= 4)) && !seen.has(a.cover) && seen.add(a.cover));
+}
+function coverCount(key, mode) { const k = key + '/' + mode; return coverCounts[k] ??= coverPool(key, mode).length; }
+function startCover() {
+  const pool = coverPool(dropPick.key, dropPick.mode);
+  if (pool.length < 12) return toast('Not enough albums in this crate. Try Deep cuts or another crate.');
+  const answers = [], artists = new Set();
+  for (const a of shuffle(pool)) { if (answers.length === COVER_ROUND) break; if (!artists.has(a.artist)) { answers.push(a); artists.add(a.artist); } }
+  Q = { ...dropPick, pool, qs: answers.map(a => dropQuestion(a, pool)), i: 0, right: 0, coins: 0, picked: null, t0: 0 };
+  showCover();
+}
+function showCover() {
+  clearInterval(Q.timer);
+  Q.picked = null; Q.t0 = performance.now();
+  renderCover();
+  Q.timer = setInterval(tickCover, 100);
+}
+function tickCover() {
+  if (!Q || !Q.t0 || Q.picked) return;
+  const left = COVER_TIME - (performance.now() - Q.t0) / 1000;
+  const bar = $('#drop .dtimer i'); if (bar) bar.style.width = Math.max(0, left / COVER_TIME * 100) + '%';
+  // The blur lifts over most of the time, so the last few seconds show the cover clearly.
+  $('#drop .cover-art')?.style.setProperty('--b', (COVER_BLUR * Math.max(0, 1 - (COVER_TIME - left) / (COVER_TIME * 0.85))).toFixed(1) + 'px');
+  const tag = $('#drop .cover-pay'); if (tag) tag.textContent = `Worth ${Math.round(COVER_PAY[Q.mode] * coverMult(COVER_TIME - left))} coins now`;
+  if (left <= 0) answerCover(-1);
+}
+function answerCover(n) {
+  if (!Q || Q.picked || !Q.t0) return;
+  clearInterval(Q.timer);
+  const q = Q.qs[Q.i], right = q.choices[n] === q.card, secs = (performance.now() - Q.t0) / 1000;
+  Q.picked = { n, right, mult: coverMult(secs), owned: complete(q.card) };
+  q.got = right ? 'w' : 'l';
+  if (right) {
+    const pay = Math.round(COVER_PAY[Q.mode] * Q.picked.mult) + (Q.picked.owned ? COVER_OWNED : 0);
+    Q.picked.pay = pay; Q.right++; Q.coins += pay; S.coins += pay;
+    track('coverright');
+  }
+  if (Q.i === COVER_ROUND - 1) {
+    const r = S.cover ||= { rounds: 0, right: 0, best: 0 };
+    r.rounds++; r.right += Q.right; r.best = Math.max(r.best, Q.right);
+    if (Q.right === COVER_ROUND) { S.coins += COVER_PERFECT; Q.coins += COVER_PERFECT; Q.perfect = true; }
+    track('coverround', Q.right);
+  }
+  save(); renderWallet(); renderCover();
+}
+function renderCover() {
+  const r = S.cover || { rounds: 0, right: 0, best: 0 };
+  $('#drop-record').textContent = r.rounds ? `Best ${r.best} of ${COVER_ROUND} · ${fmt(r.right)} named` : '';
+  const el = $('#drop');
+  if (!Q) {
+    const { key, mode } = dropPick;
+    const chip = (k, name, color) => `<button class="set" style="--c:${esc(color)}" data-drop-set="${esc(k)}" aria-pressed="${k === key}"><b>${esc(name)}</b><small>${fmt(coverCount(k, mode))} albums</small></button>`;
+    el.innerHTML = `<div class="drop-setup">
+      <h2>Pick a crate</h2>
+      <div class="sets">${chip('all', 'All sets', 'var(--hot)')}${SET_LIST.map(s => chip(s.key, s.name, s.color)).join('')}</div>
+      <div class="seg" role="group" aria-label="Difficulty"><button data-drop-mode="hits" aria-pressed="${mode === 'hits'}">Hits</button><button data-drop-mode="deep" aria-pressed="${mode === 'deep'}">Deep cuts</button></div>
+      <p class="fine">${mode === 'hits' ? `Gold, Platinum and Diamond albums only. ${COVER_PAY.hits} coins` : `Any album or single in the crate. ${COVER_PAY.deep} coins`} for each cover you name, double if you get it within 4 seconds and half as much again within 8, ${COVER_OWNED} more if you've completed the album, and ${COVER_PERFECT} for five out of five. Each cover takes ${COVER_TIME} seconds to come into focus.</p>
+      <button class="btn" id="cover-start">Show the first cover</button></div>`;
+    $('#cover-start').addEventListener('click', startCover);
+    return;
+  }
+  const q = Q.qs[Q.i], p = Q.picked, last = Q.i === COVER_ROUND - 1;
+  const pips = Q.qs.map((x, i) => `<i class="${i < Q.i || (i === Q.i && p) ? x.got : ''}"></i>`).join('');
+  const color = Q.key === 'all' ? 'var(--hot)' : SETS[Q.key].color;
+  const verdict = !p ? '' : p.right
+    ? `<p class="result got"><b>Right!</b> +${p.pay} coins${p.mult > 1 ? ` · ${p.mult === 2 ? 'double for a quick answer' : 'half again for a quick answer'}` : ''}${p.owned ? ' · album complete' : ''}</p>`
+    : `<p class="result"><b>${p.n < 0 ? "Time's up." : 'Not this time.'}</b> It was ${esc(q.card.title)} by ${esc(q.card.artist)}.</p>`;
+  const end = p && last ? `<div class="empty drop-end"><h2>${Q.right} of ${COVER_ROUND}${Q.perfect ? ', a perfect round' : ''}</h2>
+      <p>You earned ${fmt(Q.coins)} coins${Q.perfect ? `, including the ${COVER_PERFECT}-coin bonus` : ''}.</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="cover-again">Play again</button><button class="btn ghost" id="cover-change">Change crate</button></div></div>` : '';
+  el.innerHTML = `<div class="drop-stage" style="--c:${esc(color)}">
+    <div class="stat-call">Cover ${Q.i + 1} of ${COVER_ROUND} · <b>${Q.key === 'all' ? 'All sets' : esc(SETS[Q.key].name)}</b></div>
+    <div class="pips" aria-label="Covers">${pips}</div>
+    <div class="drop-deck cover-deck"><div class="cover-art${p ? ' done' : ''}" style="--b:${COVER_BLUR}px">${coverImg(q.card.cover)}</div>
+      <div class="dtimer" aria-hidden="true"><i style="width:${p ? 0 : 100}%"></i></div>
+      <p class="fine cover-pay" aria-live="off">${p ? '' : `Worth ${COVER_PAY[Q.mode] * 2} coins now`}</p></div>
+    <p class="fine" aria-live="polite">${p ? '' : 'Which album is this?'}</p>
+    <div class="choices cover-choices">${q.choices.map((c, i) => {
+      const cls = p ? (c === q.card ? 'right' : i === p.n ? 'wrong' : 'dim') : '';
+      return `<button class="choice ${cls}" data-cover-choice="${i}" ${p ? 'disabled' : ''}><b>${esc(c.title)}</b><span>${esc(c.artist)}${c.year ? ' · ' + esc(c.year) : ''}</span></button>`;
+    }).join('')}</div>
+    ${verdict}
+    ${p && !last ? '<div class="row" style="justify-content:center"><button class="btn" id="cover-next">Next cover</button></div>' : ''}
+    ${end}</div>`;
+  el.querySelectorAll('[data-cover-choice]').forEach(b => b.addEventListener('click', () => answerCover(+b.dataset.coverChoice)));
+  $('#cover-next')?.addEventListener('click', () => { Q.i++; showCover(); });
+  $('#cover-again')?.addEventListener('click', startCover);
+  $('#cover-change')?.addEventListener('click', () => { Q = null; renderCover(); });
+  (p ? $('#cover-next') || $('#cover-again') : null)?.focus();
+}
+function leaveCover() { if (!Q) return; clearInterval(Q.timer); Q = null; }
+// Needle Drop and Cover Quiz share a tab. Builds without previews start on Cover Quiz.
+const QUIZ_TEXT = {
+  drop: ['Needle Drop', 'A clip starts playing. Name the song from four choices before the needle lifts. Five clips a round, coins for every right answer, extra for a quick one, and a bonus for a perfect round.'],
+  cover: ['Cover Quiz', 'An album cover slowly comes into focus. Name the album from four choices: the sooner you know it, the more it pays. Five covers a round, and a bonus for a perfect round.'],
+};
+function renderQuiz() {
+  quizGame ??= ATLAS ? 'cover' : 'drop';
+  $('#quiz-title').textContent = QUIZ_TEXT[quizGame][0];
+  $('#quiz-blurb').textContent = QUIZ_TEXT[quizGame][1];
+  document.querySelectorAll('[data-quiz]').forEach(b => b.setAttribute('aria-pressed', b.dataset.quiz === quizGame));
+  quizGame === 'cover' ? renderCover() : renderDrop();
+}
+
+// ---------- year in review ----------
+// From 1 December to 14 January the Dig page offers a look back at the year; Your stats has it all
+// year. A save that began in the year under review counts everything it has done (every save that
+// existed before reviews began started in 2026, the game's first year); later years use the counts
+// kept in S.yr as the year goes. The last page is a picture to save or share.
+const REVIEW_GIFT = 200, REVIEW_MIN = 5;
+const reviewYear = (d = new Date()) => d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+const reviewSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 14);
+const reviewReady = () => S.opened >= REVIEW_MIN;
+function yearTally() {
+  const y = new Date().getFullYear();
+  return (S.yr ||= {})[y] ||= { crates: 0, new: 0, pulls: [0, 0, 0, 0, 0], foils: 0, best: null, artists: {}, sets: {}, decades: {}, clash: 0, drop: 0, cover: 0 };
+}
+const pullScore = (c, foil) => c.rarity * 4 + (foil ? 2 : 0) + (c.rs ? 1 : 0);
+function tallyYear(on, x, n) {
+  const t = yearTally();
+  if (on === 'crate') t.crates += n;
+  else if (on === 'pull') {
+    t.pulls[x.card.rarity]++; if (x.foil) t.foils++;
+    const b = t.best && BY_ID[t.best.id];
+    if (!b || pullScore(x.card, x.foil) > pullScore(b, t.best.foil) || (pullScore(x.card, x.foil) === pullScore(b, t.best.foil) && x.card.pop < b.pop)) t.best = { id: x.card.id, foil: !!x.foil };
+  } else if (on === 'new') {
+    t.new++; t.artists[x.artist] = (t.artists[x.artist] || 0) + 1; t.sets[x.set] = (t.sets[x.set] || 0) + 1;
+    const d = decadeOf(x); if (d) t.decades[d] = (t.decades[d] || 0) + 1;
+  } else if (on === 'clashwin') t.clash++;
+  else if (on === 'dropright') t.drop++;
+  else if (on === 'coverright') t.cover++;
+}
+const topOf = counts => Object.entries(counts).sort((a, b) => b[1] - a[1])[0] || null;
+function reviewData(y) {
+  const whole = (S.since || y) >= y, st = S.stats || {};
+  let d;
+  if (whole) {
+    const ids = distinct(), artists = {}, sets = {}, decades = {};
+    let best = null;
+    for (const id of ids) {
+      const c = BY_ID[id], o = S.owned[id];
+      if (c.artist && !/^various/i.test(c.artist)) artists[c.artist] = (artists[c.artist] || 0) + 1;
+      sets[c.set] = (sets[c.set] || 0) + 1;
+      const dec = decadeOf(c); if (dec) decades[dec] = (decades[dec] || 0) + 1;
+      const s = pullScore(c, o.f > 0);
+      if (!best || s > best.s || (s === best.s && c.pop < BY_ID[best.id].pop)) best = { id, foil: o.f > 0, s };
+    }
+    d = { crates: S.opened, new: ids.length, pulls: st.pulls || [0, 0, 0, 0, 0], foils: st.foils || 0, best, artists, sets, decades,
+      clash: S.clash.w, drop: S.drop?.right || 0, cover: S.cover?.right || 0, albums: albumsDone().length };
+  } else d = { ...(S.yr || {})[y] || yearTally(), albums: null };
+  const artist = topOf(d.artists), set = topOf(d.sets), decade = topOf(d.decades);
+  const cards = d.pulls.reduce((a, b) => a + b, 0);
+  return { y, whole, ...d, cards, artist, set, decade, best: d.best && BY_ID[d.best.id] ? { card: BY_ID[d.best.id], foil: d.best.foil } : null,
+    streak: st.bestStreak || 0, badges: badgeCount(), done: !reviewSeason() && y === new Date().getFullYear() };
+}
+let RV = null;
+function openReview() {
+  const y = reviewYear(), d = reviewData(y);
+  RV = { d, i: 0, img: null };
+  $('#stats').hidden = true;
+  const ov = $('#review-show');
+  ov.hidden = false;
+  renderReviewPage();
+}
+function reviewPages(d) {
+  const yr = d.done ? `${d.y} so far` : d.y;
+  const rar = d.pulls.map((n, i) => n ? `<span class="rpill r${i}">${fmt(n)} ${RAR[i]}</span>` : '').join('');
+  const artistAlbums = d.artist ? ALBUMS.filter(a => a.artist === d.artist[0] && a.cover).map(a => [a, progress(a).have]).filter(([, h]) => h).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a]) => a) : [];
+  const artistRec = d.artist && ARTISTS.find(r => r.name === d.artist[0]);
+  const badge = artistRec && (S.badges || {})[artistRec.id];
+  const pages = [
+    { c: 'var(--hot)', h: `<p class="eyebrow">Crate Dig</p><h2>Your ${yr} in crates</h2><p>A look back at what you dug up${d.done ? ' this year so far' : ' this year'}.</p>` },
+    { c: '#3fd6bf', h: `<p class="eyebrow">Crates opened</p><div class="big">${fmt(d.crates)}</div><p>That's ${fmt(d.cards)} cards${d.foils ? `, ${fmt(d.foils)} of them foil` : ''}.</p><div class="rpills">${rar}</div>` },
+    { c: '#f2c14e', h: `<p class="eyebrow">Songs found</p><div class="big">${fmt(d.new)}</div><p>${d.whole ? `${pct(d.new, CARDS.length)} of every song in the game${d.albums ? `, and ${fmt(d.albums)} album${d.albums > 1 ? 's' : ''} complete` : ''}.` : 'New to your binder this year.'}</p>` },
+  ];
+  if (d.artist) pages.push({ c: '#c77dff', h: `<p class="eyebrow">Your most-collected artist</p><h2 class="name">${esc(d.artist[0])}</h2><p>${fmt(d.artist[1])} song${d.artist[1] > 1 ? 's' : ''}${badge != null ? ` and a ${BADGES[badge][1]} badge` : ''}.</p>
+      <div class="rcovers">${artistAlbums.map(a => coverImg(a.cover)).join('')}</div>` });
+  if (d.set) pages.push({ c: SETS[d.set[0]]?.color || '#ff7ad9', h: `<p class="eyebrow">Your crate of choice</p><h2 class="name">${esc(SETS[d.set[0]]?.name || d.set[0])}</h2><p>${fmt(d.set[1])} songs from it.</p>
+      ${d.decade ? `<p class="eyebrow" style="margin-top:28px">Your decade</p><h2 class="name">${esc(decadeName(+d.decade[0]))}</h2><p>${fmt(d.decade[1])} songs from it.</p>` : ''}` });
+  if (d.best) pages.push({ c: `var(--r${d.best.card.rarity})`, h: `<p class="eyebrow">Your rarest find</p><div class="rcard">${cardHTML(d.best.card, { foil: d.best.foil })}</div><p>${fmt(d.pulls[4])} Diamond${d.pulls[4] === 1 ? '' : 's'} pulled${d.whole ? ' since stats began' : ' this year'}.</p>` });
+  const tile = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  pages.push({ c: '#ff4ecd', h: `<p class="eyebrow">Away from the crates</p><dl class="rtiles">
+      ${tile('Chart Clash wins', fmt(d.clash))}${ATLAS ? '' : tile('Needle Drop songs named', fmt(d.drop))}${tile('Covers named', fmt(d.cover))}${tile('Best goal streak', `${fmt(d.streak)} day${d.streak === 1 ? '' : 's'}`)}${tile('Artist badges', fmt(d.badges))}</dl>` });
+  pages.push({ c: 'var(--gold)', share: true, h: `<p class="eyebrow">That was ${yr}</p><div class="rshot"><p class="fine">Drawing your picture…</p></div>
+      <p class="rgift" hidden></p>
+      <div class="row" style="justify-content:center"><a class="btn" id="review-save" download="crate-dig-${d.y}.png" hidden>Save picture</a><button class="btn ghost" id="review-share" hidden>Share</button><button class="btn ghost" data-review-close>Done</button></div>` });
+  return pages;
+}
+function renderReviewPage() {
+  const ov = $('#review-show'), pages = RV.pages ||= reviewPages(RV.d), p = pages[RV.i], last = RV.i === pages.length - 1;
+  ov.innerHTML = `<div class="review" style="--c:${esc(p.c)}">
+    <div class="rbars">${pages.map((_, i) => `<i class="${i < RV.i ? 'done' : i === RV.i ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="btn ghost small rclose" data-review-close aria-label="Close">Close</button>
+    <div class="rpage" aria-live="polite">${p.h}</div>
+    ${last ? '' : `<div class="rnav">${RV.i ? '<button class="btn ghost" data-review-step="-1">Back</button>' : ''}<button class="btn" data-review-step="1">${RV.i ? 'Next' : "Let's go"}</button></div>`}</div>`;
+  ov.querySelector('[data-review-step="1"]')?.focus();
+  if (last) finishReview();
+}
+async function finishReview() {
+  const d = RV.d, ov = $('#review-show');
+  if (!d.done && !(S.reviewed || {})[d.y]) {
+    (S.reviewed ||= {})[d.y] = 1; S.coins += REVIEW_GIFT; save(); renderWallet(); renderReview();
+    const g = ov.querySelector('.rgift'); g.hidden = false; g.textContent = `A thank-you from the record store: ${REVIEW_GIFT} coins.`;
+  }
+  try {
+    const canvas = RV.img || (RV.img = await reviewPicture(d));
+    if ($('#review-show').hidden || RV?.d !== d) return;
+    const url = canvas.toDataURL('image/png');
+    ov.querySelector('.rshot').innerHTML = `<img src="${url}" alt="Your ${d.y} in Crate Dig: ${fmt(d.crates)} crates opened, ${fmt(d.new)} songs found${d.artist ? `, top artist ${esc(d.artist[0])}` : ''}.">`;
+    const a = $('#review-save'); a.href = url; a.hidden = false;
+    canvas.toBlob(blob => {
+      const file = blob && new File([blob], `crate-dig-${d.y}.png`, { type: 'image/png' });
+      if (!file || !navigator.canShare?.({ files: [file] })) return;
+      const b = $('#review-share'); if (!b) return;
+      b.hidden = false;
+      b.onclick = () => navigator.share({ files: [file], title: `My ${d.y} in Crate Dig` }).catch(() => {});
+    });
+  } catch { ov.querySelector('.rshot').innerHTML = '<p class="fine">Your picture couldn\'t be drawn here.</p>'; }
+}
+function loadImage(src) {
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+}
+// A cover as an image and the square of it to draw: a single file, or one cell of a sprite sheet.
+async function coverSource(md5) {
+  const at = ATLAS && ATLAS.map[md5];
+  if (!at) { const im = await loadImage(`covers/${md5}.jpg`); return [im, 0, 0, im.naturalWidth, im.naturalHeight]; }
+  const im = await loadImage(`covers/sheet-${at[0]}.${ATLAS.ext || 'jpg'}`), n = ATLAS.grid, cell = im.naturalWidth / n;
+  return [im, (at[1] % n) * cell, Math.floor(at[1] / n) * cell, cell, cell];
+}
+async function reviewPicture(d) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), css = getComputedStyle(document.documentElement), v = k => css.getPropertyValue(k).trim();
+  await Promise.all(['64px "Archivo Black"', '800 30px Archivo', '400 30px Archivo'].map(f => document.fonts?.load(f).catch(() => {})));
+  const D = '"Archivo Black", "Arial Black", sans-serif', F = 'Archivo, system-ui, sans-serif';
+  const fit = (text, font, size, maxW) => { let s = size; do { x.font = font.replace('#', s); } while (x.measureText(text).width > maxW && (s -= 2) > 18); return s; };
+  const clip = (text, maxW) => { if (x.measureText(text).width <= maxW) return text; while (text && x.measureText(text + '…').width > maxW) text = text.slice(0, -1); return text + '…'; };
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2b1839'); g.addColorStop(1, '#120914');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // A record in the corner.
+  x.save(); x.translate(W - 120, 150);
+  for (let r = 300, i = 0; r > 70; r -= 22, i++) { x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = i % 2 ? '#1d1226' : '#0b0610'; x.fill(); }
+  x.beginPath(); x.arc(0, 0, 70, 0, 7); x.fillStyle = v('--hot') || '#ff4b2b'; x.fill(); x.restore();
+  x.textBaseline = 'alphabetic'; x.fillStyle = v('--hot') || '#ff4b2b'; x.font = `800 30px ${F}`;
+  x.fillText('CRATE DIG', 72, 120);
+  x.fillStyle = '#f7f0e6'; fit(`My ${d.done ? d.y + ' so far' : d.y}`, `#px ${D}`, 104, W - 144); x.fillText(`My ${d.done ? d.y + ' so far' : d.y}`, 72, 230);
+  x.font = `90px ${D}`; x.fillText('in crates', 72, 330);
+  const tiles = [['Crates opened', fmt(d.crates)], ['Songs found', fmt(d.new)], d.albums != null ? ['Albums complete', fmt(d.albums)] : ['Cards pulled', fmt(d.cards)],
+    ['Top artist', d.artist ? d.artist[0] : '—'], ['Top crate', d.set ? SETS[d.set[0]]?.name || d.set[0] : '—'], ['Top decade', d.decade ? decadeName(+d.decade[0]) : '—']];
+  tiles.forEach(([k, val], i) => {
+    const cx = 72 + (i % 2) * 480, cy = 420 + Math.floor(i / 2) * 150;
+    x.fillStyle = '#2b1839'; x.beginPath(); x.roundRect(cx, cy, 456, 128, 22); x.fill();
+    x.fillStyle = '#bcaac8'; x.font = `400 26px ${F}`; x.fillText(k, cx + 26, cy + 44);
+    x.fillStyle = '#f7f0e6'; const s = fit(val, `#px ${D}`, 50, 404); x.font = `${s}px ${D}`; x.fillText(clip(val, 404), cx + 26, cy + 102);
+  });
+  if (d.best) {
+    const c = d.best.card, top = 900, col = v(`--r${c.rarity}`) || '#fff';
+    x.fillStyle = '#bcaac8'; x.font = `400 26px ${F}`; x.fillText('Rarest find', 72, top);
+    try {
+      const [im, sx, sy, sw, sh] = await coverSource(ALBUM[c.album]?.cover || c.cover);
+      x.save(); x.beginPath(); x.roundRect(72, top + 24, 300, 300, 18); x.clip(); x.drawImage(im, sx, sy, sw, sh, 72, top + 24, 300, 300); x.restore();
+    } catch { x.fillStyle = '#2b1839'; x.fillRect(72, top + 24, 300, 300); }
+    x.strokeStyle = col; x.lineWidth = 6; x.beginPath(); x.roundRect(72, top + 24, 300, 300, 18); x.stroke();
+    x.fillStyle = col; x.font = `800 30px ${F}`; x.fillText(`${RAR[c.rarity]}${d.best.foil ? ' foil' : ''}`.toUpperCase(), 410, top + 80);
+    x.fillStyle = '#f7f0e6'; const s = fit(c.title, `#px ${D}`, 52, W - 482); x.font = `${s}px ${D}`; x.fillText(clip(c.title, W - 482), 410, top + 150);
+    x.fillStyle = '#bcaac8'; x.font = `400 32px ${F}`; x.fillText(clip(`${c.artist}${c.year ? ' · ' + c.year : ''}`, W - 482), 410, top + 200);
+  }
+  x.fillStyle = '#bcaac8'; x.font = `400 26px ${F}`; x.fillText('simon-greenmc.github.io/crate-dig', 72, H - 60);
+  return cv;
+}
+function renderReview() {
+  const el = $('#review'); if (!el) return;
+  const on = reviewSeason() && reviewReady();
+  el.hidden = !on;
+  if (!on) { el.innerHTML = ''; return; }
+  const y = reviewYear(), seen = (S.reviewed || {})[y];
+  el.innerHTML = `<div class="review-card"><div><p class="eyebrow">Year in review</p><h2>Your ${y} in crates</h2>
+      <p>Your top artist, your rarest find and the rest of your year, with a picture to share${seen ? '' : `, and ${REVIEW_GIFT} coins for watching`}.</p></div>
+    <button class="btn" data-review-open>${seen ? 'Watch it again' : 'Watch your year'}</button></div>`;
+}
+
 // ---------- save dialog ----------
 function openSave() {
   const ov = $('#save'); ov.hidden = false;
@@ -1608,7 +1922,7 @@ function openStats() {
   const d = S.daily || {}, streak = d.lastDone === today() || d.lastDone === yesterday() ? d.streak || 0 : 0;
   const claimed = Object.values(S.colls || {}).reduce((a, b) => a + b, 0);
   const tile = (k, v, sub = '') => `<div><dt>${k}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
-  $('#stats-body').innerHTML = `<h2>Your stats</h2>
+  $('#stats-body').innerHTML = `<div class="stats-head"><h2>Your stats</h2>${reviewReady() ? `<button class="btn small" data-review-open>Your ${reviewYear()}${reviewSeason() ? '' : ' so far'} in review</button>` : ''}</div>
     <dl class="tally stats-tally">
       ${tile('Songs', fmt(ids.length), `${pct(ids.length, CARDS.length)} of ${fmt(CARDS.length)}`)}
       ${tile('Albums complete', fmt(albumsDone().length), `of ${fmt(ALBUMS.length)}`)}
@@ -1619,6 +1933,7 @@ function openStats() {
       ${tile('Foil songs', fmt(foils))}
       ${tile('Chart Clash', `${S.clash.w}–${S.clash.l}–${S.clash.d}`, games ? `won ${pct(S.clash.w, games)}` : 'no games yet')}
       ${tile('Needle Drop', fmt(S.drop?.right || 0), `right in ${fmt(S.drop?.rounds || 0)} rounds, best ${S.drop?.best || 0} of 5`)}
+      ${tile('Cover Quiz', fmt(S.cover?.right || 0), `right in ${fmt(S.cover?.rounds || 0)} rounds, best ${S.cover?.best || 0} of 5`)}
       ${tile('Goal streak', fmt(streak), `days, best ${fmt(Math.max(st.bestStreak || 0, streak))}`)}
       ${tile('Collection rewards', fmt(claimed), `of ${fmt(COLLS.length * 4)} claimed`)}
     </dl>
@@ -1674,6 +1989,10 @@ const buildAchs = () => ACHS = [
   ...ACH_TIERS('no1s', 'Number One Fan', n => `Own ${fmt(n)} Billboard No. 1 hit${n > 1 ? 's' : ''}`, () => ownedWhere(c => c.no1), [[1, 100], [25, 600], [100, 2500], [300, 8000]]),
   ...ACH_TIERS('rssongs', 'Rolling Stone', n => `Own ${n} of Rolling Stone's 500 Greatest Songs`, () => ownedWhere(c => c.rs), [[1, 100], [25, 500], [100, 2000], [250, 5000], [500, 15000]]),
   ...ACH_TIERS('rsalbums', 'Hall of Fame', n => `Complete ${n} of Rolling Stone's 500 Greatest Albums`, () => albumsWhere(a => a.rs), [[1, 300], [10, 1500], [50, 6000], [100, 12000]]),
+  ...ACH_TIERS('covers', 'Judged by the Cover', n => `Name ${fmt(n)} album cover${n > 1 ? 's' : ''} in Cover Quiz`, () => S.cover?.right || 0, [[1, 100], [50, 600], [250, 2500], [1000, 8000]]),
+  ...ACH_TIERS('awards', 'Award Season', n => `Own ${fmt(n)} song${n > 1 ? 's' : ''} that won a Grammy Record of the Year, an Oscar or Eurovision`, () => ownedWhere(c => c.roty || c.oscar || c.esc), [[1, 100], [25, 800], [75, 3000], [150, 8000]]),
+  ...ACH_TIERS('ukno1', 'Top of the Charts', n => `Own ${fmt(n)} UK No. 1 single${n > 1 ? 's' : ''}`, () => ownedWhere(c => c.uk), [[1, 100], [50, 800], [200, 3000], [500, 8000]]),
+  ...ACH_TIERS('mercury', 'Mercury Rising', n => `Complete ${n} Mercury Prize winner${n > 1 ? 's' : ''}`, () => albumsWhere(a => a.mercury), [[1, 300], [10, 2000], [25, 6000]]),
   ...ACH_TIERS('aoty', 'And the Grammy Goes To', n => `Complete ${n} Grammy Album${n > 1 ? 's' : ''} of the Year`, () => albumsWhere(a => a.aoty), [[1, 300], [10, 2000], [25, 6000]]),
   ...ACH_TIERS('oldies', 'Golden Oldies', n => `Own ${fmt(n)} songs released before 1960`, () => ownedWhere(c => c.year && c.year < 1960), [[10, 150], [100, 800], [500, 3000]]),
   ...ACH_TIERS('decades', 'Time Traveller', n => n >= DECADES.length ? 'Own a song from every decade' : `Own songs from ${n} different decades`, () => { const c = crateCounts(); return DECADES.filter(d => c.have[d.key] > 0).length; }, [[4, 200], [DECADES.length, 800]]),
@@ -1735,8 +2054,8 @@ function achievementsHTML() {
 // ---------- routing ----------
 function route(keepPage) {
   const tab = ['dig', 'binder', 'clash', 'drop'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dig';
-  if (tab !== 'drop') leaveDrop();
-  renderXmas();
+  if (tab !== 'drop') { leaveDrop(); leaveCover(); }
+  renderXmas(); renderReview();
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'view-' + tab);
   document.querySelectorAll('.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (tab === 'dig') renderDig();
@@ -1745,7 +2064,7 @@ function route(keepPage) {
   B.tab = tab;
   if (tab === 'binder') renderBinder(keepPage === true);
   if (tab === 'clash') renderClash();
-  if (tab === 'drop') renderDrop();
+  if (tab === 'drop') renderQuiz();
 }
 
 // ---------- boot ----------
@@ -1828,6 +2147,8 @@ async function boot() {
   // Forget cards from older builds that are no longer in the game.
   for (const id of Object.keys(S.owned)) if (!BY_ID[id]) delete S.owned[id];
   S.claimed = S.claimed || {};
+  // The year this save began, for the year in review. Saves from before reviews began are from 2026.
+  S.since ??= S.opened || Object.keys(S.owned).length ? Math.min(2026, new Date().getFullYear()) : new Date().getFullYear();
   $('#built').textContent = `${fmt(CARDS.length)} songs on ${fmt(ALBUMS.length)} albums, data from ${data.built}.`;
   $('#f-set').innerHTML = '<option value="">All sets</option>' + SET_LIST.map(s => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join('');
   $('#f-rar').innerHTML += RAR.map((r, i) => `<option value="${i}">${r}</option>`).join('');
@@ -1860,8 +2181,12 @@ document.addEventListener('click', e => {
   }
   const ctab = t.closest('[data-crates]'); if (ctab) { S.crateTab = ctab.dataset.crates; save(); return renderCrates(); }
   const bk = t.closest('[data-bulk]'); if (bk) { S.bulk = bk.dataset.bulk === 'max' ? 'max' : +bk.dataset.bulk; save(); return renderCrates(); }
-  const dset = t.closest('[data-drop-set]'); if (dset) { dropPick.key = dset.dataset.dropSet; return renderDrop(); }
-  const dmode = t.closest('[data-drop-mode]'); if (dmode) { dropPick.mode = dmode.dataset.dropMode; return renderDrop(); }
+  const dset = t.closest('[data-drop-set]'); if (dset) { dropPick.key = dset.dataset.dropSet; return renderQuiz(); }
+  const dmode = t.closest('[data-drop-mode]'); if (dmode) { dropPick.mode = dmode.dataset.dropMode; return renderQuiz(); }
+  const quiz = t.closest('[data-quiz]'); if (quiz) { if (quiz.dataset.quiz !== quizGame) { leaveDrop(); leaveCover(); quizGame = quiz.dataset.quiz; } return renderQuiz(); }
+  if (t.closest('[data-review-open]')) return openReview();
+  if (t.closest('[data-review-close]')) { $('#review-show').hidden = true; RV = null; return; }
+  const rstep = t.closest('[data-review-step]'); if (rstep && RV) { RV.i = Math.max(0, Math.min(RV.pages.length - 1, RV.i + +rstep.dataset.reviewStep)); return renderReviewPage(); }
   const set = t.closest('[data-set]'); if (set) { $('#f-set').value = set.dataset.set; return renderBinder(); }
   const pg = t.closest('[data-page]'); if (pg) { B.page += +pg.dataset.page; renderBinder(true); return $('#view-binder').scrollIntoView({ behavior: 'smooth' }); }
   const play = t.closest('[data-play]'); if (play) return playCard(+play.dataset.play);
@@ -1891,6 +2216,12 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.key === 'Escape' && !$('#save').hidden) $('#save').hidden = true;
+  if (!$('#review-show').hidden && RV) {
+    if (e.key === 'Escape') { $('#review-show').hidden = true; RV = null; return; }
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input')) {
+      RV.i = Math.max(0, Math.min(RV.pages.length - 1, RV.i + (e.key === 'ArrowRight' ? 1 : -1))); return renderReviewPage();
+    }
+  }
   if (e.key === 'Escape' && !$('#stats').hidden) $('#stats').hidden = true;
   if (e.key === 'Escape' && !$('#rules').hidden) $('#rules').hidden = true;
   if (e.key === 'Escape' && !$('#dupes').hidden) $('#dupes').hidden = true;
