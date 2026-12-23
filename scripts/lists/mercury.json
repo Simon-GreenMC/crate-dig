@@ -1,5 +1,5 @@
 {
- "source": "https://en.wikipedia.org/wiki/Mercury_Prize (December 2026). prize: the year it won; year: the album's release year.",
+ "source": "https://en.wikipedia.org/wiki/Mercury_Prize (December 2026). prize: the year it won; year: the album's release year. deezer: the edition to use, where the search finds another one than the game already has.",
  "albums": [
   {
    "prize": 1992,
@@ -203,7 +203,8 @@
    "prize": 2025,
    "artist": "Sam Fender",
    "title": "People Watching",
-   "year": 2025
+   "year": 2025,
+   "deezer": 865769012
   },
   {
    "prize": 2026,

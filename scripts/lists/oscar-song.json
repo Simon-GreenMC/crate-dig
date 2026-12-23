@@ -1,5 +1,5 @@
 {
- "source": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Original_Song (December 2026). year: the film year (the ceremony is the year after). artists: who sang it in the film, then well-known recordings, tried in order.",
+ "source": "https://en.wikipedia.org/wiki/Academy_Award_for_Best_Original_Song (December 2026). year: the film year (the ceremony is the year after). artists: who sang it in the film, then well-known recordings, tried in order. deezer: the release to use where a search finds a different song of the same name.",
  "songs": [
   {
    "year": 1934,
@@ -756,7 +756,8 @@
     "Rahul Sipligunj",
     "M.M. Keeravaani",
     "Kaala Bhairava"
-   ]
+   ],
+   "deezer": 806787331
   },
   {
    "year": 2023,

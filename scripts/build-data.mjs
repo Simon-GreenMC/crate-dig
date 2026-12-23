@@ -78,11 +78,14 @@ async function exists(p) { try { await access(p); return true; } catch { return 
 async function api(url) {
   const file = path.join(CACHE, createHash('sha1').update(url).digest('hex') + '.json');
   if (await exists(file)) return JSON.parse(await readFile(file, 'utf8'));
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 8; attempt++) {
     await throttle();
     try {
       const res = await fetch('https://api.deezer.com' + url);
-      const json = await res.json();
+      const text = await res.text();
+      // Deezer answers a plain HTTP_FORBIDDEN when it has had too many requests: wait it out.
+      if (/^HTTP_FORBIDDEN/.test(text)) { await new Promise(r => setTimeout(r, 20000 * (attempt + 1))); continue; }
+      const json = JSON.parse(text);
       if (json.error) {
         if (json.error.code === 4) { await new Promise(r => setTimeout(r, 2000 * (attempt + 1))); continue; } // quota
         throw new Error(`${url}: ${json.error.message}`);
@@ -90,10 +93,11 @@ async function api(url) {
       await writeFile(file, JSON.stringify(json));
       return json;
     } catch (e) {
-      if (attempt === 4) throw e;
+      if (attempt >= 4) throw e;
       await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
     }
   }
+  throw new Error(`${url}: Deezer kept refusing`);
 }
 
 async function download(url, file, tries = 4) {
@@ -208,14 +212,14 @@ async function dzArtist(name) {
 }
 // listed: albums from the Rolling Stone lists (Map of Deezer album id -> info) and the listed
 // songs; fill: how many more albums to pick from the artist's most popular.
-async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_ARTIST, dzId = null } = {}) {
+async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_ARTIST, dzId = null, full = true } = {}) {
   const artist = String(dzId).startsWith('mb:') ? { id: dzId, name } : dzId ? await api(`/artist/${dzId}`) : await dzArtist(name);
   if (!artist) { console.warn(`  ! no artist for ${name}`); return { albums: [], songs: [] }; }
   const various = artist.id === VARIOUS || /^various( artists)?$/i.test(artist.name);
   if (various || String(artist.id).startsWith('mb:')) fill = 0;
   // Bigger artists get more of their albums: 10 from 5 million Deezer fans, 7 from 2 million.
   if (fill === ALBUMS_PER_ARTIST && moreFor(set?.key ?? set)) fill = artist.nb_fan >= 5e6 ? 10 : artist.nb_fan >= 2e6 ? 7 : fill;
-  if (fill > 0 && fullFor(set?.key ?? set)) fill = Infinity;
+  if (fill > 0 && full && fullFor(set?.key ?? set)) fill = Infinity;
   const top = fill ? (await api(`/artist/${artist.id}/top?limit=25`)).data.filter(t => t.readable !== false && t.artist.id === artist.id) : [];
 
   // Albums: distinct studio albums/EPs behind the artist's top tracks, then the rest of their albums,
@@ -223,7 +227,7 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   const candidateIds = [...new Set(top.map(t => t.album.id))];
   const releases = !fill ? [] : (await api(`/artist/${artist.id}/albums?limit=60`)).data;
   // The whole catalogue for a full discography (Deezer pages it).
-  for (let page = await api(`/artist/${artist.id}/albums?limit=60`); fill === Infinity && page.next && releases.length < 600;) {
+  for (let page = fill === Infinity ? await api(`/artist/${artist.id}/albums?limit=60`) : {}; page.next && releases.length < 600;) {
     page = await api(`/artist/${artist.id}/albums?limit=100&index=${releases.length}`);
     releases.push(...page.data);
   }
@@ -289,7 +293,9 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
   const keep = t => keptTitles.set(keyOf(t), [...(keptTitles.get(keyOf(t)) || []), t.duration || 0]);
   const repeats = t => (keptTitles.get(keyOf(t)) || []).some(d => !sameTake || Math.abs(d - (t.duration || 0)) <= 3);
   // Listed albums go in whatever they are: live albums, compilations and soundtracks included.
+  const soft = [];
   for (const [id, info] of listed?.albums || []) {
+    if (info.award) { soft.push([id, info]); continue; }
     const a = info.built || await api(`/album/${id}`);
     a.listed = info;
     titles.add(norm(cleanTitle(a.title)));
@@ -328,6 +334,23 @@ async function artistCards(name, set, seen, { listed = null, fill = ALBUMS_PER_A
       }
       kept.push(a); picked++; top.forEach(keep);
     }
+  }
+  // An album found only for an award-winning song goes in after the rest, and only when none of
+  // the artist's other albums has the song: otherwise the song is marked where it already is, and
+  // the artist keeps the editions and albums they had.
+  const trackList = async k => k.mbBuilt ? k.tracks.data : (await api(`/album/${k.id}/tracks?limit=300`)).data;
+  for (const [id, info] of soft) {
+    const wanted = (listed.songs || []).filter(x => x.album === id).map(x => x.title);
+    let there = false;
+    for (const k of kept) if ((await trackList(k)).some(t => t.readable !== false && wanted.some(w => songMatch(t, w)))) { there = true; break; }
+    if (there) continue;
+    const a = info.built || await api(`/album/${id}`);
+    a.listed = info;
+    if (!info.onlyTrack && !a.rg) {
+      try { a.rg = await releaseGroup({ title: cleanTitle(a.title), artist: name, dzArtist: shared(name) ? null : a.artist?.name || artist.name, year: info.year }); }
+      catch (e) { console.warn(`  ! MusicBrainz ${a.title}: ${e.message}`); a.rg = null; }
+    }
+    kept.push(a); if (!a.mbBuilt) playable(a).slice(0, 8).forEach(keep);
   }
   // Listed albums first, so their songs are theirs rather than a compilation's; then oldest first.
   // Deezer dates many old jazz albums by their reissue, so there MusicBrainz's first release date
@@ -847,7 +870,7 @@ async function resolveLists() {
       return { r, id: same[0] };
     }
     r.albums.set(dz.id, { year: entry.year, title: entry.title, artist: entry.artist, dzTitle: dz.title, onlyTrack: entry.onlyTrack, songTitle: entry.songTitle, skipTracks: entry.skipTracks, mbid: entry.mbid, built: dz.mbBuilt ? dz : undefined, floor: entry.floor,
-      soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty, mercury: entry.mercury });
+      soundtrack: entry.soundtrack, curated: entry.curated, live: entry.live, set: entry.set, rs: entry.rs, sold: entry.sold, aoty: entry.aoty, mercury: entry.mercury, award: entry.award });
     return { r, id: dz.id };
   };
   console.log('Finding the 500 greatest albums on Deezer…');
@@ -965,9 +988,9 @@ async function resolveLists() {
     for (const e of list) {
       for (const who of e.artists || [e.artist]) {
         const artist = fix.artists[mainArtist(who)] ? who.replace(mainArtist(who), fix.artists[mainArtist(who)]) : who;
-        const got = await findSong({ artist, title: e.title, year: e.year }).catch(() => null);
+        const got = await findSong({ artist, title: e.title, year: e.year }, e.deezer ? { deezer: e.deezer } : undefined).catch(() => null);
         if (!got) continue;
-        const { r, id } = add(got.a, got.entry);
+        const { r, id } = add(got.a, { ...got.entry, award: key });
         r.songs.push({ album: id, title: e.title, artist, award: [key, e.tag] });
         found++; break;
       }
@@ -1024,7 +1047,10 @@ async function main() {
     if (!info0.built) genre = (await api(`/album/${firstId}`)).genre_id;
     else if (!String(id).startsWith('mb:')) genre = ((await api(`/artist/${id}/albums?limit=5`)).data || [])[0]?.genre_id;
     const set = SETS.find(x => x.key === (artistSets[r.dzName] || GENRE_SET[genre] || tagSet(info0.built?.rg?.tags) || 'pop'));
-    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: [...r.albums.values()].every(x => x.soundtrack || x.curated) ? 0 : fullFor(set.key) ? Infinity : Math.max(0, 3 - r.albums.size) });
+    // An artist only here for an award-winning song keeps to three albums even in a full set.
+    const awardOnly = r.songs.length && r.songs.every(x => x.award) && [...r.albums.values()].every(i => !i.rs && !i.sold && !i.aoty && !i.mercury);
+    const own = [...r.albums.values()].filter(x => !x.award);
+    await run(id === VARIOUS ? 'Various Artists' : r.dzName, set, { listed: r, dzId: id, fill: own.length && own.every(x => x.soundtrack || x.curated) ? 0 : fullFor(set.key) && !awardOnly ? Infinity : Math.max(0, 3 - r.albums.size), full: !awardOnly });
   }
   // Albums whose set differs from the rest of their artist's (Various Artists covers 8 Mile and
   // The Indestructible Beat of Soweto).
@@ -1193,6 +1219,11 @@ async function main() {
     const pool = songs.filter(s => s.album === 'a' + x.album);
     let hit = pool.find(s => norm(s.title) === k) || pool.find(same) || pool.find(s => sameSong(s.title, x.title)) || (pool.length === 1 ? pool[0] : null);
     // The song can sit on another album of the same artist.
+    if (!hit && x.award) {
+      // An award song whose album wasn't needed: the studio version on the artist's earliest album.
+      const yr = s => byId.get(s.album)?.year || 9999;
+      hit = songs.filter(s => (artistLike(x.artist, s.artist) || artistLike(r.dzName, s.artist)) && (same(s) || sameSong(s.title, x.title))).sort((p, q) => !!byId.get(p.album)?.live - !!byId.get(q.album)?.live || yr(p) - yr(q))[0];
+    }
     if (!hit) hit = songs.find(s => (home ? byId.get(s.album)?.artist === home.artist : artistLike(x.artist, s.artist)) && same(s));
     if (hit && x.award) hit[x.award[0]] = Math.min(hit[x.award[0]] || 9999, x.award[1]);
     else if (hit) hit.star = Math.min(hit.star || 999, x.rank); else unmarked.push(`${x.title} (${home ? `${home.artist} – ${home.title}` : 'album ' + x.album + ' not in the game'})`);
@@ -1245,10 +1276,15 @@ async function main() {
   // Billboard Hot 100 No. 1 hits already in the game: at least Platinum, Diamond after 10 weeks at
   // No. 1. When an artist has the song on more than one album, the studio album that came out first gets it.
   const no1 = JSON.parse(await readFile(path.join(LISTS, 'billboard-no1.json'), 'utf8')).songs;
-  const titleLike = (got, want) => songKey(got) === songKey(want) || loose(got) === loose(want) || songKey(noArticle(got)) === songKey(noArticle(want));
+  // Songs by title, under each of the three ways two titles can match, so a chart entry finds its
+  // songs without comparing it with every song in the game.
+  const byTitle = new Map();
+  const titleKeys = t => ['k' + songKey(t), 'l' + loose(t), 'n' + songKey(noArticle(t))];
+  for (const s of songs) for (const k of titleKeys(s.title)) { let l = byTitle.get(k); if (!l) byTitle.set(k, l = []); l.push(s); }
+  const titled = t => [...new Set(titleKeys(t).flatMap(k => byTitle.get(k) || []))];
   let no1Found = 0;
   for (const e of no1) {
-    const hits = songs.filter(s => titleLike(s.title, e.title) && artistLike(e.artist, s.artist));
+    const hits = titled(e.title).filter(s => artistLike(e.artist, s.artist));
     if (!hits.length) continue;
     const yr = s => byId.get(s.album)?.year || 9999;
     const best = hits.sort((x, y) => !!byId.get(x.album)?.live - !!byId.get(y.album)?.live || Math.abs(yr(x) - e.year) - Math.abs(yr(y) - e.year))[0];
@@ -1259,7 +1295,7 @@ async function main() {
   const ukNo1 = JSON.parse(await readFile(path.join(LISTS, 'uk-no1.json'), 'utf8')).songs;
   let ukFound = 0;
   for (const e of ukNo1) {
-    const hits = songs.filter(s => titleLike(s.title, e.title) && artistLike(e.artist, s.artist));
+    const hits = titled(e.title).filter(s => artistLike(e.artist, s.artist));
     if (!hits.length) continue;
     const yr = s => byId.get(s.album)?.year || 9999;
     const best = hits.sort((x, y) => !!byId.get(x.album)?.live - !!byId.get(y.album)?.live || Math.abs(yr(x) - e.year) - Math.abs(yr(y) - e.year))[0];
